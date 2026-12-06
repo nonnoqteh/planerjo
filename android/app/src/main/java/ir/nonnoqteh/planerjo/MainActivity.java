@@ -1,21 +1,31 @@
 package ir.nonnoqteh.planerjo;
 
 import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
+import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 
 public class MainActivity extends BridgeActivity {
 
@@ -107,6 +117,133 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    private void emitApkUpdateEvent(String state, int progress, String message) {
+        if (this.bridge == null || this.bridge.getWebView() == null) return;
+        String safeState = state.replace("'", "");
+        String safeMsg = message == null
+            ? ""
+            : message.replace("\\", "\\\\").replace("'", "\\'").replace("\n", " ");
+        String js = "window.dispatchEvent(new CustomEvent('planerjo-apk-update',{detail:{state:'"
+            + safeState
+            + "',progress:"
+            + progress
+            + ",message:'"
+            + safeMsg
+            + "'}}));";
+        this.bridge.getWebView().post(() -> this.bridge.getWebView().evaluateJavascript(js, null));
+    }
+
+    private void downloadApkAndInstall(String apkUrl) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !getPackageManager().canRequestPackageInstalls()) {
+            emitApkUpdateEvent("permission_required", 0, "");
+            runOnUiThread(() -> {
+                try {
+                    Intent permIntent = new Intent(
+                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getPackageName())
+                    );
+                    permIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(permIntent);
+                } catch (Exception ignored) {
+                }
+            });
+            return;
+        }
+
+        new Thread(() -> {
+            HttpURLConnection conn = null;
+            File outFile = new File(getCacheDir(), "planerjo-update.apk");
+            File tmpFile = new File(getCacheDir(), "planerjo-update.apk.part");
+            try {
+                emitApkUpdateEvent("downloading", 0, "");
+                String currentUrl = apkUrl;
+                int redirects = 0;
+                while (redirects < 5) {
+                    URL url = new URL(currentUrl);
+                    conn = (HttpURLConnection) url.openConnection();
+                    conn.setConnectTimeout(15000);
+                    conn.setReadTimeout(30000);
+                    conn.setInstanceFollowRedirects(false);
+                    int code = conn.getResponseCode();
+                    if (code == HttpURLConnection.HTTP_MOVED_TEMP
+                        || code == HttpURLConnection.HTTP_MOVED_PERM
+                        || code == 307
+                        || code == 308) {
+                        String nextLoc = conn.getHeaderField("Location");
+                        conn.disconnect();
+                        if (nextLoc == null || nextLoc.isEmpty()) break;
+                        currentUrl = nextLoc;
+                        redirects++;
+                        continue;
+                    }
+                    break;
+                }
+
+                if (conn == null || conn.getResponseCode() < 200 || conn.getResponseCode() >= 300) {
+                    emitApkUpdateEvent("error", 0, "خطا در دانلود فایل از سرور");
+                    return;
+                }
+
+                long total = conn.getContentLengthLong();
+                long downloaded = 0;
+                int lastPct = -1;
+                try (InputStream in = conn.getInputStream();
+                     FileOutputStream out = new FileOutputStream(tmpFile)) {
+                    byte[] buffer = new byte[16384];
+                    int read;
+                    while ((read = in.read(buffer)) != -1) {
+                        out.write(buffer, 0, read);
+                        downloaded += read;
+                        if (total > 0) {
+                            int pct = (int) Math.min(99, (downloaded * 100L) / total);
+                            if (pct != lastPct && (pct - lastPct >= 2 || pct == 99)) {
+                                lastPct = pct;
+                                emitApkUpdateEvent("downloading", pct, "");
+                            }
+                        }
+                    }
+                    out.flush();
+                }
+
+                if (outFile.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    outFile.delete();
+                }
+                if (!tmpFile.renameTo(outFile)) {
+                    emitApkUpdateEvent("error", 0, "خطا در آماده‌سازی فایل نصبی");
+                    return;
+                }
+
+                emitApkUpdateEvent("installing", 100, "");
+                Uri contentUri = FileProvider.getUriForFile(
+                    this,
+                    getPackageName() + ".fileprovider",
+                    outFile
+                );
+                Intent installIntent = new Intent(Intent.ACTION_VIEW);
+                installIntent.setDataAndType(contentUri, "application/vnd.android.package-archive");
+                installIntent.addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION
+                );
+                runOnUiThread(() -> {
+                    try {
+                        startActivity(installIntent);
+                    } catch (Exception e) {
+                        emitApkUpdateEvent("error", 0, "امکان اجرای نصب‌کننده اندروید وجود ندارد");
+                    }
+                });
+            } catch (Exception e) {
+                if (tmpFile.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    tmpFile.delete();
+                }
+                emitApkUpdateEvent("error", 0, "دریافت نسخه جدید ناموفق بود");
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        }).start();
+    }
+
     private class AndroidThemeBridge {
         @JavascriptInterface
         public void setTheme(boolean isDark) {
@@ -126,6 +263,35 @@ public class MainActivity extends BridgeActivity {
                 } catch (Exception ignored) {
                 }
             });
+        }
+
+        @JavascriptInterface
+        public String getAppVersionJson() {
+            try {
+                PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+                long code = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+                    ? info.getLongVersionCode()
+                    : info.versionCode;
+                String name = info.versionName != null ? info.versionName : "1.0";
+                return "{\"versionCode\":" + code + ",\"versionName\":\"" + name.replace("\"", "") + "\"}";
+            } catch (Exception e) {
+                return "{\"versionCode\":1,\"versionName\":\"1.0\"}";
+            }
+        }
+
+        @JavascriptInterface
+        public boolean canInstallPackages() {
+            return Build.VERSION.SDK_INT < Build.VERSION_CODES.O
+                || getPackageManager().canRequestPackageInstalls();
+        }
+
+        @JavascriptInterface
+        public void downloadAndInstallApk(String url) {
+            if (url == null || (!url.startsWith("https://") && !url.startsWith("http://"))) {
+                emitApkUpdateEvent("error", 0, "آدرس فایل نصبی معتبر نیست");
+                return;
+            }
+            downloadApkAndInstall(url);
         }
     }
 }

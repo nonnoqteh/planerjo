@@ -1664,6 +1664,133 @@ app.post('/api/push/test', authMiddleware, async (req, res) => {
   }
 });
 
+// ================= ANDROID APP RELEASES =================
+
+const RELEASES_DIR = path.join(
+  path.dirname(path.resolve(process.env.DB_PATH || './data/planerjo.db')),
+  'releases'
+);
+const ANDROID_RELEASE_META_PATH = path.join(RELEASES_DIR, 'android-latest.json');
+const ANDROID_RELEASE_APK_PATH = path.join(RELEASES_DIR, 'planerjo-latest.apk');
+
+function readAndroidReleaseMeta() {
+  try {
+    if (!fs.existsSync(ANDROID_RELEASE_META_PATH) || !fs.existsSync(ANDROID_RELEASE_APK_PATH)) {
+      return null;
+    }
+    const raw = JSON.parse(fs.readFileSync(ANDROID_RELEASE_META_PATH, 'utf8'));
+    if (!raw || !raw.versionCode || !raw.versionName) return null;
+    const stat = fs.statSync(ANDROID_RELEASE_APK_PATH);
+    return {
+      versionCode: Number(raw.versionCode),
+      versionName: String(raw.versionName),
+      releaseNotes: String(raw.releaseNotes || ''),
+      fileName: String(raw.fileName || `planerjo-v${raw.versionName}.apk`),
+      fileSize: stat.size,
+      updatedAt: String(raw.updatedAt || stat.mtime.toISOString()),
+    };
+  } catch {
+    return null;
+  }
+}
+
+app.get('/api/app/android/latest', (_req, res) => {
+  const meta = readAndroidReleaseMeta();
+  if (!meta) {
+    return res.json({ available: false });
+  }
+  return res.json({
+    available: true,
+    ...meta,
+    downloadPath: '/api/app/android/download',
+  });
+});
+
+app.get('/api/app/android/download', (_req, res) => {
+  const meta = readAndroidReleaseMeta();
+  if (!meta) {
+    return res.status(404).json({ error: 'هنوز نسخه اندروید روی سرور منتشر نشده است.' });
+  }
+  const safeName = meta.fileName.replace(/[^a-zA-Z0-9._-]/g, '_') || 'planerjo.apk';
+  res.setHeader('Content-Type', 'application/vnd.android.package-archive');
+  res.setHeader('Content-Disposition', `attachment; filename="${safeName}"`);
+  res.setHeader('Content-Length', String(meta.fileSize));
+  res.setHeader('Cache-Control', 'no-cache');
+  return res.sendFile(ANDROID_RELEASE_APK_PATH);
+});
+
+app.post(
+  '/api/admin/android-release',
+  adminMiddleware,
+  requireSuperAdmin,
+  express.raw({
+    type: ['application/vnd.android.package-archive', 'application/octet-stream'],
+    limit: '120mb',
+  }),
+  (req, res) => {
+    try {
+      const versionCode = Number(req.headers['x-version-code'] || 0);
+      const versionName = String(req.headers['x-version-name'] || '').trim();
+      const rawNotes = String(req.headers['x-release-notes'] || '');
+      let releaseNotes = rawNotes;
+      try {
+        releaseNotes = decodeURIComponent(rawNotes);
+      } catch {
+        releaseNotes = rawNotes;
+      }
+
+      if (!Number.isInteger(versionCode) || versionCode < 1 || !versionName) {
+        return res.status(400).json({ error: 'شماره نسخه (Version Name و Version Code) نامعتبر است.' });
+      }
+      if (!Buffer.isBuffer(req.body) || req.body.length < 4) {
+        return res.status(400).json({ error: 'فایل APK دریافت نشد یا خالی است.' });
+      }
+      // Verify ZIP/APK signature ('PK')
+      if (req.body[0] !== 0x50 || req.body[1] !== 0x4b) {
+        return res.status(400).json({ error: 'فایل ارسال‌شده فرمت معتبر APK ندارد.' });
+      }
+
+      fs.mkdirSync(RELEASES_DIR, { recursive: true });
+      const tmpApk = path.join(RELEASES_DIR, 'planerjo-latest.apk.tmp');
+      fs.writeFileSync(tmpApk, req.body);
+      fs.renameSync(tmpApk, ANDROID_RELEASE_APK_PATH);
+
+      const cleanVersion = versionName.replace(/[^a-zA-Z0-9._-]/g, '_') || String(versionCode);
+      const meta = {
+        versionCode,
+        versionName,
+        releaseNotes: releaseNotes.trim(),
+        fileName: `planerjo-v${cleanVersion}.apk`,
+        fileSize: req.body.length,
+        updatedAt: new Date().toISOString(),
+      };
+      fs.writeFileSync(ANDROID_RELEASE_META_PATH, JSON.stringify(meta, null, 2), 'utf8');
+
+      logAdminAction(
+        req.admin.name,
+        'انتشار نسخه جدید اندروید',
+        `v${versionName} (${versionCode})`
+      );
+
+      return res.status(201).json({ ok: true, release: { available: true, ...meta } });
+    } catch (err) {
+      console.error('android release upload error:', err);
+      return res.status(500).json({ error: 'خطا در ذخیره فایل APK روی سرور.' });
+    }
+  }
+);
+
+app.delete('/api/admin/android-release', adminMiddleware, requireSuperAdmin, (req, res) => {
+  try {
+    if (fs.existsSync(ANDROID_RELEASE_APK_PATH)) fs.unlinkSync(ANDROID_RELEASE_APK_PATH);
+    if (fs.existsSync(ANDROID_RELEASE_META_PATH)) fs.unlinkSync(ANDROID_RELEASE_META_PATH);
+    logAdminAction(req.admin.name, 'حذف نسخه اندروید منتشرشده', 'android');
+    return res.json({ ok: true });
+  } catch {
+    return res.status(500).json({ error: 'خطا در حذف فایل APK.' });
+  }
+});
+
 // ================= SERVE FRONTEND IN PRODUCTION =================
 
 const distDir = path.resolve('dist');

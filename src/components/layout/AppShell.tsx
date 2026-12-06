@@ -13,6 +13,8 @@ import {
   CheckCircle2,
   ArrowLeft,
   ArrowRight,
+  Smartphone,
+  Download,
 } from 'lucide-react';
 import type { TabId } from '../../types/navigation';
 import type { Theme } from '../../hooks/useTheme';
@@ -25,6 +27,12 @@ import { StudentAvatar } from '../common/StudentAvatar';
 import { LanguagePill, ThemeRocker, runThemeViewTransition } from '../common/HeaderToggles';
 import { ExpandingDock } from './ExpandingDock';
 import { resolveApiUrl } from '../../utils/api';
+import {
+  fetchLatestAndroidRelease,
+  getInstalledAndroidInfo,
+  isAndroidNativeApp,
+  type AndroidReleaseMeta,
+} from '../../utils/androidUpdate';
 
 interface AppShellProps {
   activeTab: TabId;
@@ -83,6 +91,28 @@ export const AppShell: React.FC<AppShellProps> = ({
   const [announcements, setAnnouncements] = useState<
     { id: string; title: string; message: string; type: string }[]
   >([]);
+  const [androidUpdateBanner, setAndroidUpdateBanner] = useState<AndroidReleaseMeta | null>(null);
+
+  useEffect(() => {
+    if (!isAndroidNativeApp()) return;
+    let active = true;
+    const installed = getInstalledAndroidInfo();
+    void fetchLatestAndroidRelease().then((meta) => {
+      if (
+        !active ||
+        !meta.available ||
+        !meta.versionCode ||
+        !installed ||
+        meta.versionCode <= installed.versionCode
+      ) {
+        return;
+      }
+      setAndroidUpdateBanner(meta);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -412,12 +442,48 @@ export const AppShell: React.FC<AppShellProps> = ({
         key={activeTab}
         className="animate-fade-soft mx-auto w-full max-w-6xl flex-1 px-4 py-5 pb-28 md:px-6 md:py-6 md:pb-28"
       >
-        {/* Top Banners: Announcements, Guest Mode, Smart Alerts & Active Reminders */}
+        {/* Top Banners: Announcements, Android Update, Guest Mode, Smart Alerts & Active Reminders */}
         {(announcements.length > 0 ||
+          (androidUpdateBanner !== null && activeTab !== 'profile') ||
           (user?.isGuest && activeTab !== 'profile') ||
           smartAlerts.length > 0 ||
           activeReminders.length > 0) && (
           <div className="mb-5 space-y-2.5">
+            {androidUpdateBanner && activeTab !== 'profile' && (
+              <div className="animate-fade-up flex items-center justify-between gap-2 rounded-2xl border border-[#0B0B0B] bg-[#FFFFFF] px-3.5 py-2.5 text-xs shadow-sm dark:border-white/25 dark:bg-[#1A1A1A]">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#0B0B0B]/[0.07] text-[#0B0B0B] dark:bg-white/[0.1] dark:text-[#FFFFFF]">
+                    <Smartphone className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate font-bold text-[#0B0B0B] dark:text-white">
+                      نسخه جدید {androidUpdateBanner.versionName} اپلیکیشن اندروید منتشر شد
+                    </p>
+                    <p className="truncate text-[11px] text-[#6B6B6B] dark:text-[#D9D9D9]">
+                      همین‌جا مستقیم دانلود و روی گوشی نصب کنید.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => onTabChange('profile')}
+                    className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-l from-[#0B0B0B] to-[#333333] px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition hover:from-[#1A1A1A] hover:to-[#333333] dark:from-[#FFFFFF] dark:to-[#D9D9D9] dark:text-[#0B0B0B] active:scale-95"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>به‌روزرسانی</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAndroidUpdateBanner(null)}
+                    aria-label="بستن اعلان آپدیت"
+                    className="flex h-7 w-7 items-center justify-center rounded-lg text-[#6B6B6B] hover:bg-[#ebebeb] dark:hover:bg-white/10"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            )}
             {/* Admin Global Announcements */}
             {announcements.map((ann) => (
               <div
