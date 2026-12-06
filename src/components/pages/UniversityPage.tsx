@@ -413,7 +413,7 @@ export const UniversityPage: React.FC<UniversityPageProps> = ({ onBack }) => {
                     key={course.id}
                     className="rounded-2xl border border-[#D9D9D9] bg-[#f4f4f4] p-3.5 dark:border-white/[0.07] dark:bg-[#262626]/70"
                   >
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex min-w-0 items-center gap-2.5">
                         <span
                           className={`h-2.5 w-2.5 shrink-0 rounded-full ${style.dot}`}
@@ -581,7 +581,7 @@ export const UniversityPage: React.FC<UniversityPageProps> = ({ onBack }) => {
                       key={course.id}
                       className="rounded-2xl border border-[#D9D9D9] bg-[#f4f4f4] px-3.5 py-3 dark:border-white/[0.07] dark:bg-[#262626]/70"
                     >
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex min-w-0 items-center gap-2">
                           <span
                             className={`h-2.5 w-2.5 shrink-0 rounded-full ${style.dot}`}
@@ -814,7 +814,7 @@ export const UniversityPage: React.FC<UniversityPageProps> = ({ onBack }) => {
                     key={course.id}
                     className="rounded-2xl border border-[#D9D9D9] bg-[#f4f4f4] p-3.5 dark:border-white/[0.07] dark:bg-[#262626]/70"
                   >
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex min-w-0 items-center gap-2">
                         <span
                           className={`h-2.5 w-2.5 shrink-0 rounded-full ${style.dot}`}
@@ -908,7 +908,7 @@ export const UniversityPage: React.FC<UniversityPageProps> = ({ onBack }) => {
                     key={course.id}
                     className="rounded-2xl border border-[#D9D9D9] bg-[#f4f4f4] px-3.5 py-3 dark:border-white/[0.07] dark:bg-[#262626]/70"
                   >
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex min-w-0 items-center gap-2">
                         <span
                           className={`h-2.5 w-2.5 shrink-0 rounded-full ${style.dot}`}

@@ -13,12 +13,14 @@ interface ExpandingDockProps {
   items: DockNavItem[];
   activeTab: TabId;
   onSelect: (tab: TabId) => void;
+  ariaLabel?: string;
 }
 
 export const ExpandingDock: React.FC<ExpandingDockProps> = ({
   items,
   activeTab,
   onSelect,
+  ariaLabel = 'ناوبری اصلی',
 }) => {
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -54,7 +56,7 @@ export const ExpandingDock: React.FC<ExpandingDockProps> = ({
       <nav
         className="pj-dock"
         role="tablist"
-        aria-label="ناوبری اصلی"
+        aria-label={ariaLabel}
         aria-orientation="horizontal"
       >
         {items.map((item, idx) => {

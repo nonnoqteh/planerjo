@@ -60,6 +60,14 @@ type OAuthCallbackPayload =
 const oauthTicketRequests = new Map<string, Promise<ApiResult<OAuthCallbackPayload>>>();
 const REMEMBER_ID_KEY = 'planerjo-remembered-id';
 
+const COLOR_EN: Record<string, string> = {
+  indigo: 'Indigo',
+  emerald: 'Emerald',
+  rose: 'Rose',
+  amber: 'Amber',
+  sky: 'Sky',
+};
+
 const DEGREE_EN: Record<DegreeLevel, string> = {
   'کاردانی': 'Associate',
   'کارشناسی': "Bachelor's",
@@ -370,6 +378,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
   const t = COPY[locale];
   const isFa = locale === 'fa';
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   const clearOAuthPopupTimer = () => {
     if (oauthPopupTimerRef.current !== null) {
@@ -984,7 +996,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               key={color.id}
               type="button"
               onClick={() => setAvatarColor(color.id)}
-              aria-label={color.label}
+              aria-label={isFa ? color.label : COLOR_EN[color.id] || color.id}
               className={`flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br ${color.className} text-[#FFFFFF] transition-all duration-200 ${
                 avatarColor === color.id
                   ? 'scale-105 ring-2 ring-[#0B0B0B] ring-offset-2 dark:ring-[#FFFFFF] dark:ring-offset-[#1A1A1A]'
@@ -1197,13 +1209,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 className={`pj-hero-copy ${mode === 'signup' ? 'active' : ''}`}
                 aria-hidden={mode !== 'signup'}
               >
-                <h2>
+                <h1>
                   {oauthPending
                     ? t.oauthCompleteTitle
                     : signUpStep === 1
                       ? t.join
                       : t.step2Hero}
-                </h2>
+                </h1>
                 <p>
                   {oauthPending
                     ? t.oauthCompleteHero

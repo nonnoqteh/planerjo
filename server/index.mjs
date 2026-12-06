@@ -982,8 +982,8 @@ app.put('/api/sync/tasks', authMiddleware, (req, res) =>
         t.title,
         t.description ?? null,
         t.courseId ?? null,
-        t.priority,
-        t.dueDate,
+        t.priority || 'medium',
+        t.dueDate ?? '',
         t.dueTime ?? null,
         t.reminderEnabled ? 1 : 0,
         t.reminderMinutesBefore ?? 10,
@@ -992,7 +992,7 @@ app.put('/api/sync/tasks', authMiddleware, (req, res) =>
         t.subtasks ? JSON.stringify(t.subtasks) : null,
         t.completed ? 1 : 0,
         t.completedAt ?? null,
-        t.createdAt
+        t.createdAt || new Date().toISOString()
       );
     });
   })

@@ -207,7 +207,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 <div
                   role="dialog"
                   aria-label={isFa ? 'فهرست یادآورها و هشدارها' : 'Reminders list'}
-                  className="animate-fade-up absolute end-0 top-full z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-[#D9D9D9] bg-[#FFFFFF] shadow-xl shadow-black/10 dark:border-white/[0.08] dark:bg-[#1A1A1A] dark:shadow-black/50 sm:w-96"
+                  className="animate-fade-up fixed inset-x-3 top-17 z-50 w-auto overflow-hidden rounded-2xl border border-[#D9D9D9] bg-[#FFFFFF] shadow-xl shadow-black/10 dark:border-white/[0.08] dark:bg-[#1A1A1A] dark:shadow-black/50 sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-2 sm:w-96"
                 >
                   <div className="flex items-center justify-between border-b border-[#D9D9D9] px-4 py-3 dark:border-white/[0.07]">
                     <div className="flex items-center gap-2">
@@ -410,7 +410,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       {/* Spacious Main Workspace */}
       <main
         key={activeTab}
-        className="animate-fade-up mx-auto w-full max-w-6xl flex-1 px-4 py-5 pb-28 md:px-6 md:py-6 md:pb-28"
+        className="animate-fade-soft mx-auto w-full max-w-6xl flex-1 px-4 py-5 pb-28 md:px-6 md:py-6 md:pb-28"
       >
         {/* Top Banners: Announcements, Guest Mode, Smart Alerts & Active Reminders */}
         {(announcements.length > 0 ||
@@ -548,6 +548,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         }))}
         activeTab={activeTab}
         onSelect={onTabChange}
+        ariaLabel={isFa ? 'ناوبری اصلی' : 'Main navigation'}
       />
     </div>
   );

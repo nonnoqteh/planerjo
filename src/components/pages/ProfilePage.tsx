@@ -117,7 +117,7 @@ export const ProfilePage: React.FC = () => {
       setFeedback({ type: 'error', message: 'نام، نام خانوادگی، دانشگاه و رشته الزامی هستند.' });
       return;
     }
-    if (!/^09\d{9}$/.test(normalizedPhone)) {
+    if ((!user.isGuest || normalizedPhone) && !/^09\d{9}$/.test(normalizedPhone)) {
       setFeedback({ type: 'error', message: 'شماره موبایل باید ۱۱ رقم و با 09 شروع شود.' });
       return;
     }
@@ -856,10 +856,10 @@ export const ProfilePage: React.FC = () => {
               type="button"
               disabled={webPush.loading || !webPush.supported || webPush.isGuest}
               onClick={webPush.isSubscribed ? webPush.unsubscribe : webPush.subscribe}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-white transition active:scale-95 disabled:opacity-50 ${
+              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition active:scale-95 disabled:opacity-50 ${
                 webPush.isSubscribed
-                  ? 'bg-[#333333] hover:bg-[#1A1A1A] dark:bg-[#333333] dark:hover:bg-[#6B6B6B]'
-                  : 'bg-gradient-to-l from-[#0B0B0B] to-[#333333] dark:from-[#FFFFFF] dark:to-[#D9D9D9] shadow-sm shadow-black/20 dark:shadow-black/40 hover:from-[#1A1A1A] hover:to-[#333333] dark:hover:from-[#D9D9D9] dark:hover:to-[#FFFFFF]'
+                  ? 'bg-[#333333] text-white hover:bg-[#1A1A1A] dark:bg-[#333333] dark:text-white dark:hover:bg-[#6B6B6B]'
+                  : 'bg-gradient-to-l from-[#0B0B0B] to-[#333333] text-white dark:from-[#FFFFFF] dark:to-[#D9D9D9] dark:text-[#0B0B0B] shadow-sm shadow-black/20 dark:shadow-black/40 hover:from-[#1A1A1A] hover:to-[#333333] dark:hover:from-[#D9D9D9] dark:hover:to-[#FFFFFF]'
               }`}
             >
               {webPush.loading

@@ -22,6 +22,7 @@
   --duration: 0.48s;
   direction: ltr;
   min-height: 100dvh;
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -612,8 +613,9 @@
 
 @media (max-width: 560px) {
   .pj-auth-root { row-gap: 14px; padding-bottom: 12px; }
-  .pj-shell { width: min(400px, calc(100% - 28px)); }
-  .pj-card { grid-template-columns: 1fr; min-height: 0; border-radius: 18px; --mobile-card-gutter: 21px; }
+  .pj-shell { width: min(400px, calc(100% - 24px)); max-width: 100%; }
+  .pj-card { grid-template-columns: 1fr; min-height: 0; max-width: 100%; border-radius: 18px; --mobile-card-gutter: 18px; }
+  .pj-input-box input, .pj-input-box select { padding: 7px 8px; font-size: 0.78rem; }
   .pj-rail { display: grid; grid-template-columns: 52px 1fr; padding: 0 12px; }
   .pj-brand { padding: 8px; }
   .pj-switch { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }

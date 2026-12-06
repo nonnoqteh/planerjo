@@ -18,7 +18,7 @@
 
   pointer-events: none;
   position: fixed;
-  z-index: 40;
+  z-index: 30;
   inset-inline: 0;
   bottom: calc(14px + env(safe-area-inset-bottom, 0px));
   display: flex;

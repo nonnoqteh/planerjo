@@ -1,7 +1,6 @@
 import React, { useId } from 'react';
 import {
   getAvatarGradient,
-  getInitials,
   resolveStudentGender,
 } from '../../constants/student';
 import type { StudentGender } from '../../types/auth';
@@ -17,7 +16,6 @@ interface StudentAvatarProps {
 
 export const StudentAvatar: React.FC<StudentAvatarProps> = ({
   firstName = '',
-  lastName = '',
   gender,
   avatarColor,
   size = 'lg',
@@ -150,11 +148,40 @@ export const StudentAvatar: React.FC<StudentAvatarProps> = ({
 
   return (
     <div
-      className={`flex shrink-0 items-center justify-center bg-gradient-to-br ${bgGradient} font-bold text-white shadow-md shadow-black/20 dark:shadow-black/40 ${sizeClass} ${
-        size === 'sm' ? 'text-xs' : size === 'md' ? 'text-sm' : 'text-xl'
-      } ${className}`}
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br ${bgGradient} shadow-md shadow-black/20 dark:shadow-black/40 ${sizeClass} ${className}`}
+      aria-label="آواتار دانشجو"
     >
-      {getInitials(firstName, lastName)}
+      <svg viewBox="0 0 64 64" className="h-full w-full">
+        {/* Shoulders / hoodie */}
+        <path
+          d="M12 64c2-12 10-18 20-18s18 6 20 18z"
+          fill="#312E81"
+        />
+        <path d="M26 46l6 7 6-7z" fill="#E0E7FF" />
+        {/* Neck */}
+        <rect x="28" y="38" width="8" height="9" rx="3" fill="#F3C4A0" />
+        {/* Face */}
+        <circle cx="32" cy="30" r="10.8" fill="#FDE0C8" />
+        {/* Graduation cap */}
+        <polygon points="32,12 15,19 32,25 49,19" fill="#1E293B" />
+        <rect x="23" y="21" width="18" height="4.5" rx="1.5" fill="#334155" />
+        <line x1="45" y1="20" x2="45" y2="27" stroke="#FDE047" strokeWidth="1.5" />
+        <circle cx="45" cy="28" r="1.6" fill="#FDE047" />
+        {/* Eyes */}
+        <circle cx="28" cy="31" r="1.35" fill="#1E293B" />
+        <circle cx="36" cy="31" r="1.35" fill="#1E293B" />
+        {/* Blush */}
+        <ellipse cx="25.5" cy="33.5" rx="1.8" ry="0.9" fill="#FB7185" opacity="0.35" />
+        <ellipse cx="38.5" cy="33.5" rx="1.8" ry="0.9" fill="#FB7185" opacity="0.35" />
+        {/* Smile */}
+        <path
+          d="M29 35.5c1.5 1.4 4.5 1.4 6 0"
+          fill="none"
+          stroke="#9A3412"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+      </svg>
     </div>
   );
 };

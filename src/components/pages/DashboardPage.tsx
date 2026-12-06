@@ -204,7 +204,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
               <span>{formatPersianDate(todayDateStr)}</span>
             </div>
             <h2 className="mt-1 truncate text-xl font-bold tracking-tight">
-              سلام {user?.firstName ?? 'دانشجو'}! 👋
+              سلام{' '}
+              {user?.isGuest
+                ? 'دانشجوی مهمان'
+                : user?.firstName?.trim() || 'دانشجو'}
+              ! 👋
             </h2>
             <p className="mt-0.5 truncate text-xs text-[#D9D9D9]">
               {user ? `${user.major} • ترم ${user.semester}` : 'برنامه‌ریز دانشجویی'}
@@ -664,10 +668,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             <button
               type="button"
               onClick={toggleTimer}
-              className={`inline-flex items-center gap-1.5 rounded-2xl px-4 py-2.5 text-xs font-bold text-white transition active:scale-95 ${
+              className={`inline-flex items-center gap-1.5 rounded-2xl px-4 py-2.5 text-xs font-bold transition active:scale-95 ${
                 isRunning
-                  ? 'bg-[#333333] dark:bg-[#6B6B6B] shadow-sm shadow-black/20 hover:bg-[#1A1A1A] dark:hover:bg-[#333333]'
-                  : 'bg-gradient-to-l from-[#0B0B0B] to-[#333333] dark:from-[#FFFFFF] dark:to-[#D9D9D9] shadow-sm shadow-black/20 dark:shadow-black/40 hover:from-[#1A1A1A] hover:to-[#333333] dark:hover:from-[#D9D9D9] dark:hover:to-[#FFFFFF]'
+                  ? 'bg-[#333333] text-white dark:bg-[#6B6B6B] dark:text-white shadow-sm shadow-black/20 hover:bg-[#1A1A1A] dark:hover:bg-[#333333]'
+                  : 'bg-gradient-to-l from-[#0B0B0B] to-[#333333] text-white dark:from-[#FFFFFF] dark:to-[#D9D9D9] dark:text-[#0B0B0B] shadow-sm shadow-black/20 dark:shadow-black/40 hover:from-[#1A1A1A] hover:to-[#333333] dark:hover:from-[#D9D9D9] dark:hover:to-[#FFFFFF]'
               }`}
             >
               {isRunning ? (

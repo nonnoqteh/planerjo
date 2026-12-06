@@ -95,7 +95,7 @@ export const TasksPage: React.FC = () => {
   return (
     <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
       {/* Right Column (RTL first): Progress Summary, Filters, Sort & Quick-Add Tips */}
-      <aside className="space-y-4 lg:sticky lg:top-5 lg:col-span-4">
+      <aside className="order-2 space-y-4 lg:order-1 lg:sticky lg:top-5 lg:col-span-4">
         {/* Progress Card */}
         <section className="rounded-3xl border border-[#D9D9D9] bg-[#FFFFFF] p-5 shadow-[0_2px_10px_-3px_rgba(11,11,11,0.06)] dark:border-white/[0.07] dark:bg-[#1A1A1A] dark:shadow-none">
           <div className="flex items-center justify-between gap-3">
@@ -255,7 +255,7 @@ export const TasksPage: React.FC = () => {
       </aside>
 
       {/* Left Column (RTL second): QuickAddBar + Spacious Task Cards List */}
-      <div className="space-y-5 lg:col-span-8">
+      <div className="order-1 space-y-5 lg:order-2 lg:col-span-8">
         {/* Quick Add Bar */}
         <QuickAddBar />
 

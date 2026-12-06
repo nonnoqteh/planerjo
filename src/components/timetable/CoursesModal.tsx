@@ -270,7 +270,7 @@ export const CoursesModal: React.FC<CoursesModalProps> = ({ isOpen, onClose }) =
               <select
                 value={units}
                 onChange={(e) => setUnits(e.target.value)}
-                className="w-full rounded-xl border border-[#D9D9D9] bg-white px-3 py-2.5 text-base font-semibold text-[#1A1A1A] shadow-[inset_0_1px_2px_rgba(11,11,11,0.03)] outline-none transition focus:border-[#333333] focus:ring-2 focus:ring-[#0B0B0B]/12 dark:border-white/[0.07] dark:bg-[#1A1A1A] dark:text-white dark:focus:border-[#D9D9D9] sm:text-xs"
+                className="w-full rounded-xl border border-[#D9D9D9] bg-white px-2.5 py-2.5 text-[13px] font-semibold text-[#1A1A1A] shadow-[inset_0_1px_2px_rgba(11,11,11,0.03)] outline-none transition focus:border-[#333333] focus:ring-2 focus:ring-[#0B0B0B]/12 dark:border-white/[0.07] dark:bg-[#1A1A1A] dark:text-white dark:focus:border-[#D9D9D9] sm:text-xs"
               >
                 {[1, 2, 3, 4, 5].map((u) => (
                   <option key={u} value={u}>
@@ -287,7 +287,7 @@ export const CoursesModal: React.FC<CoursesModalProps> = ({ isOpen, onClose }) =
               <select
                 value={maxAbsences}
                 onChange={(e) => setMaxAbsences(e.target.value)}
-                className="w-full rounded-xl border border-[#D9D9D9] bg-white px-3 py-2.5 text-base font-semibold text-[#1A1A1A] shadow-[inset_0_1px_2px_rgba(11,11,11,0.03)] outline-none transition focus:border-[#333333] focus:ring-2 focus:ring-[#0B0B0B]/12 dark:border-white/[0.07] dark:bg-[#1A1A1A] dark:text-white dark:focus:border-[#D9D9D9] sm:text-xs"
+                className="w-full rounded-xl border border-[#D9D9D9] bg-white px-2.5 py-2.5 text-[13px] font-semibold text-[#1A1A1A] shadow-[inset_0_1px_2px_rgba(11,11,11,0.03)] outline-none transition focus:border-[#333333] focus:ring-2 focus:ring-[#0B0B0B]/12 dark:border-white/[0.07] dark:bg-[#1A1A1A] dark:text-white dark:focus:border-[#D9D9D9] sm:text-xs"
               >
                 {[1, 2, 3, 4, 5, 6].map((n) => (
                   <option key={n} value={n}>

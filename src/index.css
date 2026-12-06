@@ -61,6 +61,15 @@
   padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
 }
 
+@keyframes fadeSoft {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
@@ -68,7 +77,6 @@
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
   }
 }
 
@@ -79,7 +87,6 @@
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
   }
 }
 
@@ -92,22 +99,26 @@
   }
 }
 
+.animate-fade-soft {
+  animation: fadeSoft 0.24s ease-out;
+}
+
 .animate-fade-up {
-  animation: fadeSlideUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeSlideUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .animate-modal-pop {
-  animation: modalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: modalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .animate-float {
   animation: gentleFloat 3.2s ease-in-out infinite;
 }
 
-/* Smooth entrance for cards inside main sections */
+/* Smooth entrance for cards inside main sections (backwards clears transform cleanly after entrance) */
 main > div > section,
 main > div > div > section {
-  animation: fadeSlideUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeSlideUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 main > div > section:nth-child(2),
