@@ -422,8 +422,15 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
+      let apiOrigin = window.location.origin;
+      try {
+        apiOrigin = new URL(resolveApiUrl('/api/health'), window.location.origin).origin;
+      } catch {
+        // fallback to window.location.origin
+      }
       const originMatches =
         event.origin === window.location.origin ||
+        event.origin === apiOrigin ||
         ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') &&
           /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(event.origin));
       if (!originMatches) return;
