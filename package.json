@@ -1,13 +1,14 @@
 {
   "name": "planerjo",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "dev:server": "node --watch server/index.mjs",
     "build": "tsc -b && vite build",
     "build:android": "tsc -b && vite build --mode android && npx cap sync android",
+    "version:bump": "node scripts/bump-version.mjs",
     "release:android": "node scripts/publish-apk.mjs",
     "preview": "vite preview",
     "start": "node server/index.mjs",

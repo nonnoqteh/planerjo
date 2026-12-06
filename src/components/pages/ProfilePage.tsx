@@ -43,6 +43,7 @@ import { useFocus } from '../../hooks/useFocus';
 import { useWebPush } from '../../hooks/useWebPush';
 import { syncResourceToServer } from '../../utils/api';
 import { toEnglishDigits } from '../../utils/quickAddParser';
+import releaseInfo from '../../config/releaseInfo.json';
 import type { DegreeLevel, StudentGender } from '../../types/auth';
 import {
   AVATAR_COLORS,
@@ -1111,7 +1112,7 @@ export const ProfilePage: React.FC = () => {
                   در مورد برنامه
                 </h3>
                 <span className="rounded-full bg-[#0B0B0B]/[0.07] px-2.5 py-0.5 text-[10px] font-bold tabular-nums text-[#333333] dark:bg-white/[0.1] dark:text-[#D9D9D9]">
-                  نسخه {installedAndroid ? installedAndroid.versionName : '1.1'}
+                  نسخه {installedAndroid ? installedAndroid.versionName : releaseInfo.versionName}
                 </span>
               </div>
               <p className="mt-0.5 text-[11px] leading-relaxed text-[#6B6B6B] dark:text-[#D9D9D9]">
@@ -1291,10 +1292,53 @@ export const ProfilePage: React.FC = () => {
             </div>
           ) : (
             <div className="rounded-2xl border border-dashed border-[#D9D9D9] px-3.5 py-3 text-xs text-[#6B6B6B] dark:border-white/[0.08] dark:text-[#D9D9D9]">
-              نسخه فعلی برنامه: <strong>{installedAndroid ? installedAndroid.versionName : '1.1'}</strong> — هنوز فایل نصبی جدیدی روی سرور منتشر نشده است؛ به محض انتشار از پنل مدیریت، لینک دانلود و نصب مستقیم همین‌جا ظاهر می‌شود.
+              نسخه فعلی برنامه: <strong>{installedAndroid ? installedAndroid.versionName : releaseInfo.versionName}</strong> — هنوز فایل نصبی جدیدی روی سرور منتشر نشده است؛ به محض انتشار از پنل مدیریت، لینک دانلود و نصب مستقیم همین‌جا ظاهر می‌شود.
             </div>
           )}
         </div>
+
+        {/* Version History & Changelog */}
+        <details className="group mt-3.5 rounded-2xl border border-[#D9D9D9] bg-[#f4f4f4] px-3.5 py-3 dark:border-white/[0.07] dark:bg-[#262626]/60">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-bold text-[#0B0B0B] dark:text-white">
+            <span className="flex items-center gap-2">
+              <Sparkles className="h-3.5 w-3.5 text-[#333333] dark:text-[#D9D9D9]" />
+              <span>تاریخچه نسخه‌ها و شرح تغییرات</span>
+            </span>
+            <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[#6B6B6B] dark:bg-[#1A1A1A] dark:text-[#D9D9D9]">
+              {releaseInfo.history.length} نسخه
+            </span>
+          </summary>
+
+          <div className="mt-3 space-y-2.5 border-t border-[#D9D9D9] pt-3 dark:border-white/[0.08]">
+            {releaseInfo.history.map((entry) => (
+              <div
+                key={`${entry.versionCode}-${entry.versionName}`}
+                className="rounded-xl border border-[#D9D9D9]/80 bg-white/90 p-3 dark:border-white/[0.07] dark:bg-[#1A1A1A]/85"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-md bg-[#0B0B0B] px-2 py-0.5 text-[10px] font-bold tabular-nums text-white dark:bg-white dark:text-[#0B0B0B]">
+                      نسخه {entry.versionName}
+                    </span>
+                    <span className="text-[11px] font-bold text-[#0B0B0B] dark:text-white">
+                      {entry.summary}
+                    </span>
+                  </div>
+                  <span className="text-[10px] tabular-nums text-[#6B6B6B] dark:text-[#D9D9D9]">
+                    {entry.date}
+                  </span>
+                </div>
+                {Array.isArray(entry.changes) && entry.changes.length > 0 && (
+                  <ul className="mt-2 list-disc space-y-1 pr-4 text-[11px] leading-relaxed text-[#333333] dark:text-[#D9D9D9]">
+                    {entry.changes.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+          </div>
+        </details>
       </section>
 
       {/* Support Section (Reserved Placeholder - Untouched) */}

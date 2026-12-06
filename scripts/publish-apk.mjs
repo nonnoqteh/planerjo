@@ -7,6 +7,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 
+const RELEASE_INFO_PATH = path.join(ROOT_DIR, 'src', 'config', 'releaseInfo.json');
 const GRADLE_PATH = path.join(ROOT_DIR, 'android', 'app', 'build.gradle');
 const APK_CANDIDATES = [
   path.join(ROOT_DIR, 'android', 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk'),
@@ -48,12 +49,26 @@ function findBuiltApk() {
   );
 }
 
+function readDefaultReleaseNotes(versionName) {
+  try {
+    if (!fs.existsSync(RELEASE_INFO_PATH)) return '';
+    const info = JSON.parse(fs.readFileSync(RELEASE_INFO_PATH, 'utf8'));
+    if (info?.summary) {
+      return `نسخه ${versionName}: ${info.summary}`;
+    }
+  } catch {
+    // ignore malformed json
+  }
+  return '';
+}
+
 function main() {
   const { versionCode, versionName } = readAndroidVersionFromGradle();
   const { apkPath, fileSize } = findBuiltApk();
   const releaseNotesArg = process.argv.slice(2).join(' ').trim();
   const releaseNotes =
     releaseNotesArg ||
+    readDefaultReleaseNotes(versionName) ||
     `نسخه ${versionName} اپلیکیشن پلنرجو منتشر شد و آماده دانلود و نصب مستقیم است.`;
 
   const apkBuffer = fs.readFileSync(apkPath);

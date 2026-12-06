@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { apiRequest, resolveApiUrl } from './api';
+import releaseInfo from '../config/releaseInfo.json';
 
 export interface AndroidReleaseMeta {
   available: boolean;
@@ -42,7 +43,10 @@ export function getInstalledAndroidInfo(): InstalledAndroidInfo | null {
   if (!isAndroidNativeApp()) return null;
   const bridge = getBridge();
   if (!bridge?.getAppVersionJson) {
-    return { versionCode: 2, versionName: '1.1' };
+    return {
+      versionCode: Number(releaseInfo.versionCode || 1),
+      versionName: String(releaseInfo.versionName || '1.0'),
+    };
   }
   try {
     const parsed = JSON.parse(bridge.getAppVersionJson()) as Partial<InstalledAndroidInfo>;
