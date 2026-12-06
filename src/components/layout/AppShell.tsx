@@ -22,6 +22,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useSmartAlerts } from '../../hooks/useSmartAlerts';
 import { PlanerjoLogo } from '../common/PlanerjoLogo';
 import { StudentAvatar } from '../common/StudentAvatar';
+import { ExpandingDock } from './ExpandingDock';
 import { resolveApiUrl } from '../../utils/api';
 
 interface AppShellProps {
@@ -38,44 +39,6 @@ const MOBILE_NAV_ITEMS: { id: TabId; label: string; icon: React.ElementType }[] 
   { id: 'tasks', label: 'کارها', icon: CheckSquare },
   { id: 'focus', label: 'تمرکز', icon: Timer },
   { id: 'university', label: 'دانشگاه', icon: GraduationCap },
-];
-
-const DESKTOP_NAV_ITEMS: {
-  id: TabId;
-  label: string;
-  icon: React.ElementType;
-  iconColorClass: string;
-}[] = [
-  {
-    id: 'dashboard',
-    label: 'داشبورد امروز',
-    icon: LayoutDashboard,
-    iconColorClass: 'text-[#1A1A1A] dark:text-[#FFFFFF]',
-  },
-  {
-    id: 'timetable',
-    label: 'تایم‌تیبل و تقویم',
-    icon: CalendarRange,
-    iconColorClass: 'text-[#333333] dark:text-[#FFFFFF]',
-  },
-  {
-    id: 'tasks',
-    label: 'کارها و یادآورها',
-    icon: CheckSquare,
-    iconColorClass: 'text-[#1A1A1A] dark:text-[#FFFFFF]',
-  },
-  {
-    id: 'focus',
-    label: 'تمرکز و آمار',
-    icon: Timer,
-    iconColorClass: 'text-[#6B6B6B] dark:text-[#D9D9D9]',
-  },
-  {
-    id: 'university',
-    label: 'میز دانشگاه',
-    icon: GraduationCap,
-    iconColorClass: 'text-[#333333] dark:text-[#FFFFFF]',
-  },
 ];
 
 function getPersianToday(): string {
@@ -178,9 +141,9 @@ export const AppShell: React.FC<AppShellProps> = ({
   return (
     <div className="flex min-h-dvh w-full flex-col bg-[#f4f4f4] text-[#0B0B0B] dark:bg-[#0B0B0B] dark:text-[#FFFFFF]">
       {/* Unified Sticky Top Header */}
-      <header className="pt-safe sticky top-0 z-40 w-full border-b border-[#D9D9D9] bg-[#FFFFFF]/92 backdrop-blur-xl dark:border-white/[0.07] dark:bg-[#141b2b]/92">
+      <header className="pt-safe sticky top-0 z-40 w-full border-b border-[#D9D9D9] bg-[#FFFFFF]/92 backdrop-blur-xl dark:border-white/[0.07] dark:bg-[#1A1A1A]/92">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 md:px-6">
-          {/* Right Side (RTL): Brand + Desktop Horizontal Nav Tabs */}
+          {/* Right Side (RTL): Brand */}
           <div className="flex min-w-0 items-center gap-4 lg:gap-6">
             <button
               type="button"
@@ -202,48 +165,6 @@ export const AppShell: React.FC<AppShellProps> = ({
                 </p>
               </div>
             </button>
-
-            {/* Desktop Horizontal Navigation (5 core workspace tabs) */}
-            <nav
-              aria-label="ناوبری اصلی دسکتاپ"
-              className="hidden items-center gap-1 md:flex"
-            >
-              {DESKTOP_NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
-                const isActive = activeTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => onTabChange(item.id)}
-                    className={`group relative flex items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-xs transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B0B0B]/30 active:scale-[0.98] lg:px-3 lg:text-[13px] ${
-                      isActive
-                        ? 'bg-gradient-to-l from-[#0B0B0B] to-[#333333] dark:from-[#FFFFFF] dark:to-[#D9D9D9] font-bold text-white dark:text-[#0B0B0B] shadow-sm shadow-black/20 dark:shadow-black/40'
-                        : 'font-medium text-[#6B6B6B] hover:bg-[#f4f4f4] hover:text-[#0B0B0B] dark:text-[#D9D9D9] dark:hover:bg-white/[0.06] dark:hover:text-white'
-                    }`}
-                  >
-                    <Icon
-                      className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
-                        isActive ? 'text-white' : `${item.iconColorClass} group-hover:scale-105`
-                      }`}
-                      strokeWidth={isActive ? 2.25 : 2}
-                    />
-                    <span>{item.label}</span>
-                    {item.id === 'tasks' && pendingTasksCount > 0 && (
-                      <span
-                        className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums ${
-                          isActive
-                            ? 'bg-white/20 text-white'
-                            : 'bg-[#0B0B0B]/[0.07] text-[#0B0B0B] dark:bg-white/[0.1] dark:text-[#FFFFFF]'
-                        }`}
-                      >
-                        {pendingTasksCount}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </nav>
           </div>
 
           {/* Left Side (RTL): Quick Utility Controls */}
@@ -377,7 +298,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                     )}
                   </div>
 
-                  <div className="border-t border-[#D9D9D9] bg-[#f4f4f4] p-2.5 dark:border-white/[0.07] dark:bg-[#141b2b]/80">
+                  <div className="border-t border-[#D9D9D9] bg-[#f4f4f4] p-2.5 dark:border-white/[0.07] dark:bg-[#1A1A1A]/90">
                     <button
                       type="button"
                       onClick={() => {
@@ -460,7 +381,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       {/* Spacious Main Workspace */}
       <main
         key={activeTab}
-        className="animate-fade-up mx-auto w-full max-w-6xl flex-1 px-4 py-5 pb-24 md:px-6 md:py-6"
+        className="animate-fade-up mx-auto w-full max-w-6xl flex-1 px-4 py-5 pb-28 md:px-6 md:py-6 md:pb-28"
       >
         {/* Top Banners: Announcements, Guest Mode, Smart Alerts & Active Reminders */}
         {(announcements.length > 0 ||
@@ -588,50 +509,15 @@ export const AppShell: React.FC<AppShellProps> = ({
         {children}
       </main>
 
-      {/* Mobile Rounded Floating Bottom Navigation Bar (hidden on md+) */}
-      <div className="pointer-events-none fixed bottom-0 left-0 right-0 z-30 mx-auto w-full max-w-md px-3 pb-safe-3 md:hidden">
-        <nav
-          aria-label="ناوبری اصلی موبایل"
-          className="pointer-events-auto rounded-3xl border border-[#D9D9D9] bg-[#FFFFFF]/92 shadow-[0_12px_36px_-10px_rgba(11,11,11,0.16)] backdrop-blur-2xl dark:border-white/[0.07] dark:bg-[#1A1A1A]/92 dark:shadow-[0_12px_36px_-8px_rgba(0,0,0,0.75)]"
-        >
-          <div className="grid grid-cols-5 px-1.5 py-1.5">
-            {MOBILE_NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onTabChange(item.id)}
-                  className={`flex flex-col items-center justify-center gap-1 rounded-2xl py-1.5 transition-all duration-200 active:scale-95 ${
-                    isActive
-                      ? 'text-[#0B0B0B] dark:text-[#FFFFFF]'
-                      : 'text-[#6B6B6B] hover:text-[#6B6B6B] dark:text-[#6B6B6B] dark:hover:text-[#FFFFFF]'
-                  }`}
-                >
-                  <div
-                    className={`relative flex h-7 w-11 items-center justify-center rounded-full transition-all duration-200 ${
-                      isActive
-                        ? 'bg-[#0B0B0B]/[0.07] shadow-2xs dark:bg-white/[0.1]'
-                        : 'bg-transparent'
-                    }`}
-                  >
-                    <Icon className="h-4.5 w-4.5" strokeWidth={isActive ? 2.3 : 1.9} />
-                    {item.id === 'tasks' && pendingTasksCount > 0 && (
-                      <span className="absolute -top-0.5 right-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-[#0B0B0B] px-1 text-[9px] font-bold tabular-nums text-white ring-2 ring-white dark:bg-white dark:text-[#0B0B0B] dark:ring-[#1A1A1A]">
-                        {pendingTasksCount}
-                      </span>
-                    )}
-                  </div>
-                  <span className={`text-[11px] ${isActive ? 'font-bold' : 'font-medium'}`}>
-                    {item.label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </nav>
-      </div>
+      {/* Unified Expanding-Label Bottom Dock (Label-Dock) */}
+      <ExpandingDock
+        items={MOBILE_NAV_ITEMS.map((item) => ({
+          ...item,
+          badgeCount: item.id === 'tasks' ? pendingTasksCount : 0,
+        }))}
+        activeTab={activeTab}
+        onSelect={onTabChange}
+      />
     </div>
   );
 };

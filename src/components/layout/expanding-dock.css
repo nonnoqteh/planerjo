@@ -1,0 +1,205 @@
+/* Adapted directly from Label-Dock (Expanding-Dock-Kit)
+   Constrained to Planerjo's 6-stop monochrome palette:
+   #0B0B0B · #1A1A1A · #333333 · #6B6B6B · #D9D9D9 · #FFFFFF */
+
+.pj-dock-wrap {
+  --dock-base: #FFFFFF;
+  --dock-surface: #FFFFFF;
+  --dock-border: #D9D9D9;
+  --dock-text: #333333;
+  --dock-active: #0B0B0B;
+  --dock-active-text: #FFFFFF;
+  --dock-hover: rgba(217, 217, 217, 0.45);
+  --dock-focus: #0B0B0B;
+  --dock-slot: 54px;
+  --dock-active-w: 130px;
+  --dock-gap: 6px;
+  --dock-motion: 0.28s cubic-bezier(0.22, 0.72, 0.24, 1);
+
+  pointer-events: none;
+  position: fixed;
+  z-index: 40;
+  inset-inline: 0;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  justify-content: center;
+  padding-inline: 8px;
+}
+
+.dark .pj-dock-wrap {
+  --dock-base: #0B0B0B;
+  --dock-surface: #1A1A1A;
+  --dock-border: #333333;
+  --dock-text: #D9D9D9;
+  --dock-active: #D9D9D9;
+  --dock-active-text: #0B0B0B;
+  --dock-hover: #333333;
+  --dock-focus: #FFFFFF;
+}
+
+.pj-dock {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dock-gap);
+  width: max-content;
+  max-width: 100%;
+  padding: 7px;
+  border-radius: 999px;
+  border: 1px solid var(--dock-border);
+  background: linear-gradient(165deg, var(--dock-surface), var(--dock-base));
+  box-shadow: 0 12px 32px -6px rgba(11, 11, 11, 0.16), 0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+  backdrop-filter: blur(18px);
+}
+
+.dark .pj-dock {
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+}
+
+.pj-dock-btn {
+  position: relative;
+  border: 0;
+  cursor: pointer;
+  block-size: 49px;
+  min-inline-size: 44px;
+  inline-size: var(--dock-slot);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 9px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dock-text);
+  white-space: nowrap;
+  overflow: hidden;
+  touch-action: manipulation;
+  transition:
+    inline-size var(--dock-motion),
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.16s ease;
+}
+
+.pj-dock-btn[aria-selected="true"] {
+  inline-size: var(--dock-active-w);
+  background: var(--dock-active);
+  color: var(--dock-active-text);
+  font-weight: 700;
+}
+
+.pj-dock-btn:focus-visible {
+  outline: 2px solid var(--dock-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .pj-dock-btn:hover:not([aria-selected="true"]) {
+    background: var(--dock-hover);
+    color: var(--dock-focus);
+  }
+}
+
+.pj-dock-btn svg {
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+.pj-dock-label {
+  max-inline-size: 0;
+  min-inline-size: 0;
+  opacity: 0;
+  margin-inline-start: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.82rem;
+  line-height: 1;
+  transition:
+    max-inline-size var(--dock-motion),
+    margin-inline-start var(--dock-motion),
+    opacity 0.13s ease;
+}
+
+.pj-dock-btn[aria-selected="true"] > .pj-dock-label {
+  max-inline-size: 82px;
+  margin-inline-start: 6px;
+  opacity: 1;
+  transition-delay: 0s, 0s, 0.09s;
+}
+
+/* Task counter pill inside dock button */
+.pj-dock-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding-inline: 4px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.pj-dock-btn:not([aria-selected="true"]) .pj-dock-badge {
+  position: absolute;
+  top: 7px;
+  inset-inline-end: 8px;
+  background: #0B0B0B;
+  color: #FFFFFF;
+  box-shadow: 0 0 0 2px #FFFFFF;
+}
+
+.dark .pj-dock-btn:not([aria-selected="true"]) .pj-dock-badge {
+  background: #FFFFFF;
+  color: #0B0B0B;
+  box-shadow: 0 0 0 2px #1A1A1A;
+}
+
+.pj-dock-btn[aria-selected="true"] .pj-dock-badge {
+  margin-inline-start: 5px;
+  background: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+}
+
+.dark .pj-dock-btn[aria-selected="true"] .pj-dock-badge {
+  background: rgba(11, 11, 11, 0.16);
+  color: #0B0B0B;
+}
+
+@media (max-width: 620px) {
+  .pj-dock-wrap {
+    --dock-slot: 48px;
+    --dock-active-w: 118px;
+    --dock-gap: 4px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  .pj-dock {
+    padding: 6px;
+  }
+  .pj-dock-btn {
+    block-size: 46px;
+    padding-inline: 7px;
+  }
+}
+
+@media (max-width: 360px) {
+  .pj-dock-wrap {
+    --dock-slot: 42px;
+    --dock-active-w: 104px;
+    --dock-gap: 3px;
+  }
+  .pj-dock-btn {
+    min-inline-size: 40px;
+    block-size: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pj-dock-btn,
+  .pj-dock-label {
+    transition: none !important;
+  }
+}
