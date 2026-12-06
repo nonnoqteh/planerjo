@@ -31,11 +31,201 @@ interface AuthScreenProps {
 }
 
 type AuthMode = 'signin' | 'signup';
+type Locale = 'fa' | 'en';
+
+const DEGREE_EN: Record<DegreeLevel, string> = {
+  'کاردانی': 'Associate',
+  'کارشناسی': "Bachelor's",
+  'کارشناسی ارشد': "Master's",
+  'دکتری': 'PhD',
+  'هیئت علمی / استاد': 'Faculty / Professor',
+};
+
+const COPY = {
+  fa: {
+    brandName: 'پلنرجو',
+    brandSub: 'دستیار هوشمند برنامه‌ریزی دانشجویی',
+    signIn: 'ورود',
+    signUp: 'ثبت‌نام',
+    welcome: 'خوش برگشتی',
+    welcomeText: 'برای دسترسی به تایم‌تیبل، کارها و برنامه درسی وارد حسابت شو.',
+    join: 'به پلنرجو بپیوند',
+    joinText: 'ساخت حساب دانشجویی فقط یک دقیقه طول می‌کشه.',
+    step2Hero: 'اطلاعات تحصیلی',
+    step2HeroText: 'دانشگاه و رشته خودت رو وارد کن تا محیط برات شخصی‌سازی بشه.',
+    terms: 'امکانات و راهنما',
+    pendingShare:
+      'برنامه درسی هم‌کلاسی آماده است! پس از ورود یا ثبت‌نام، با یک کلیک به تایم‌تیبل شما اضافه می‌شود.',
+    noAccount: 'هنوز حساب نداری؟',
+    signUpLink: 'ثبت‌نام کن',
+    hasAccount: 'حساب کاربری داری؟',
+    signInLink: 'وارد شو',
+    identifierLabel: 'ایمیل یا شماره موبایل',
+    identifierPlaceholder: 'student@uni.ac.ir یا 0912...',
+    passwordLabel: 'رمز عبور',
+    passwordPlaceholder: '••••••••',
+    passwordPlaceholderMin: 'حداقل ۶ کاراکتر',
+    confirmPasswordLabel: 'تکرار رمز عبور',
+    confirmPasswordPlaceholder: 'تکرار رمز',
+    showPass: 'نمایش رمز عبور',
+    hidePass: 'مخفی کردن رمز عبور',
+    signInBtn: 'ورود به حساب',
+    signingInBtn: 'در حال ورود...',
+    step1Title: 'اطلاعات حساب',
+    step2Title: 'اطلاعات تحصیلی',
+    genderLabel: 'جنسیت (آواتار پروفایل)',
+    male: 'آقا',
+    female: 'خانم',
+    firstName: 'نام',
+    firstNamePlaceholder: 'نوید',
+    lastName: 'نام خانوادگی',
+    lastNamePlaceholder: 'محمدی',
+    emailLabel: 'ایمیل',
+    phoneLabel: 'شماره موبایل',
+    min6Chars: 'حداقل ۶ کاراکتر',
+    passMatch: 'تطابق تکرار رمز',
+    nextBtn: 'ادامه: اطلاعات تحصیلی',
+    university: 'نام دانشگاه / موسسه',
+    universityPlaceholder: 'مثلاً دانشگاه تهران',
+    major: 'رشته تحصیلی',
+    majorPlaceholder: 'مثلاً مهندسی کامپیوتر',
+    degree: 'مقطع تحصیلی',
+    semester: 'ترم جاری',
+    semesterPrefix: 'ترم',
+    studentId: 'شماره دانشجویی (اختیاری)',
+    avatarShade: 'طیف پروفایل',
+    prevBtn: 'قبلی',
+    createBtn: 'ساخت حساب و ورود',
+    creatingBtn: 'در حال ثبت‌نام...',
+    orDivider: 'یا بدون ثبت‌نام امتحان کنید',
+    guestBtn: 'ورود سریع به عنوان مهمان (تست دمو)',
+    socialHeading: 'شبکه‌های اجتماعی پروژه',
+    socialComing: 'لینک هنوز اضافه نشده',
+    telegram: 'تلگرام',
+    instagram: 'اینستاگرام',
+    x: 'ایکس',
+    syncFooter: 'همگام‌سازی امن با سرور و ذخیره آفلاین روی دستگاه',
+    modalTitle: 'امکانات و شرایط استفاده از پلنرجو',
+    modalItems: [
+      'تایم‌تیبل هفتگی شنبه تا جمعه (۸ تا ۲۴) با تقویم شمسی و شمارنده غیبت‌ها',
+      'ثبت سریع کارها، محاسبه معدل ترم و تایمر تمرکز (پومودورو)',
+      'اشتراک‌گذاری یک‌کلیکی برنامه با هم‌کلاسی‌ها و ذخیره امن در سرور اختصاصی',
+    ],
+    modalClose: 'متوجه شدم',
+    errMissingLogin: 'لطفاً ایمیل یا شماره موبایل و رمز عبور را وارد کنید.',
+    errLoginFailed: 'خطا در ورود به حساب کاربری.',
+    errNameRequired: 'نام و نام خانوادگی الزامی است.',
+    errInvalidEmail: 'لطفاً یک ایمیل معتبر وارد کنید.',
+    errInvalidPhone: 'شماره موبایل باید ۱۱ رقم و با 09 شروع شود.',
+    errPassShort: 'رمز عبور باید حداقل ۶ کاراکتر باشد.',
+    errPassMismatch: 'رمز عبور و تکرار آن یکسان نیستند.',
+    errUniRequired: 'نام دانشگاه و رشته تحصیلی الزامی است.',
+    errSignupFailed: 'خطا در ثبت‌نام.',
+    regionLabel: 'ورود و ثبت‌نام حساب پلنرجو',
+    tabsLabel: 'انتخاب حالت ورود یا ثبت‌نام',
+    nightLabel: 'حالت شب (تغییر به روز)',
+    dayLabel: 'حالت روز (تغییر به شب)',
+    langGroupLabel: 'زبان صفحه',
+    closeModalLabel: 'بستن',
+  },
+  en: {
+    brandName: 'Planerjo',
+    brandSub: 'Smart Student Schedule Planner',
+    signIn: 'Sign In',
+    signUp: 'Sign Up',
+    welcome: 'Welcome back',
+    welcomeText: 'Enter your credentials to access your timetable and tasks.',
+    join: 'Join Planerjo',
+    joinText: 'Creating your student account takes less than a minute.',
+    step2Hero: 'Academic profile',
+    step2HeroText: 'Add your university and major so your planner adapts to you.',
+    terms: 'Features & Guide',
+    pendingShare:
+      "A classmate's schedule is ready! Sign in or create an account to import it with one click.",
+    noAccount: "Don't have an account?",
+    signUpLink: 'Sign Up',
+    hasAccount: 'Already have an account?',
+    signInLink: 'Sign In',
+    identifierLabel: 'Email or Mobile Number',
+    identifierPlaceholder: 'student@uni.ac.ir or 0912...',
+    passwordLabel: 'Password',
+    passwordPlaceholder: '••••••••',
+    passwordPlaceholderMin: 'At least 6 characters',
+    confirmPasswordLabel: 'Confirm Password',
+    confirmPasswordPlaceholder: 'Repeat password',
+    showPass: 'Show password',
+    hidePass: 'Hide password',
+    signInBtn: 'Sign In',
+    signingInBtn: 'Signing in...',
+    step1Title: 'Account Info',
+    step2Title: 'Academic Info',
+    genderLabel: 'Gender (Profile Avatar)',
+    male: 'Male',
+    female: 'Female',
+    firstName: 'First Name',
+    firstNamePlaceholder: 'Nawid',
+    lastName: 'Last Name',
+    lastNamePlaceholder: 'Mohammadi',
+    emailLabel: 'Email',
+    phoneLabel: 'Mobile Number',
+    min6Chars: 'At least 6 characters',
+    passMatch: 'Passwords match',
+    nextBtn: 'Continue: Academic Info',
+    university: 'University / Institute',
+    universityPlaceholder: 'e.g. University of Tehran',
+    major: 'Field of Study',
+    majorPlaceholder: 'e.g. Computer Engineering',
+    degree: 'Degree',
+    semester: 'Current Term',
+    semesterPrefix: 'Term',
+    studentId: 'Student ID (Optional)',
+    avatarShade: 'Profile Shade',
+    prevBtn: 'Back',
+    createBtn: 'Create Account & Sign In',
+    creatingBtn: 'Creating account...',
+    orDivider: 'Or try without an account',
+    guestBtn: 'Quick Guest Access (Live Demo)',
+    socialHeading: 'Project social media',
+    socialComing: 'Link not set yet',
+    telegram: 'Telegram',
+    instagram: 'Instagram',
+    x: 'X',
+    syncFooter: 'Secure server sync with offline device storage',
+    modalTitle: 'Planerjo Features & Guide',
+    modalItems: [
+      'Weekly Saturday–Friday timetable (08:00–24:00) with Persian calendar & absence tracker',
+      'Smart quick-add tasks linked to class hours, GPA calculator & Pomodoro focus timer',
+      'One-click schedule sharing with classmates and encrypted server synchronization',
+    ],
+    modalClose: 'Got it',
+    errMissingLogin: 'Please enter your email/mobile number and password.',
+    errLoginFailed: 'Failed to sign in to your account.',
+    errNameRequired: 'First and last name are required.',
+    errInvalidEmail: 'Please enter a valid email address.',
+    errInvalidPhone: 'Mobile number must be 11 digits starting with 09.',
+    errPassShort: 'Password must be at least 6 characters.',
+    errPassMismatch: 'Password and confirmation do not match.',
+    errUniRequired: 'University and major are required.',
+    errSignupFailed: 'Failed to create account.',
+    regionLabel: 'Planerjo account access',
+    tabsLabel: 'Account options',
+    nightLabel: 'Night mode (switch to day)',
+    dayLabel: 'Day mode (switch to night)',
+    langGroupLabel: 'Page language',
+    closeModalLabel: 'Close',
+  },
+} as const;
 
 function normalizeDigits(raw: string): string {
   return raw
     .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
     .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+}
+
+function getInitialLocale(): Locale {
+  if (typeof window === 'undefined') return 'fa';
+  const saved = window.localStorage.getItem('planerjo-auth-lang');
+  return saved === 'en' ? 'en' : 'fa';
 }
 
 export const AuthScreen: React.FC<AuthScreenProps> = ({
@@ -45,6 +235,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 }) => {
   const { signIn, signUp, signInAsGuest } = useAuth();
 
+  const [locale, setLocale] = useState<Locale>(getInitialLocale);
   const [mode, setMode] = useState<AuthMode>('signin');
   const [signUpStep, setSignUpStep] = useState<1 | 2>(1);
   const [showPassword, setShowPassword] = useState(false);
@@ -79,6 +270,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const signinTabRef = useRef<HTMLButtonElement | null>(null);
   const signupTabRef = useRef<HTMLButtonElement | null>(null);
 
+  const t = COPY[locale];
+  const isFa = locale === 'fa';
+
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 581px)');
     const onChange = (e: MediaQueryListEvent) => setIsWide(e.matches);
@@ -86,6 +280,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
   }, []);
+
+  const changeLocale = (nextLocale: Locale) => {
+    setLocale(nextLocale);
+    setError(null);
+    window.localStorage.setItem('planerjo-auth-lang', nextLocale);
+  };
 
   const switchMode = (nextMode: AuthMode, focusTab = false) => {
     if (mode !== nextMode) {
@@ -149,7 +349,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     setError(null);
 
     if (!identifier.trim() || !loginPassword) {
-      setError('لطفاً ایمیل یا شماره موبایل و رمز عبور را وارد کنید.');
+      setError(t.errMissingLogin);
       return;
     }
 
@@ -157,31 +357,31 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     const res = await signIn(identifier, loginPassword);
     setIsSubmitting(false);
     if (!res.ok) {
-      setError(res.error ?? 'خطا در ورود به حساب کاربری.');
+      setError(res.error ?? t.errLoginFailed);
     }
   };
 
   const validateStep1 = (): boolean => {
     if (!firstName.trim() || !lastName.trim()) {
-      setError('نام و نام خانوادگی الزامی است.');
+      setError(t.errNameRequired);
       return false;
     }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email.trim())) {
-      setError('لطفاً یک ایمیل معتبر وارد کنید.');
+      setError(t.errInvalidEmail);
       return false;
     }
     const cleanPhone = normalizeDigits(phone).trim();
     if (!/^09\d{9}$/.test(cleanPhone)) {
-      setError('شماره موبایل باید ۱۱ رقم و با 09 شروع شود.');
+      setError(t.errInvalidPhone);
       return false;
     }
     if (password.length < 6) {
-      setError('رمز عبور باید حداقل ۶ کاراکتر باشد.');
+      setError(t.errPassShort);
       return false;
     }
     if (password !== confirmPassword) {
-      setError('رمز عبور و تکرار آن یکسان نیستند.');
+      setError(t.errPassMismatch);
       return false;
     }
     return true;
@@ -199,7 +399,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     setError(null);
 
     if (!university.trim() || !major.trim()) {
-      setError('نام دانشگاه و رشته تحصیلی الزامی است.');
+      setError(t.errUniRequired);
       return;
     }
 
@@ -221,106 +421,138 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     setIsSubmitting(false);
 
     if (!res.ok) {
-      setError(res.error ?? 'خطا در ثبت‌نام.');
+      setError(res.error ?? t.errSignupFailed);
     }
   };
 
   return (
-    <div className="pj-auth-root" dir="rtl">
-      {/* Top Bar with Brand Label & Illustrated Monochrome Day/Night Toggle */}
+    <div className="pj-auth-root" dir={isFa ? 'rtl' : 'ltr'} lang={locale}>
+      {/* Top Bar: Planerjo Brand + EN/فا Toggle + Illustrated Day/Night Rocker */}
       <header className="pj-auth-bar">
         <div className="flex items-center gap-2.5">
           <PlanerjoLogo className="h-9 w-9 rounded-xl shadow-xs ring-1 ring-[#D9D9D9] dark:ring-[#333333]" />
           <div>
             <div className="flex items-center gap-1.5">
               <span className="text-sm font-bold tracking-tight text-[#0B0B0B] dark:text-[#FFFFFF]">
-                پلنرجو
+                {t.brandName}
               </span>
               <span className="rounded-md border border-[#D9D9D9] bg-[#FFFFFF] px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-[#333333] dark:border-[#333333] dark:bg-[#1A1A1A] dark:text-[#D9D9D9]">
                 planerjo
               </span>
             </div>
             <p className="text-[11px] font-medium text-[#6B6B6B] dark:text-[#D9D9D9]/75">
-              دستیار هوشمند برنامه‌ریزی دانشجویی
+              {t.brandSub}
             </p>
           </div>
         </div>
 
-        <button
-          type="button"
-          className="pj-theme-rocker"
-          role="switch"
-          aria-checked={theme === 'dark'}
-          aria-label={theme === 'dark' ? 'حالت شب (تغییر به روز)' : 'حالت روز (تغییر به شب)'}
-          onClick={onToggleTheme}
-        >
-          <span className="pj-theme-track" aria-hidden="true">
-            {/* Night Monochrome Mountain Scene */}
-            <svg className="pj-theme-scene night" viewBox="0 0 240 110" preserveAspectRatio="none">
-              <path fill="#1A1A1A" d="M0 0h240v110H0z" />
-              <g fill="#FFFFFF">
-                <circle cx="109" cy="8" r="1.1" />
-                <circle cx="121" cy="27" r="1.5" />
-                <circle cx="138" cy="51" r="1.4" />
-                <circle cx="147" cy="11" r="1.4" />
-                <circle cx="156" cy="30" r="1.1" />
-                <circle cx="178" cy="17" r="1.1" />
-                <circle cx="178" cy="37" r="1.15" />
-                <circle cx="183" cy="77" r="1.15" />
-                <circle cx="215" cy="34" r="1" />
-                <circle cx="218" cy="56" r="1.7" />
-              </g>
-              <path
-                fill="#FFFFFF"
-                d="M190 10c14 8 21 22 16 36-5 15-22 23-37 17-3-1-7-3-9-5 15 5 29-2 35-14 6-11 4-23-5-34z"
-              />
-              <path
-                fill="#D9D9D9"
-                opacity="0.7"
-                d="m72 92 27-15 14 10 24-18 7 5 13 2 12 8 14 1 10 7 20-8 10-8 7 1 10-5v38H72z"
-              />
-              <path
-                fill="#6B6B6B"
-                d="m0 98 22-8 15 8 19-13 20 10 21-25 13 9 15 5 18 16 17 1 12 7 13 2H0z"
-              />
-              <path
-                fill="#333333"
-                d="m0 101 35 4 20-9 13 7 15 2 13-9 17 14H0zm130 9 25-4 16 2 15-11 15 4 14-3 25-4v16z"
-              />
-            </svg>
+        <div className="pj-bar-controls">
+          <div
+            className="pj-language-pill"
+            role="group"
+            aria-label={t.langGroupLabel}
+            data-active={locale}
+          >
+            <span className="pj-language-indicator" aria-hidden="true" />
+            <button
+              type="button"
+              className="pj-language-choice"
+              data-locale="en"
+              lang="en"
+              aria-label="English"
+              aria-pressed={locale === 'en'}
+              onClick={() => changeLocale('en')}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              className="pj-language-choice"
+              data-locale="fa"
+              lang="fa"
+              dir="rtl"
+              aria-label="فارسی"
+              aria-pressed={locale === 'fa'}
+              onClick={() => changeLocale('fa')}
+            >
+              فا
+            </button>
+          </div>
 
-            {/* Day Monochrome Mountain Scene (Strict 6-stop Monochrome) */}
-            <svg className="pj-theme-scene day" viewBox="0 0 240 110" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="pj-day-sky" x2="0" y2="1">
-                  <stop stopColor="#D9D9D9" />
-                  <stop offset="1" stopColor="#FFFFFF" />
-                </linearGradient>
-              </defs>
-              <path fill="url(#pj-day-sky)" d="M0 0h240v110H0z" />
-              <circle cx="53" cy="37" r="17" fill="#FFFFFF" />
-              <g fill="none" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round">
-                <path d="M53 12v-5m0 55v5M28 37h-5m55 0h5M35 19l-4-4m40 40 4 4m-40-4-4 4m40-40 4-4" />
-              </g>
-              <path
-                fill="#FFFFFF"
-                opacity="0.92"
-                d="M98 30c2-6 12-6 15 0 4 0 8 1 9 5H92c1-3 3-4 6-5zm32 17c3-8 12-9 17-2 7-3 12 1 14 7h-39c1-3 4-5 8-5z"
-              />
-              <path
-                fill="#6B6B6B"
-                opacity="0.65"
-                d="m0 85 24-11 12 5 13 4 29-19 18 9 12-4 34 17 20-10 35 8 43-8v34H0z"
-              />
-              <path
-                fill="#333333"
-                d="m0 101 25-15 16 6 21-8 21 14 15-4 20-10 21 10 28-8 19 11 18-4 36-10v27H0z"
-              />
-            </svg>
+          <button
+            type="button"
+            className="pj-theme-rocker"
+            role="switch"
+            aria-checked={theme === 'dark'}
+            aria-label={theme === 'dark' ? t.nightLabel : t.dayLabel}
+            onClick={onToggleTheme}
+          >
+            <span className="pj-theme-track" aria-hidden="true">
+              {/* Night Scene */}
+              <svg className="pj-theme-scene night" viewBox="0 0 240 110" preserveAspectRatio="none">
+                <path fill="#1A1A1A" d="M0 0h240v110H0z" />
+                <g fill="#F9F9F9">
+                  <circle cx="109" cy="8" r="1.1" />
+                  <circle cx="121" cy="27" r="1.5" />
+                  <circle cx="138" cy="51" r="1.4" />
+                  <circle cx="147" cy="11" r="1.4" />
+                  <circle cx="156" cy="30" r="1.1" />
+                  <circle cx="178" cy="17" r="1.1" />
+                  <circle cx="178" cy="37" r="1.15" />
+                  <circle cx="183" cy="77" r="1.15" />
+                  <circle cx="215" cy="34" r="1" />
+                  <circle cx="218" cy="56" r="1.7" />
+                </g>
+                <path
+                  fill="#FFFFFF"
+                  d="M190 10c14 8 21 22 16 36-5 15-22 23-37 17-3-1-7-3-9-5 15 5 29-2 35-14 6-11 4-23-5-34z"
+                />
+                <path
+                  fill="#9A9A9A"
+                  d="m72 92 27-15 14 10 24-18 7 5 13 2 12 8 14 1 10 7 20-8 10-8 7 1 10-5v38H72z"
+                />
+                <path
+                  fill="#6B6B6B"
+                  d="m0 98 22-8 15 8 19-13 20 10 21-25 13 9 15 5 18 16 17 1 12 7 13 2H0z"
+                />
+                <path
+                  fill="#333333"
+                  d="m0 101 35 4 20-9 13 7 15 2 13-9 17 14H0zm130 9 25-4 16 2 15-11 15 4 14-3 25-4v16z"
+                />
+              </svg>
 
-            <span className="pj-theme-thumb" />
-          </span>
-        </button>
+              {/* Original Golden Sun Day Scene from SignIn-SignUp-web */}
+              <svg className="pj-theme-scene day" viewBox="0 0 240 110" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="pj-day-sky" x2="0" y2="1">
+                    <stop stopColor="#FFDD64" />
+                    <stop offset="1" stopColor="#FFEFA9" />
+                  </linearGradient>
+                </defs>
+                <path fill="url(#pj-day-sky)" d="M0 0h240v110H0z" />
+                <circle cx="53" cy="37" r="18" fill="#FFF6BE" />
+                <g fill="none" stroke="#FFDD64" strokeWidth="2.6" strokeLinecap="round">
+                  <path d="M53 11v-5m0 57v5M27 37h-5m57 0h5M34 18l-4-4m42 42 4 4m-42-4-4 4m42-42 4-4" />
+                </g>
+                <path
+                  fill="#FFF7D4"
+                  opacity="0.9"
+                  d="M98 30c2-6 12-6 15 0 4 0 8 1 9 5H92c1-3 3-4 6-5zm32 17c3-8 12-9 17-2 7-3 12 1 14 7h-39c1-3 4-5 8-5z"
+                />
+                <path
+                  fill="#ECB64A"
+                  d="m0 85 24-11 12 5 13 4 29-19 18 9 12-4 34 17 20-10 35 8 43-8v34H0z"
+                />
+                <path
+                  fill="#BB772B"
+                  d="m0 101 25-15 16 6 21-8 21 14 15-4 20-10 21 10 28-8 19 11 18-4 36-10v27H0z"
+                />
+              </svg>
+
+              <span className="pj-theme-thumb" />
+            </span>
+          </button>
+        </div>
       </header>
 
       {/* Main Card Container */}
@@ -329,7 +561,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           ref={cardRef}
           className="pj-auth-card"
           data-mode={mode}
-          aria-label="ورود و ثبت‌نام حساب پلنرجو"
+          aria-label={t.regionLabel}
         >
           {/* Column 1: Vertical Navigation Rail */}
           <div className="pj-rail">
@@ -343,7 +575,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             <div
               className="pj-switch"
               role="tablist"
-              aria-label="انتخاب حالت ورود یا ثبت‌نام"
+              aria-label={t.tabsLabel}
               aria-orientation={isWide ? 'vertical' : 'horizontal'}
             >
               <button
@@ -360,7 +592,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 onKeyDown={(e) => handleTabKeyDown(e, 'signin')}
               >
                 <User className="h-5 w-5" />
-                <span>ورود</span>
+                <span>{t.signIn}</span>
               </button>
 
               <button
@@ -377,7 +609,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 onKeyDown={(e) => handleTabKeyDown(e, 'signup')}
               >
                 <UserPlus className="h-5 w-5" />
-                <span>ثبت‌نام</span>
+                <span>{t.signUp}</span>
               </button>
             </div>
           </div>
@@ -487,14 +719,14 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 className={`pj-hero-copy ${mode === 'signin' ? 'active' : ''}`}
                 aria-hidden={mode !== 'signin'}
               >
-                <h1>خوش برگشتی</h1>
-                <p>برای دسترسی به تایم‌تیبل، کارها و برنامه درسی وارد حسابت شو.</p>
+                <h1>{t.welcome}</h1>
+                <p>{t.welcomeText}</p>
                 <button
                   type="button"
                   className="pj-terms-btn"
                   onClick={() => setShowInfoModal(true)}
                 >
-                  امکانات و راهنما
+                  {t.terms}
                 </button>
               </div>
 
@@ -502,18 +734,14 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 className={`pj-hero-copy ${mode === 'signup' ? 'active' : ''}`}
                 aria-hidden={mode !== 'signup'}
               >
-                <h2>{signUpStep === 1 ? 'به پلنرجو بپیوند' : 'اطلاعات تحصیلی'}</h2>
-                <p>
-                  {signUpStep === 1
-                    ? 'ساخت حساب دانشجویی فقط یک دقیقه طول می‌کشه.'
-                    : 'دانشگاه و رشته خودت رو وارد کن تا محیط برات شخصی‌سازی بشه.'}
-                </p>
+                <h2>{signUpStep === 1 ? t.join : t.step2Hero}</h2>
+                <p>{signUpStep === 1 ? t.joinText : t.step2HeroText}</p>
                 <button
                   type="button"
                   className="pj-terms-btn"
                   onClick={() => setShowInfoModal(true)}
                 >
-                  امکانات و راهنما
+                  {t.terms}
                 </button>
               </div>
             </div>
@@ -523,7 +751,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           <div className="pj-form-area">
             {hasPendingShare && (
               <div className="mb-4 rounded-xl border border-[#D9D9D9] bg-[#FFFFFF] px-3.5 py-2.5 text-xs font-semibold text-[#0B0B0B] dark:border-[#6B6B6B] dark:bg-[#1A1A1A] dark:text-[#D9D9D9]">
-                برنامه درسی هم‌کلاسی آماده است! پس از ورود یا ثبت‌نام، با یک کلیک به تایم‌تیبل شما اضافه می‌شود.
+                {t.pendingShare}
               </div>
             )}
 
@@ -537,20 +765,20 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             {mode === 'signin' ? (
               <div className="animate-fade-up">
                 <p className="mb-5 text-center text-xs text-[#6B6B6B] dark:text-[#D9D9D9]">
-                  هنوز حساب نداری؟{' '}
+                  {t.noAccount}{' '}
                   <button
                     type="button"
                     onClick={() => switchMode('signup')}
                     className="font-bold text-[#0B0B0B] hover:underline dark:text-[#FFFFFF]"
                   >
-                    ثبت‌نام کن
+                    {t.signUpLink}
                   </button>
                 </p>
 
                 <form onSubmit={handleSignInSubmit} className="space-y-4">
                   <label className="block">
                     <span className="mb-1.5 block text-xs font-semibold text-[#333333] dark:text-[#D9D9D9]">
-                      ایمیل یا شماره موبایل
+                      {t.identifierLabel}
                     </span>
                     <div className="pj-input-box">
                       <Mail className="mx-3 h-4 w-4 shrink-0" />
@@ -560,14 +788,14 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         autoComplete="username"
                         value={identifier}
                         onChange={(e) => setIdentifier(e.target.value)}
-                        placeholder="student@uni.ac.ir یا 0912..."
+                        placeholder={t.identifierPlaceholder}
                       />
                     </div>
                   </label>
 
                   <label className="block">
                     <span className="mb-1.5 block text-xs font-semibold text-[#333333] dark:text-[#D9D9D9]">
-                      رمز عبور
+                      {t.passwordLabel}
                     </span>
                     <div className="pj-input-box">
                       <Lock className="mx-3 h-4 w-4 shrink-0" />
@@ -577,12 +805,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         autoComplete="current-password"
                         value={loginPassword}
                         onChange={(e) => setLoginPassword(e.target.value)}
-                        placeholder="••••••••"
+                        placeholder={t.passwordPlaceholder}
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((v) => !v)}
-                        aria-label={showPassword ? 'مخفی کردن رمز عبور' : 'نمایش رمز عبور'}
+                        aria-label={showPassword ? t.hidePass : t.showPass}
                         className="flex h-full min-w-[42px] items-center justify-center text-[#6B6B6B] transition-colors hover:text-[#0B0B0B] dark:text-[#D9D9D9] dark:hover:text-[#FFFFFF]"
                       >
                         {showPassword ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
@@ -591,20 +819,20 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   </label>
 
                   <button type="submit" disabled={isSubmitting} className="pj-submit-btn mt-2">
-                    {isSubmitting ? 'در حال ورود...' : 'ورود به حساب'}
+                    {isSubmitting ? t.signingInBtn : t.signInBtn}
                   </button>
                 </form>
               </div>
             ) : (
               <div className="animate-fade-up">
                 <p className="mb-3.5 text-center text-xs text-[#6B6B6B] dark:text-[#D9D9D9]">
-                  حساب کاربری داری؟{' '}
+                  {t.hasAccount}{' '}
                   <button
                     type="button"
                     onClick={() => switchMode('signin')}
                     className="font-bold text-[#0B0B0B] hover:underline dark:text-[#FFFFFF]"
                   >
-                    وارد شو
+                    {t.signInLink}
                   </button>
                 </p>
 
@@ -623,9 +851,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     }`}
                   >
                     <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#0B0B0B] text-[10px] text-[#FFFFFF] dark:bg-[#FFFFFF] dark:text-[#0B0B0B]">
-                      {signUpStep > 1 ? <Check className="h-2.5 w-2.5" /> : '۱'}
+                      {signUpStep > 1 ? <Check className="h-2.5 w-2.5" /> : isFa ? '۱' : '1'}
                     </span>
-                    <span>اطلاعات حساب</span>
+                    <span>{t.step1Title}</span>
                   </button>
                   <div
                     className={`flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-bold transition ${
@@ -641,9 +869,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                           : 'bg-[#D9D9D9] text-[#333333] dark:bg-[#333333] dark:text-[#D9D9D9]'
                       }`}
                     >
-                      ۲
+                      {isFa ? '۲' : '2'}
                     </span>
-                    <span>اطلاعات تحصیلی</span>
+                    <span>{t.step2Title}</span>
                   </div>
                 </div>
 
@@ -652,12 +880,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     <>
                       <div>
                         <span className="mb-1.5 block text-xs font-semibold text-[#333333] dark:text-[#D9D9D9]">
-                          جنسیت (آواتار پروفایل)
+                          {t.genderLabel}
                         </span>
                         <div className="grid grid-cols-2 gap-2">
                           {[
-                            { id: 'male' as const, label: 'آقا' },
-                            { id: 'female' as const, label: 'خانم' },
+                            { id: 'male' as const, label: t.male },
+                            { id: 'female' as const, label: t.female },
                           ].map((g) => (
                             <button
                               key={g.id}
@@ -678,23 +906,23 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <label className="block">
                           <span className="mb-1 block text-xs font-semibold text-[#333333] dark:text-[#D9D9D9]">
-                            نام
+                            {t.firstName}
                           </span>
                           <div className="pj-input-box">
-                            <User className="mr-3 ml-1 h-4 w-4 shrink-0" />
+                            <User className="mx-2.5 h-4 w-4 shrink-0" />
                             <input
                               type="text"
                               autoComplete="given-name"
                               value={firstName}
                               onChange={(e) => setFirstName(e.target.value)}
-                              placeholder="نوید"
+                              placeholder={t.firstNamePlaceholder}
                             />
                           </div>
                         </label>
 
                         <label className="block">
                           <span className="mb-1 block text-xs font-semibold text-[#333333] dark:text-[#D9D9D9]">
-                            نام خانوادگی
+                            {t.lastName}
                           </span>
                           <div className="pj-input-box">
                             <input
@@ -702,7 +930,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                               autoComplete="family-name"
                               value={lastName}
                               onChange={(e) => setLastName(e.target.value)}
-                              placeholder="محمدی"
+                              placeholder={t.lastNamePlaceholder}
                             />
                           </div>
                         </label>
@@ -711,10 +939,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <label className="block">
                           <span className="mb-1 block text-xs font-semibold text-[#333333] dark:text-[#D9D9D9]">
-                            ایمیل
+                            {t.emailLabel}
                           </span>
                           <div className="pj-input-box">
-                            <Mail className="mr-3 ml-1 h-4 w-4 shrink-0" />
+                            <Mail className="mx-2.5 h-4 w-4 shrink-0" />
                             <input
                               type="email"
                               dir="ltr"
@@ -728,10 +956,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
                         <label className="block">
                           <span className="mb-1 block text-xs font-semibold text-[#333333] dark:text-[#D9D9D9]">
-                            شماره موبایل
+                            {t.phoneLabel}
                           </span>
                           <div className="pj-input-box">
-                            <Phone className="mr-3 ml-1 h-4 w-4 shrink-0" />
+                            <Phone className="mx-2.5 h-4 w-4 shrink-0" />
                             <input
                               type="tel"
                               inputMode="tel"
@@ -748,7 +976,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <label className="block">
                           <span className="mb-1 block text-xs font-semibold text-[#333333] dark:text-[#D9D9D9]">
-                            رمز عبور
+                            {t.passwordLabel}
                           </span>
                           <div className="pj-input-box">
                             <input
@@ -757,12 +985,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                               autoComplete="new-password"
                               value={password}
                               onChange={(e) => setPassword(e.target.value)}
-                              placeholder="حداقل ۶ کاراکتر"
+                              placeholder={t.passwordPlaceholderMin}
                             />
                             <button
                               type="button"
                               onClick={() => setShowPassword((v) => !v)}
-                              aria-label={showPassword ? 'مخفی کردن رمز عبور' : 'نمایش رمز عبور'}
+                              aria-label={showPassword ? t.hidePass : t.showPass}
                               className="flex h-full min-w-[38px] items-center justify-center text-[#6B6B6B] hover:text-[#0B0B0B] dark:text-[#D9D9D9] dark:hover:text-[#FFFFFF]"
                             >
                               {showPassword ? (
@@ -776,7 +1004,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
                         <label className="block">
                           <span className="mb-1 block text-xs font-semibold text-[#333333] dark:text-[#D9D9D9]">
-                            تکرار رمز عبور
+                            {t.confirmPasswordLabel}
                           </span>
                           <div className="pj-input-box">
                             <input
@@ -785,7 +1013,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                               autoComplete="new-password"
                               value={confirmPassword}
                               onChange={(e) => setConfirmPassword(e.target.value)}
-                              placeholder="تکرار رمز"
+                              placeholder={t.confirmPasswordPlaceholder}
                             />
                           </div>
                         </label>
@@ -800,7 +1028,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                           }`}
                         >
                           <Check className="h-3 w-3" />
-                          حداقل ۶ کاراکتر
+                          {t.min6Chars}
                         </span>
                         <span
                           className={`inline-flex items-center gap-1 font-medium ${
@@ -810,7 +1038,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                           }`}
                         >
                           <Check className="h-3 w-3" />
-                          تطابق تکرار رمز
+                          {t.passMatch}
                         </span>
                       </div>
 
@@ -819,38 +1047,42 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         onClick={handleNextStep}
                         className="pj-submit-btn flex items-center justify-center gap-2"
                       >
-                        <span>ادامه: اطلاعات تحصیلی</span>
-                        <ArrowLeft className="h-4 w-4" />
+                        <span>{t.nextBtn}</span>
+                        {isFa ? (
+                          <ArrowLeft className="h-4 w-4" />
+                        ) : (
+                          <ArrowRight className="h-4 w-4" />
+                        )}
                       </button>
                     </>
                   ) : (
                     <>
                       <label className="block">
                         <span className="mb-1 block text-xs font-semibold text-[#333333] dark:text-[#D9D9D9]">
-                          نام دانشگاه / موسسه
+                          {t.university}
                         </span>
                         <div className="pj-input-box">
-                          <Building2 className="mr-3 ml-1 h-4 w-4 shrink-0" />
+                          <Building2 className="mx-2.5 h-4 w-4 shrink-0" />
                           <input
                             type="text"
                             value={university}
                             onChange={(e) => setUniversity(e.target.value)}
-                            placeholder="مثلاً دانشگاه تهران"
+                            placeholder={t.universityPlaceholder}
                           />
                         </div>
                       </label>
 
                       <label className="block">
                         <span className="mb-1 block text-xs font-semibold text-[#333333] dark:text-[#D9D9D9]">
-                          رشته تحصیلی
+                          {t.major}
                         </span>
                         <div className="pj-input-box">
-                          <BookOpen className="mr-3 ml-1 h-4 w-4 shrink-0" />
+                          <BookOpen className="mx-2.5 h-4 w-4 shrink-0" />
                           <input
                             type="text"
                             value={major}
                             onChange={(e) => setMajor(e.target.value)}
-                            placeholder="مثلاً مهندسی کامپیوتر"
+                            placeholder={t.majorPlaceholder}
                           />
                         </div>
                       </label>
@@ -858,7 +1090,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       <div className="grid grid-cols-2 gap-3">
                         <label className="block">
                           <span className="mb-1 block text-xs font-semibold text-[#333333] dark:text-[#D9D9D9]">
-                            مقطع تحصیلی
+                            {t.degree}
                           </span>
                           <div className="pj-input-box">
                             <select
@@ -867,7 +1099,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                             >
                               {DEGREE_OPTIONS.map((item) => (
                                 <option key={item} value={item}>
-                                  {item}
+                                  {isFa ? item : DEGREE_EN[item]}
                                 </option>
                               ))}
                             </select>
@@ -876,7 +1108,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
                         <label className="block">
                           <span className="mb-1 block text-xs font-semibold text-[#333333] dark:text-[#D9D9D9]">
-                            ترم جاری
+                            {t.semester}
                           </span>
                           <div className="pj-input-box">
                             <select
@@ -885,7 +1117,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                             >
                               {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
                                 <option key={num} value={num}>
-                                  ترم {num}
+                                  {t.semesterPrefix} {num}
                                 </option>
                               ))}
                             </select>
@@ -895,10 +1127,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
                       <label className="block">
                         <span className="mb-1 block text-xs font-semibold text-[#333333] dark:text-[#D9D9D9]">
-                          شماره دانشجویی (اختیاری)
+                          {t.studentId}
                         </span>
                         <div className="pj-input-box">
-                          <Hash className="mr-3 ml-1 h-4 w-4 shrink-0" />
+                          <Hash className="mx-2.5 h-4 w-4 shrink-0" />
                           <input
                             type="text"
                             inputMode="numeric"
@@ -912,7 +1144,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
                       <div>
                         <span className="mb-1.5 block text-xs font-semibold text-[#333333] dark:text-[#D9D9D9]">
-                          طیف پروفایل
+                          {t.avatarShade}
                         </span>
                         <div className="flex items-center gap-2.5">
                           {AVATAR_COLORS.map((color) => (
@@ -942,8 +1174,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                           }}
                           className="flex items-center justify-center gap-1 rounded-xl border border-[#D9D9D9] bg-[#FFFFFF] px-4 py-2.5 text-sm font-bold text-[#333333] transition hover:border-[#6B6B6B] dark:border-[#333333] dark:bg-[#1A1A1A] dark:text-[#D9D9D9]"
                         >
-                          <ArrowRight className="h-4 w-4" />
-                          <span>قبلی</span>
+                          {isFa ? (
+                            <ArrowRight className="h-4 w-4" />
+                          ) : (
+                            <ArrowLeft className="h-4 w-4" />
+                          )}
+                          <span>{t.prevBtn}</span>
                         </button>
 
                         <button
@@ -951,7 +1187,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                           disabled={isSubmitting}
                           className="pj-submit-btn flex-1"
                         >
-                          {isSubmitting ? 'در حال ثبت‌نام...' : 'ساخت حساب و ورود'}
+                          {isSubmitting ? t.creatingBtn : t.createBtn}
                         </button>
                       </div>
                     </>
@@ -961,11 +1197,11 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             )}
 
             {/* Divider & Guest Demo Access */}
-            <div className="mt-5 space-y-2.5">
+            <div className="mt-4 space-y-2.5">
               <div className="flex items-center gap-2.5">
                 <div className="h-px flex-1 bg-[#D9D9D9] dark:bg-[#333333]" />
                 <span className="shrink-0 text-[11px] font-medium text-[#6B6B6B] dark:text-[#D9D9D9]/80">
-                  یا بدون ثبت‌نام امتحان کنید
+                  {t.orDivider}
                 </span>
                 <div className="h-px flex-1 bg-[#D9D9D9] dark:bg-[#333333]" />
               </div>
@@ -976,18 +1212,89 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#D9D9D9] bg-[#FFFFFF]/85 py-2.5 text-xs font-bold text-[#333333] transition hover:border-[#6B6B6B] hover:bg-[#FFFFFF] dark:border-[#333333] dark:bg-[#1A1A1A]/80 dark:text-[#D9D9D9] dark:hover:border-[#6B6B6B] dark:hover:bg-[#1A1A1A]"
               >
                 <Sparkles className="h-4 w-4 text-[#6B6B6B] dark:text-[#D9D9D9]" />
-                <span>ورود سریع به عنوان مهمان (تست دمو)</span>
+                <span>{t.guestBtn}</span>
               </button>
+
+              {/* External Project Social Tiles (Original template colors preserved) */}
+              <div className="pt-1">
+                <div className="mb-2 flex items-center gap-2.5">
+                  <div className="h-px flex-1 bg-[#D9D9D9] dark:bg-[#333333]" />
+                  <span className="shrink-0 text-[11px] font-medium text-[#6B6B6B] dark:text-[#D9D9D9]">
+                    {t.socialHeading}
+                  </span>
+                  <div className="h-px flex-1 bg-[#D9D9D9] dark:bg-[#333333]" />
+                </div>
+
+                <div className="pj-social" role="group" aria-label={t.socialHeading}>
+                  <button
+                    type="button"
+                    className="pj-social-tile"
+                    data-social="telegram"
+                    disabled
+                    aria-label={`${t.telegram} · ${t.socialComing}`}
+                    title={`${t.telegram} · ${t.socialComing}`}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        fill="currentColor"
+                        d="M21.7 3.5 18.5 20c-.15.8-.65 1-1.35.62l-5.14-3.8-2.48 2.38c-.27.28-.5.53-1.02.53l.36-5.25 9.58-8.65c.42-.38-.1-.58-.65-.24L5.98 13.05l-5.08-1.6c-1.1-.34-1.13-1.08.23-1.62l19.8-7.64c.92-.34 1.73.22.77 1.31z"
+                      />
+                    </svg>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="pj-social-tile"
+                    data-social="instagram"
+                    disabled
+                    aria-label={`${t.instagram} · ${t.socialComing}`}
+                    title={`${t.instagram} · ${t.socialComing}`}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <g stroke="currentColor" strokeWidth="1.9" fill="none">
+                        <rect x="3" y="3" width="18" height="18" rx="5.2" />
+                        <circle cx="12" cy="12" r="4" />
+                      </g>
+                      <circle cx="17.45" cy="6.65" r="1.18" fill="currentColor" />
+                    </svg>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="pj-social-tile"
+                    data-social="x"
+                    disabled
+                    aria-label={`${t.x} · ${t.socialComing}`}
+                    title={`${t.x} · ${t.socialComing}`}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        fill="currentColor"
+                        d="M18.9 2H22l-6.77 7.75L23.2 22h-6.24l-4.89-7.16L5.83 22H2.7l7.25-8.3L2.3 2h6.4l4.42 6.54L18.9 2Zm-1.1 18h1.73L7.75 3.9H5.88L17.8 20Z"
+                      />
+                    </svg>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        <footer className="mt-5 text-center text-[11px] text-[#6B6B6B] dark:text-[#D9D9D9]/70">
-          همگام‌سازی امن با سرور و ذخیره آفلاین روی دستگاه
+        <footer className="pj-signature">
+          <a
+            dir="rtl"
+            lang="fa"
+            href="https://portfolio.nonnoqteh.workers.dev/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            ن.نُقطه
+          </a>
+          <p className="mt-0.5 text-[11px] text-[#6B6B6B] dark:text-[#D9D9D9]/70">{t.syncFooter}</p>
         </footer>
       </main>
 
-      {/* Info / Terms Modal */}
+      {/* Info / Features Modal */}
       {showInfoModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0B0B]/65 p-4 backdrop-blur-xs"
@@ -1002,12 +1309,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           >
             <div className="mb-3 flex items-center justify-between">
               <h2 id="pj-auth-dialog-title" className="text-base font-bold">
-                امکانات و شرایط استفاده از پلنرجو
+                {t.modalTitle}
               </h2>
               <button
                 type="button"
                 onClick={() => setShowInfoModal(false)}
-                aria-label="بستن"
+                aria-label={t.closeModalLabel}
                 className="rounded-lg p-1.5 text-[#6B6B6B] hover:bg-[#D9D9D9]/40 hover:text-[#0B0B0B] dark:text-[#D9D9D9] dark:hover:bg-[#333333]"
               >
                 <X className="h-4 w-4" />
@@ -1015,18 +1322,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             </div>
 
             <ul className="mb-5 space-y-2.5 text-xs leading-relaxed text-[#333333] dark:text-[#D9D9D9]">
-              <li className="flex items-start gap-2">
-                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0B0B0B] dark:text-[#FFFFFF]" />
-                <span>تایم‌تیبل هفتگی شنبه تا جمعه (۸ تا ۲۴) با تقویم شمسی و شمارنده غیبت‌ها</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0B0B0B] dark:text-[#FFFFFF]" />
-                <span>ثبت سریع کارها، محاسبه معدل ترم و تایمر تمرکز (پومودورو)</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0B0B0B] dark:text-[#FFFFFF]" />
-                <span>اشتراک‌گذاری یک‌کلیکی برنامه با هم‌کلاسی‌ها و ذخیره امن در سرور اختصاصی</span>
-              </li>
+              {t.modalItems.map((item) => (
+                <li key={item} className="flex items-start gap-2">
+                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0B0B0B] dark:text-[#FFFFFF]" />
+                  <span>{item}</span>
+                </li>
+              ))}
             </ul>
 
             <button
@@ -1034,7 +1335,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               onClick={() => setShowInfoModal(false)}
               className="pj-submit-btn"
             >
-              متوجه شدم
+              {t.modalClose}
             </button>
           </div>
         </div>
