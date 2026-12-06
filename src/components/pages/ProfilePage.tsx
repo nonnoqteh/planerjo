@@ -32,6 +32,7 @@ import type { DegreeLevel, StudentGender } from '../../types/auth';
 import {
   AVATAR_COLORS,
   DEGREE_OPTIONS,
+  getAvatarGradient,
   resolveStudentGender,
 } from '../../constants/student';
 import { StudentAvatar } from '../common/StudentAvatar';
@@ -246,18 +247,22 @@ export const ProfilePage: React.FC = () => {
         <section className="relative overflow-hidden rounded-3xl border border-[#D9D9D9] bg-white/95 p-5 shadow-[0_2px_10px_-3px_rgba(11,11,11,0.06)] dark:border-white/[0.07] dark:bg-[#1A1A1A] dark:shadow-none lg:sticky lg:top-20 lg:col-span-4">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-12 -left-12 h-44 w-44 rounded-full bg-gradient-to-br from-[#0B0B0B]/10 via-[#6B6B6B]/10 to-transparent blur-2xl dark:from-white/10 dark:via-[#D9D9D9]/5"
+            className={`pointer-events-none absolute -top-12 -left-12 h-44 w-44 rounded-full bg-gradient-to-br ${getAvatarGradient(
+              isEditing ? avatarColor : user.avatarColor
+            )} opacity-20 blur-2xl dark:opacity-25`}
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-gradient-to-tr from-[#333333]/10 via-[#6B6B6B]/5 to-transparent blur-2xl dark:from-white/10"
+            className={`pointer-events-none absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-gradient-to-tr ${getAvatarGradient(
+              isEditing ? avatarColor : user.avatarColor
+            )} opacity-15 blur-2xl dark:opacity-20`}
           />
           <div className="relative flex flex-col items-center text-center">
             <StudentAvatar
-              firstName={user.firstName}
-              lastName={user.lastName}
-              gender={user.gender}
-              avatarColor={user.avatarColor}
+              firstName={isEditing ? firstName || user.firstName : user.firstName}
+              lastName={isEditing ? lastName || user.lastName : user.lastName}
+              gender={isEditing ? gender : user.gender}
+              avatarColor={isEditing ? avatarColor : user.avatarColor}
               size="lg"
               className="ring-4 ring-white dark:ring-[#262626]"
             />
@@ -268,22 +273,25 @@ export const ProfilePage: React.FC = () => {
               {user.major} • {user.university}
             </p>
             <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#0B0B0B]/[0.07] px-2.5 py-0.5 text-[11px] font-semibold text-[#1A1A1A] dark:bg-white/[0.1] dark:text-[#FFFFFF]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300">
                 <GraduationCap className="h-3 w-3" />
                 {user.degree}
               </span>
-              <span className="inline-flex items-center rounded-full bg-[#333333]/10 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-[#333333] dark:bg-[#262626] dark:text-[#FFFFFF]">
+              <span className="inline-flex items-center rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
                 ترم {user.semester}
               </span>
               {(() => {
-                const g = resolveStudentGender(user.firstName, user.gender);
+                const g = resolveStudentGender(
+                  isEditing ? firstName || user.firstName : user.firstName,
+                  isEditing ? gender : user.gender
+                );
                 if (g === 'neutral') return null;
                 return (
                   <span
                     className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                       g === 'female'
-                        ? 'bg-[#0B0B0B] dark:bg-[#FFFFFF]/10 text-[#1A1A1A] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/15 dark:text-[#FFFFFF]'
-                        : 'bg-[#0B0B0B]/[0.07] text-[#333333] dark:bg-white/[0.1] dark:text-[#FFFFFF]'
+                        ? 'bg-rose-500/12 text-rose-600 dark:bg-rose-400/15 dark:text-rose-300'
+                        : 'bg-sky-500/12 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300'
                     }`}
                   >
                     {g === 'female' ? 'پروفایل دخترانه' : 'پروفایل پسرانه'}
