@@ -64,7 +64,7 @@ const COPY = {
     hasAccount: 'حساب کاربری داری؟',
     signInLink: 'ورود',
     identifierLabel: 'ایمیل یا شماره موبایل',
-    identifierPlaceholder: 'you@example.com یا 0912...',
+    identifierPlaceholder: '0912... / you@email.com',
     passwordLabel: 'رمز عبور',
     passwordPlaceholder: 'رمز عبور شما',
     passwordPlaceholderMin: 'حداقل ۶ کاراکتر',

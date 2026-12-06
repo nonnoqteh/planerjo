@@ -25,8 +25,8 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  row-gap: 44px;
-  padding: 0 0 24px;
+  row-gap: 14px;
+  padding: 0 0 12px;
   background:
     radial-gradient(ellipse at 10% 15%, #FFFFFF 0%, transparent 37%),
     radial-gradient(ellipse at 92% 72%, #D9D9D9 0%, transparent 46%),
@@ -58,8 +58,8 @@
   direction: ltr;
   gap: 8px;
   margin: 0;
-  padding: max(12px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px));
-  min-height: 64px;
+  padding: max(8px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px));
+  min-height: 54px;
   border-bottom: 1px solid #00000019;
   background: #ffffff69;
 }
@@ -71,23 +71,23 @@
 
 @media (max-width: 560px) {
   .pj-theme-bar {
-    min-height: 54px;
-    padding-block: max(8px, env(safe-area-inset-top, 0px)) 8px;
+    min-height: 48px;
+    padding-block: max(6px, env(safe-area-inset-top, 0px)) 6px;
   }
 }
 
 /* Shell & Card */
 .pj-shell {
   position: relative;
-  width: min(840px, calc(100% - 40px));
+  width: min(820px, calc(100% - 40px));
   margin: auto;
   flex: none;
 }
 
 .pj-card {
   display: grid;
-  grid-template-columns: 96px 280px minmax(0, 1fr);
-  min-height: 500px;
+  grid-template-columns: 92px 268px minmax(0, 1fr);
+  min-height: 425px;
   border-radius: 20px;
   background: linear-gradient(145deg, var(--foam), #FFFFFF 60%, #F2F2F2);
   box-shadow: 0 0 0 1px #FFFFFF8A, 0 24px 70px #0C0C0CA0;
@@ -361,7 +361,7 @@
 
 /* Form Area & Cross-Sliding Panels */
 .pj-form-area {
-  padding: 26px 28px;
+  padding: 18px 24px;
   display: grid;
   align-content: center;
   min-width: 0;
@@ -396,9 +396,9 @@
 .pj-intro {
   text-align: center;
   color: var(--muted);
-  margin: 0 0 16px;
-  font-size: 0.875rem;
-  line-height: 1.6;
+  margin: 0 0 10px;
+  font-size: 0.84rem;
+  line-height: 1.5;
 }
 
 .pj-link {
@@ -417,7 +417,7 @@
   align-items: center;
   border-radius: 8px;
   background: var(--field);
-  min-height: 44px;
+  min-height: 39px;
   border: 1px solid #D9D9D9;
   color: #606060;
 }
@@ -445,9 +445,9 @@
   border: 0;
   outline: none;
   background: transparent;
-  padding: 8px 10px;
+  padding: 7px 10px;
   color: var(--ink);
-  font-size: 0.875rem;
+  font-size: 0.85rem;
 }
 
 .dark .pj-input-box select option {
@@ -485,12 +485,13 @@
 
 .pj-submit {
   width: 100%;
-  min-height: 44px;
+  min-height: 40px;
   border: 0;
   border-radius: 8px;
   background: var(--deep);
   color: var(--foam);
   font-weight: 600;
+  font-size: 0.875rem;
   transition: background 0.22s, box-shadow 0.26s, transform 0.26s;
 }
 
@@ -518,9 +519,9 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   color: #535353;
-  margin: 12px 0 9px;
+  margin: 10px 0 6px;
   text-align: center;
 }
 
@@ -540,17 +541,17 @@
 .pj-project-social {
   display: flex;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   direction: ltr;
 }
 
 .pj-project-social-tile {
   display: grid;
   place-items: center;
-  width: 52px;
-  min-height: 44px;
+  width: 46px;
+  min-height: 36px;
   padding: 0;
-  border-radius: 9px;
+  border-radius: 8px;
   border: 1px solid #00000019;
   color: #fff;
   opacity: 1;
@@ -558,7 +559,7 @@
   cursor: default;
 }
 
-.pj-project-social-tile svg { width: 21px; height: 21px; display: block; }
+.pj-project-social-tile svg { width: 18px; height: 18px; display: block; }
 .pj-project-social-tile[data-social="telegram"] { background: linear-gradient(150deg, #38bcec, #2098cc); }
 .pj-project-social-tile[data-social="instagram"] { background: radial-gradient(ellipse at 15% 100%, #fcd05a 0%, #f57839 30%, #dc327e 62%, #833ab4 100%); }
 .pj-project-social-tile[data-social="x"] { background: #101010; border-color: #454545; }
@@ -567,15 +568,15 @@
 /* Signature */
 .pj-project-signature {
   text-align: center;
-  margin-top: 24px;
+  margin-top: 10px;
 }
 
 .pj-project-signature a {
   display: inline-block;
   font-family: "Violet Nastaliq", "Noto Nastaliq Urdu", serif !important;
   font-weight: 400;
-  font-size: 34px;
-  line-height: 1.95;
+  font-size: 28px;
+  line-height: 1.5;
   white-space: nowrap;
   color: #333333;
   text-decoration: none;
@@ -585,19 +586,20 @@
 .dark .pj-project-signature a { color: #D9D9D9; }
 
 @media (min-width: 561px) and (max-height: 800px) {
-  .pj-auth-root { row-gap: 18px; padding-bottom: 10px; }
-  .pj-card { min-height: 468px; }
-  .pj-hero { margin-block: 12px; }
-  .pj-form-area { padding-block: 18px; }
-  .pj-project-signature { margin-top: 16px; }
+  .pj-auth-root { row-gap: 8px; padding-bottom: 6px; }
+  .pj-card { min-height: 405px; }
+  .pj-hero { margin-block: 10px; }
+  .pj-form-area { padding-block: 14px; }
+  .pj-project-signature { margin-top: 6px; }
 }
 
 @media (min-width: 561px) and (max-height: 650px) {
-  .pj-auth-root { row-gap: 10px; padding-bottom: 6px; }
-  .pj-card { min-height: 430px; }
-  .pj-hero { margin-block: 10px; }
-  .pj-form-area { padding-block: 14px; }
-  .pj-project-signature { margin-top: 10px; }
+  .pj-auth-root { row-gap: 4px; padding-bottom: 4px; }
+  .pj-card { min-height: 380px; }
+  .pj-hero { margin-block: 8px; }
+  .pj-form-area { padding-block: 10px; }
+  .pj-project-signature { margin-top: 4px; }
+  .pj-project-signature a { font-size: 24px; line-height: 1.4; }
 }
 
 /* Responsive Tablet & Mobile */
