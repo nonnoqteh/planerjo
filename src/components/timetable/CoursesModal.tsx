@@ -219,7 +219,7 @@ export const CoursesModal: React.FC<CoursesModalProps> = ({ isOpen, onClose }) =
         <div className="mt-4 flex items-center justify-between rounded-2xl bg-gradient-to-l from-[#0B0B0B] via-[#1A1A1A] to-[#333333] dark:border dark:border-[#333333] px-4 py-3 text-white shadow-sm shadow-black/20 dark:shadow-black/40">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15">
-              <Award className="h-5 w-5 text-amber-300" />
+              <Award className="h-5 w-5 text-[#FFFFFF]" />
             </div>
             <div>
               <p className="text-[11px] font-medium text-[#D9D9D9]">معدل تخمینی ترم</p>
@@ -244,7 +244,7 @@ export const CoursesModal: React.FC<CoursesModalProps> = ({ isOpen, onClose }) =
           </p>
 
           {error && (
-            <p className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-600 dark:bg-rose-500/10 dark:text-rose-300">
+            <p className="rounded-xl bg-[#f4f4f4] px-3 py-2 text-xs font-medium text-[#1A1A1A] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/10 dark:text-[#FFFFFF]">
               {error}
             </p>
           )}
@@ -490,7 +490,7 @@ export const CoursesModal: React.FC<CoursesModalProps> = ({ isOpen, onClose }) =
                           type="button"
                           onClick={() => deleteCourse(course.id)}
                           aria-label="حذف درس"
-                          className="rounded-xl p-1.5 text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-500/20"
+                          className="rounded-xl p-1.5 text-[#333333] hover:bg-[#D9D9D9] dark:hover:bg-[#0B0B0B] dark:bg-[#FFFFFF]/20"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -503,9 +503,9 @@ export const CoursesModal: React.FC<CoursesModalProps> = ({ isOpen, onClose }) =
                         <span
                           className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-bold tabular-nums ${
                             isDanger
-                              ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/25 dark:text-rose-200'
+                              ? 'bg-[#D9D9D9] text-[#0B0B0B] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/25 dark:text-[#FFFFFF]'
                               : isWarning
-                              ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/25 dark:text-amber-200'
+                              ? 'bg-[#D9D9D9]/65 text-[#333333] dark:bg-[#333333] dark:bg-[#6B6B6B]/25 dark:text-[#D9D9D9]'
                               : 'bg-white/75 text-[#333333] dark:bg-[#1A1A1A]/60 dark:text-[#D9D9D9]'
                           }`}
                         >

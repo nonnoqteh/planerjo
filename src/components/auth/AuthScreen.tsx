@@ -165,7 +165,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         {/* Desktop/Tablet Brand Showcase Column */}
         <div className="relative hidden overflow-hidden md:flex md:flex-col md:justify-between md:rounded-2xl md:border md:border-white/15 md:bg-gradient-to-l md:from-[#0B0B0B] md:via-[#1A1A1A] md:to-[#333333] md:p-7 md:text-white md:shadow-lg md:shadow-black/20 dark:shadow-black/40">
           <div className="pointer-events-none absolute -left-12 -top-12 h-44 w-44 rounded-full bg-white/12 blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-12 right-0 h-36 w-36 rounded-full bg-amber-300/20 blur-2xl" />
+          <div className="pointer-events-none absolute -bottom-12 right-0 h-36 w-36 rounded-full bg-white/10 blur-2xl" />
           <div className="relative">
             <div className="flex items-center gap-3">
               <PlanerjoLogo className="h-12 w-12 rounded-2xl shadow-md ring-1 ring-white/25" />
@@ -227,7 +227,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             type="button"
             onClick={onToggleTheme}
             aria-label={theme === 'dark' ? 'تغییر به دی مود' : 'تغییر به نایت مود'}
-            className="flex h-9 items-center gap-1.5 rounded-xl border border-[#D9D9D9] bg-[#FFFFFF] px-3 text-xs font-bold text-[#333333] shadow-2xs transition-all duration-200 hover:bg-[#f4f4f4] active:scale-95 dark:border-white/[0.08] dark:bg-[#262626] dark:text-amber-300 dark:hover:bg-white/[0.1]"
+            className="flex h-9 items-center gap-1.5 rounded-xl border border-[#D9D9D9] bg-[#FFFFFF] px-3 text-xs font-bold text-[#333333] shadow-2xs transition-all duration-200 hover:bg-[#f4f4f4] active:scale-95 dark:border-white/[0.08] dark:bg-[#262626] dark:text-[#FFFFFF] dark:hover:bg-white/[0.1]"
           >
             {theme === 'dark' ? (
               <>
@@ -280,7 +280,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
           {/* Error Banner */}
           {error && (
-            <div className="mb-5 flex items-start gap-2.5 rounded-2xl border border-rose-200/90 bg-rose-50/90 px-3.5 py-3 text-xs font-medium leading-relaxed text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/12 dark:text-rose-200">
+            <div className="mb-5 flex items-start gap-2.5 rounded-2xl border border-[#0B0B0B]/70 bg-[#f4f4f4] px-3.5 py-3 text-xs font-medium leading-relaxed text-[#0B0B0B] dark:border-[#6B6B6B] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/12 dark:text-[#FFFFFF]">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -410,7 +410,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                           className={`rounded-xl border py-2.5 text-xs font-bold transition ${
                             gender === g.id
                               ? g.id === 'female'
-                                ? 'border-rose-400 bg-rose-500/10 text-rose-600 dark:border-rose-400/70 dark:bg-rose-500/15 dark:text-rose-300'
+                                ? 'border-[#0B0B0B] bg-[#0B0B0B] dark:bg-[#FFFFFF]/10 text-[#1A1A1A] dark:border-[#333333] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/15 dark:text-[#FFFFFF]'
                                 : 'border-[#0B0B0B] bg-[#0B0B0B]/[0.07] text-[#0B0B0B] dark:border-white dark:bg-white/[0.12] dark:text-[#FFFFFF]'
                               : 'border-[#D9D9D9] bg-[#FFFFFF] text-[#6B6B6B] dark:border-white/[0.08] dark:bg-[#262626]/70 dark:text-[#D9D9D9]'
                           }`}
@@ -539,7 +539,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       <span
                         className={`inline-flex items-center gap-1 font-medium ${
                           password.length >= 6
-                            ? 'text-emerald-600 dark:text-emerald-400'
+                            ? 'text-[#1A1A1A] dark:text-[#FFFFFF]'
                             : 'text-[#6B6B6B] dark:text-[#6B6B6B]'
                         }`}
                       >
@@ -549,7 +549,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       <span
                         className={`inline-flex items-center gap-1 font-medium ${
                           confirmPassword.length > 0 && password === confirmPassword
-                            ? 'text-emerald-600 dark:text-emerald-400'
+                            ? 'text-[#1A1A1A] dark:text-[#FFFFFF]'
                             : 'text-[#6B6B6B] dark:text-[#6B6B6B]'
                         }`}
                       >
@@ -722,7 +722,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             onClick={signInAsGuest}
             className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#D9D9D9]/90 bg-white/80 py-3 text-xs font-bold text-[#333333] shadow-2xs transition-all duration-200 hover:border-[#6B6B6B] hover:bg-[#f4f4f4] active:scale-[0.99] dark:border-white/10 dark:bg-[#262626]/60 dark:text-[#D9D9D9] dark:hover:border-[#6B6B6B] dark:hover:bg-[#262626]"
           >
-            <Sparkles className="h-4 w-4 text-amber-500 dark:text-amber-300" />
+            <Sparkles className="h-4 w-4 text-[#6B6B6B] dark:text-[#FFFFFF]" />
             <span>ورود سریع به عنوان مهمان (تست دمو)</span>
           </button>
 

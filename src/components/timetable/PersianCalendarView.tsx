@@ -117,7 +117,7 @@ export const PersianCalendarView: React.FC = () => {
               key={d.id}
               className={`py-1 text-[11px] font-bold ${
                 d.id === 'friday'
-                  ? 'text-rose-500/90 dark:text-rose-400'
+                  ? 'text-[#333333] dark:text-[#D9D9D9]'
                   : 'text-[#6B6B6B] dark:text-[#6B6B6B]'
               }`}
             >
@@ -151,7 +151,7 @@ export const PersianCalendarView: React.FC = () => {
                     : isToday
                     ? 'bg-[#0B0B0B]/[0.07] text-[#0B0B0B] ring-1 ring-[#0B0B0B]/25 hover:bg-[#0B0B0B]/[0.1] dark:bg-white/[0.1] dark:text-[#FFFFFF] dark:ring-white/30 dark:hover:bg-white/[0.16]'
                     : cell.isFriday
-                    ? 'text-rose-500 hover:bg-rose-50/90 dark:text-rose-400 dark:hover:bg-rose-500/15'
+                    ? 'text-[#333333] hover:bg-[#f4f4f4] dark:text-[#D9D9D9] dark:hover:bg-[#0B0B0B] dark:bg-[#FFFFFF]/15'
                     : 'text-[#333333] hover:bg-[#f4f4f4] dark:text-[#D9D9D9] dark:hover:bg-[#262626]'
                 }`}
               >
@@ -160,14 +160,14 @@ export const PersianCalendarView: React.FC = () => {
                   {hasExam && (
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${
-                        isSelected ? 'bg-amber-300' : 'bg-amber-500'
+                        isSelected ? 'bg-[#FFFFFF]' : 'bg-[#333333] dark:bg-[#6B6B6B]'
                       }`}
                     />
                   )}
                   {hasTask && (
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${
-                        isSelected ? 'bg-emerald-300' : 'bg-emerald-500'
+                        isSelected ? 'bg-[#D9D9D9]' : 'bg-[#0B0B0B] dark:bg-[#FFFFFF] dark:text-[#0B0B0B]'
                       }`}
                     />
                   )}
@@ -180,11 +180,11 @@ export const PersianCalendarView: React.FC = () => {
         {/* Legend */}
         <div className="mt-3.5 flex items-center justify-center gap-5 border-t border-[#D9D9D9] pt-3 text-[11px] font-medium text-[#6B6B6B] dark:border-white/[0.06] dark:text-[#D9D9D9]">
           <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-amber-500" />
+            <span className="h-2 w-2 rounded-full bg-[#333333] dark:bg-[#6B6B6B]" />
             امتحان / ددلاین
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            <span className="h-2 w-2 rounded-full bg-[#0B0B0B] dark:bg-[#FFFFFF] dark:text-[#0B0B0B]" />
             کارهای مانده
           </span>
         </div>
@@ -224,14 +224,14 @@ export const PersianCalendarView: React.FC = () => {
         {selectedExams.map((ex) => (
           <div
             key={ex.id}
-            className="flex items-center justify-between rounded-2xl border border-amber-200/90 bg-amber-50/75 px-3.5 py-2.5 text-xs transition hover:bg-amber-50 dark:border-amber-500/30 dark:bg-amber-500/10"
+            className="flex items-center justify-between rounded-2xl border border-[#6B6B6B]/50 bg-[#f4f4f4] px-3.5 py-2.5 text-xs transition hover:bg-[#f4f4f4] dark:border-[#6B6B6B]/60 dark:bg-[#333333]/10"
           >
-            <span className="flex items-center gap-1.5 font-bold text-amber-800 dark:text-amber-300">
-              <CalendarClock className="h-4 w-4 shrink-0 text-amber-500 dark:text-amber-400" />
+            <span className="flex items-center gap-1.5 font-bold text-[#1A1A1A] dark:text-[#FFFFFF]">
+              <CalendarClock className="h-4 w-4 shrink-0 text-[#6B6B6B] dark:text-[#D9D9D9]" />
               {ex.title}
             </span>
             {ex.examTime && (
-              <span dir="ltr" className="font-semibold tabular-nums text-amber-700 dark:text-amber-300">
+              <span dir="ltr" className="font-semibold tabular-nums text-[#333333] dark:text-[#FFFFFF]">
                 {ex.examTime}
               </span>
             )}
@@ -243,14 +243,14 @@ export const PersianCalendarView: React.FC = () => {
             key={task.id}
             type="button"
             onClick={() => toggleTask(task.id)}
-            className="flex w-full items-center justify-between gap-2 rounded-2xl border border-emerald-200/80 bg-emerald-50/60 px-3.5 py-2.5 text-right text-xs transition hover:bg-emerald-50 active:scale-[0.99] dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/15"
+            className="flex w-full items-center justify-between gap-2 rounded-2xl border border-[#D9D9D9] bg-[#f4f4f4] px-3.5 py-2.5 text-right text-xs transition hover:bg-[#f4f4f4] active:scale-[0.99] dark:border-[#333333] dark:bg-white/[0.10] dark:hover:bg-white/[0.15]"
           >
             <div className="flex min-w-0 items-center gap-2.5">
               <span
                 className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-md border-2 transition ${
                   task.completed
-                    ? 'border-emerald-500 bg-emerald-500 text-white'
-                    : 'border-emerald-400 dark:border-emerald-500/60'
+                    ? 'border-[#0B0B0B] bg-[#0B0B0B] text-white dark:border-[#FFFFFF] dark:bg-[#FFFFFF] dark:text-[#0B0B0B]'
+                    : 'border-[#333333] dark:border-[#333333]'
                 }`}
               >
                 {task.completed && <Check className="h-3 w-3" strokeWidth={3} />}
@@ -270,7 +270,7 @@ export const PersianCalendarView: React.FC = () => {
                 {task.dueTime}
               </span>
             ) : (
-              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
+              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#0B0B0B]" />
             )}
           </button>
         ))}

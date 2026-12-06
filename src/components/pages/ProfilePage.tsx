@@ -227,8 +227,8 @@ export const ProfilePage: React.FC = () => {
         <div
           className={`flex items-start gap-2 rounded-2xl border px-4 py-3 text-xs font-medium ${
             feedback.type === 'success'
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300'
-              : 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300'
+              ? 'border-[#D9D9D9] bg-[#f4f4f4] text-[#0B0B0B] dark:border-[#333333] dark:bg-white/[0.10] dark:text-[#D9D9D9]'
+              : 'border-[#333333]/50 bg-[#f4f4f4] text-[#0B0B0B] dark:border-[#6B6B6B] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/10 dark:text-[#FFFFFF]'
           }`}
         >
           {feedback.type === 'success' ? (
@@ -272,7 +272,7 @@ export const ProfilePage: React.FC = () => {
                 <GraduationCap className="h-3 w-3" />
                 {user.degree}
               </span>
-              <span className="inline-flex items-center rounded-full bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-amber-700 dark:bg-[#262626] dark:text-amber-300">
+              <span className="inline-flex items-center rounded-full bg-[#333333]/10 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-[#333333] dark:bg-[#262626] dark:text-[#FFFFFF]">
                 ترم {user.semester}
               </span>
               {(() => {
@@ -282,7 +282,7 @@ export const ProfilePage: React.FC = () => {
                   <span
                     className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                       g === 'female'
-                        ? 'bg-rose-500/10 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300'
+                        ? 'bg-[#0B0B0B] dark:bg-[#FFFFFF]/10 text-[#1A1A1A] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/15 dark:text-[#FFFFFF]'
                         : 'bg-[#0B0B0B]/[0.07] text-[#333333] dark:bg-white/[0.1] dark:text-[#FFFFFF]'
                     }`}
                   >
@@ -331,14 +331,14 @@ export const ProfilePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setConfirmSignOut(true)}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-rose-200/80 bg-rose-50/70 py-2.5 text-xs font-bold text-rose-600 transition hover:bg-rose-100/80 active:scale-95 dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/15"
+                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-[#333333]/50 bg-[#f4f4f4] py-2.5 text-xs font-bold text-[#1A1A1A] transition hover:bg-[#D9D9D9] active:scale-95 dark:border-[#333333] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/10 dark:text-[#D9D9D9] dark:hover:bg-[#0B0B0B] dark:bg-[#FFFFFF]/15"
               >
                 <LogOut className="h-4 w-4" />
                 <span>خروج از حساب کاربری</span>
               </button>
             ) : (
-              <div className="flex items-center justify-between gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-3 dark:border-rose-500/30 dark:bg-rose-500/10">
-                <span className="text-[11px] font-semibold text-rose-700 dark:text-rose-300">
+              <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#333333]/50 bg-[#f4f4f4] p-3 dark:border-[#6B6B6B] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/10">
+                <span className="text-[11px] font-semibold text-[#0B0B0B] dark:text-[#FFFFFF]">
                   خروج از حساب؟
                 </span>
                 <div className="flex gap-1.5">
@@ -352,7 +352,7 @@ export const ProfilePage: React.FC = () => {
                   <button
                     type="button"
                     onClick={signOut}
-                    className="rounded-xl bg-rose-600 px-2.5 py-1 text-[11px] font-bold text-white shadow-2xs hover:bg-rose-700"
+                    className="rounded-xl bg-[#0B0B0B] dark:bg-[#FFFFFF] dark:text-[#0B0B0B] px-2.5 py-1 text-[11px] font-bold text-white shadow-2xs hover:bg-[#1A1A1A] dark:hover:bg-[#D9D9D9]"
                   >
                     بله
                   </button>
@@ -458,7 +458,7 @@ export const ProfilePage: React.FC = () => {
                     className={`rounded-xl border py-2 text-xs font-bold transition ${
                       upgradeGender === g.id
                         ? g.id === 'female'
-                          ? 'border-rose-400 bg-rose-500/10 text-rose-600 dark:border-rose-400/70 dark:bg-rose-500/15 dark:text-rose-300'
+                          ? 'border-[#0B0B0B] bg-[#0B0B0B] dark:bg-[#FFFFFF]/10 text-[#1A1A1A] dark:border-[#333333] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/15 dark:text-[#FFFFFF]'
                           : 'border-[#0B0B0B] bg-[#0B0B0B]/[0.07] text-[#0B0B0B] dark:border-white dark:bg-white/[0.12] dark:text-[#FFFFFF]'
                         : 'border-[#D9D9D9] bg-[#f4f4f4] text-[#6B6B6B] dark:border-white/[0.07] dark:bg-[#262626]/70 dark:text-[#D9D9D9]'
                     }`}
@@ -864,12 +864,12 @@ export const ProfilePage: React.FC = () => {
         </div>
 
         {webPush.isGuest && (
-          <p className="mt-2.5 text-[11px] font-medium text-amber-600 dark:text-amber-400">
+          <p className="mt-2.5 text-[11px] font-medium text-[#333333] dark:text-[#D9D9D9]">
             برای دریافت اعلان پس‌زمینه وقتی تب بسته است، ابتدا حساب مهمان خود را در بخش بالا ثبت کنید.
           </p>
         )}
         {!webPush.supported && (
-          <p className="mt-2.5 text-[11px] font-medium text-rose-600 dark:text-rose-400">
+          <p className="mt-2.5 text-[11px] font-medium text-[#1A1A1A] dark:text-[#D9D9D9]">
             مرورگر فعلی شما از Push Notification پشتیبانی نمی‌کند.
           </p>
         )}
@@ -884,7 +884,7 @@ export const ProfilePage: React.FC = () => {
       <section className="rounded-3xl border border-[#D9D9D9] bg-[#FFFFFF] p-5 shadow-[0_2px_10px_-3px_rgba(11,11,11,0.06)] dark:border-white/[0.07] dark:bg-[#1A1A1A] dark:shadow-none">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/12 text-amber-600 dark:bg-amber-400/15 dark:text-amber-300">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#333333]/10 text-[#333333] dark:bg-white/[0.12] dark:text-[#FFFFFF]">
               <HardDriveDownload className="h-5 w-5" />
             </div>
             <div className="min-w-0">
@@ -1034,8 +1034,8 @@ export const ProfilePage: React.FC = () => {
           <p
             className={`mt-3 rounded-xl px-3 py-2 text-xs font-semibold ${
               backupStatus.type === 'ok'
-                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
-                : 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'
+                ? 'bg-[#f4f4f4] text-[#0B0B0B] dark:bg-white/[0.15] dark:text-[#D9D9D9]'
+                : 'bg-[#f4f4f4] text-[#0B0B0B] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/15 dark:text-[#FFFFFF]'
             }`}
           >
             {backupStatus.text}

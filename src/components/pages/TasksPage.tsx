@@ -242,7 +242,7 @@ export const TasksPage: React.FC = () => {
         {/* Quick Add Info / Tips Card */}
         <section className="rounded-3xl border border-[#D9D9D9] bg-[#f4f4f4] p-4 dark:border-[#333333] dark:bg-white/[0.08]">
           <div className="flex items-center gap-2 text-xs font-extrabold text-[#0B0B0B] dark:text-[#FFFFFF]">
-            <Sparkles className="h-4 w-4 shrink-0 text-amber-500 dark:text-amber-400" />
+            <Sparkles className="h-4 w-4 shrink-0 text-[#6B6B6B] dark:text-[#D9D9D9]" />
             <span>نکته ثبت سریع</span>
           </div>
           <p className="mt-1.5 text-[11px] leading-relaxed text-[#6B6B6B] dark:text-[#D9D9D9]">
@@ -262,7 +262,7 @@ export const TasksPage: React.FC = () => {
         {/* Tasks List */}
         {filteredTasks.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[#D9D9D9] bg-[#FFFFFF] p-10 text-center shadow-xs dark:border-[#333333] dark:bg-[#1A1A1A]/60">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100/90 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#ebebeb] text-[#1A1A1A] dark:bg-white/[0.15] dark:text-[#FFFFFF]">
             <CheckCircle2 className="h-6 w-6" />
           </div>
           <p className="mt-3 text-sm font-bold text-[#1A1A1A] dark:text-white">
@@ -315,7 +315,7 @@ export const TasksPage: React.FC = () => {
                   aria-label={task.completed ? 'لغو انجام کار' : 'تیک زدن کار'}
                   className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-all active:scale-90 ${
                     task.completed
-                      ? 'border-emerald-500 bg-emerald-500 text-white shadow-xs shadow-emerald-500/25'
+                      ? 'border-[#0B0B0B] bg-[#0B0B0B] text-white dark:border-[#FFFFFF] dark:bg-[#FFFFFF] dark:text-[#0B0B0B] shadow-xs shadow-black/20'
                       : 'border-[#6B6B6B]/50 hover:border-[#0B0B0B] hover:bg-[#f4f4f4] dark:border-[#6B6B6B] dark:hover:border-white dark:hover:bg-white/[0.08]'
                   }`}
                 >
@@ -375,14 +375,14 @@ export const TasksPage: React.FC = () => {
                       )}
 
                       {scheduledBlock && (
-                        <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-[#f4f4f4] px-2 py-0.5 text-[11px] font-semibold text-[#0B0B0B] dark:bg-white/[0.15] dark:text-[#D9D9D9]">
                           <CalendarCheck2 className="h-3 w-3" />
                           {scheduledDayLabel} {formatMinutesToTime(scheduledBlock.startMinutes)}
                         </span>
                       )}
 
                       {getRecurrenceLabel(task.recurrence) && (
-                        <span className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-[#f4f4f4] px-2 py-0.5 text-[11px] font-semibold text-[#333333] dark:bg-[#333333]/12 dark:text-[#FFFFFF]">
                           <Repeat className="h-3 w-3" />
                           {getRecurrenceLabel(task.recurrence)}
                         </span>
@@ -403,7 +403,7 @@ export const TasksPage: React.FC = () => {
                           <span
                             className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-md border-2 transition ${
                               sub.completed
-                                ? 'border-emerald-500 bg-emerald-500 text-white'
+                                ? 'border-[#0B0B0B] bg-[#0B0B0B] text-white dark:border-[#FFFFFF] dark:bg-[#FFFFFF] dark:text-[#0B0B0B]'
                                 : 'border-[#6B6B6B]/50 dark:border-[#6B6B6B]'
                             }`}
                           >
@@ -440,7 +440,7 @@ export const TasksPage: React.FC = () => {
                     type="button"
                     onClick={() => deleteTask(task.id)}
                     aria-label="حذف کار"
-                    className="flex h-8 w-8 items-center justify-center rounded-xl text-[#6B6B6B] transition hover:bg-rose-50 hover:text-rose-500 dark:hover:bg-rose-500/10"
+                    className="flex h-8 w-8 items-center justify-center rounded-xl text-[#6B6B6B] transition hover:bg-[#f4f4f4] hover:text-[#333333] dark:hover:bg-[#0B0B0B] dark:bg-[#FFFFFF]/10"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>

@@ -219,7 +219,7 @@ export const BlockModal: React.FC<BlockModalProps> = ({
         </div>
 
         {error && (
-          <div className="mt-3 flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
+          <div className="mt-3 flex items-start gap-2 rounded-2xl border border-[#333333]/50 bg-[#f4f4f4] px-3 py-2.5 text-xs font-medium text-[#0B0B0B] dark:border-[#6B6B6B] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/10 dark:text-[#FFFFFF]">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -412,7 +412,7 @@ export const BlockModal: React.FC<BlockModalProps> = ({
 
             <label className="flex cursor-pointer items-center justify-between rounded-xl px-1.5 py-1.5 text-xs font-bold text-[#333333] transition hover:bg-[#f4f4f4] dark:text-[#D9D9D9] dark:hover:bg-[#333333]">
               <span className="flex items-center gap-1.5">
-                <Bell className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" />
+                <Bell className="h-3.5 w-3.5 text-[#6B6B6B] dark:text-[#D9D9D9]" />
                 هشدار ۱ ساعت قبل و ۱۵ دقیقه قبل
               </span>
               <input
@@ -430,7 +430,7 @@ export const BlockModal: React.FC<BlockModalProps> = ({
                 type="button"
                 onClick={handleDelete}
                 aria-label="حذف برنامه"
-                className="flex items-center justify-center rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-rose-600 transition hover:bg-rose-100 active:scale-95 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20"
+                className="flex items-center justify-center rounded-2xl border border-[#333333]/50 bg-[#f4f4f4] px-3.5 py-3 text-[#1A1A1A] transition hover:bg-[#D9D9D9] active:scale-95 dark:border-[#6B6B6B] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/10 dark:text-[#D9D9D9] dark:hover:bg-[#0B0B0B] dark:bg-[#FFFFFF]/20"
               >
                 <Trash2 className="h-4 w-4" />
               </button>

@@ -242,17 +242,17 @@ export const UniversityPage: React.FC<UniversityPageProps> = ({ onBack }) => {
     gpaStats.gpa === null
       ? null
       : gpaStats.gpa >= 17
-      ? { label: 'ممتاز (الف)', cls: 'bg-emerald-500/20 text-emerald-100' }
+      ? { label: 'ممتاز (الف)', cls: 'bg-[#FFFFFF] text-[#0B0B0B]' }
       : gpaStats.gpa >= 14
       ? {
           label: isPostgrad ? 'وضعیت قابل قبول (ارشد/دکتری)' : 'وضعیت خوب',
           cls: 'bg-white/20 text-[#FFFFFF]',
         }
       : !isPostgrad && gpaStats.gpa >= 12
-      ? { label: 'مرز قبولی', cls: 'bg-amber-400/20 text-amber-100' }
+      ? { label: 'مرز قبولی', cls: 'bg-[#D9D9D9]/25 text-[#FFFFFF]' }
       : {
           label: isPostgrad ? 'پایین‌تر از حدنصاب ۱۴' : 'هشدار مشروطی',
-          cls: 'bg-rose-500/25 text-rose-100',
+          cls: 'border border-white/40 bg-[#0B0B0B]/50 text-[#FFFFFF]',
         };
 
   const uniTabs = useMemo(() => {
@@ -379,16 +379,16 @@ export const UniversityPage: React.FC<UniversityPageProps> = ({ onBack }) => {
             </h3>
             {courses.length > 0 && (
               <div className="flex items-center gap-1.5 text-[10px] font-bold tabular-nums">
-                <span className="rounded-lg bg-emerald-50 px-2 py-0.5 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                <span className="rounded-lg bg-[#f4f4f4] px-2 py-0.5 text-[#0B0B0B] dark:bg-white/[0.15] dark:text-[#D9D9D9]">
                   {absenceSummary.safe} امن
                 </span>
                 {absenceSummary.warning > 0 && (
-                  <span className="rounded-lg bg-amber-50 px-2 py-0.5 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+                  <span className="rounded-lg bg-[#f4f4f4] px-2 py-0.5 text-[#333333] dark:bg-[#333333]/12 dark:text-[#FFFFFF]">
                     {absenceSummary.warning} نزدیک سقف
                   </span>
                 )}
                 {absenceSummary.danger > 0 && (
-                  <span className="rounded-lg bg-rose-50 px-2 py-0.5 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
+                  <span className="rounded-lg bg-[#f4f4f4] px-2 py-0.5 text-[#0B0B0B] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/15 dark:text-[#FFFFFF]">
                     {absenceSummary.danger} هشدار
                   </span>
                 )}
@@ -426,9 +426,9 @@ export const UniversityPage: React.FC<UniversityPageProps> = ({ onBack }) => {
                             <span
                               className={`inline-flex items-center gap-1 font-semibold tabular-nums ${
                                 isDanger
-                                  ? 'text-rose-600 dark:text-rose-400'
+                                  ? 'text-[#1A1A1A] dark:text-[#D9D9D9]'
                                   : isWarning
-                                  ? 'text-amber-600 dark:text-amber-400'
+                                  ? 'text-[#333333] dark:text-[#D9D9D9]'
                                   : 'text-[#6B6B6B] dark:text-[#6B6B6B]'
                               }`}
                             >
@@ -489,9 +489,9 @@ export const UniversityPage: React.FC<UniversityPageProps> = ({ onBack }) => {
                       <div
                         className={`h-full rounded-full transition-all duration-300 ${
                           isDanger
-                            ? 'bg-rose-500'
+                            ? 'bg-[#0B0B0B] dark:bg-[#FFFFFF]'
                             : isWarning
-                            ? 'bg-amber-500'
+                            ? 'bg-[#333333] dark:bg-[#6B6B6B]'
                             : 'bg-[#0B0B0B] dark:bg-white'
                         }`}
                         style={{ width: `${ratio}%` }}
@@ -524,7 +524,7 @@ export const UniversityPage: React.FC<UniversityPageProps> = ({ onBack }) => {
               )}
             </div>
             <div className="rounded-2xl bg-white/15 px-4 py-2 text-center backdrop-blur-sm">
-              <span className="block text-[11px] font-medium text-amber-200">معدل تخمینی</span>
+              <span className="block text-[11px] font-medium text-[#D9D9D9]">معدل تخمینی</span>
               <span className="text-xl font-extrabold tabular-nums">
                 {gpaStats.gpa !== null ? gpaStats.gpa.toFixed(2) : '—'}
               </span>
@@ -539,7 +539,7 @@ export const UniversityPage: React.FC<UniversityPageProps> = ({ onBack }) => {
               {gpaDetails.ungradedUnits > 0 && (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#D9D9D9] bg-[#f4f4f4] px-3.5 py-2.5 dark:border-[#333333] dark:bg-white/[0.08]">
                   <div className="flex items-center gap-2 text-xs">
-                    <Sparkles className="h-4 w-4 shrink-0 text-amber-500 dark:text-amber-400" />
+                    <Sparkles className="h-4 w-4 shrink-0 text-[#6B6B6B] dark:text-[#D9D9D9]" />
                     <span className="font-semibold text-[#333333] dark:text-[#D9D9D9]">
                       معدل هدف:
                     </span>
@@ -631,10 +631,10 @@ export const UniversityPage: React.FC<UniversityPageProps> = ({ onBack }) => {
                           <div
                             className={`h-full rounded-full transition-all ${
                               grade >= 17
-                                ? 'bg-emerald-500'
+                                ? 'bg-[#0B0B0B] dark:bg-[#FFFFFF] dark:text-[#0B0B0B]'
                                 : grade >= 12
                                 ? 'bg-[#0B0B0B] dark:bg-white'
-                                : 'bg-rose-500'
+                                : 'bg-[#0B0B0B] dark:bg-[#FFFFFF]'
                             }`}
                             style={{ width: `${gradePct}%` }}
                           />
@@ -713,9 +713,9 @@ export const UniversityPage: React.FC<UniversityPageProps> = ({ onBack }) => {
                     : 'کنفرانس';
                 const statusBadge =
                   m.status === 'done'
-                    ? { label: 'تکمیل‌شده', cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' }
+                    ? { label: 'تکمیل‌شده', cls: 'bg-[#0B0B0B]/10 text-[#0B0B0B] dark:text-[#D9D9D9]' }
                     : m.status === 'submitted'
-                    ? { label: 'ارسال / داوری', cls: 'bg-amber-500/15 text-amber-700 dark:text-amber-300' }
+                    ? { label: 'ارسال / داوری', cls: 'bg-[#333333]/12 text-[#333333] dark:text-[#FFFFFF]' }
                     : { label: 'در حال انجام', cls: 'bg-[#0B0B0B]/[0.07] text-[#0B0B0B] dark:bg-white/[0.1] dark:text-[#FFFFFF]' };
                 const days = getDaysUntil(m.dueDate);
                 return (
@@ -756,7 +756,7 @@ export const UniversityPage: React.FC<UniversityPageProps> = ({ onBack }) => {
                           setMilestones((prev) => prev.filter((x) => x.id !== m.id))
                         }
                         aria-label="حذف مایلستون"
-                        className="flex h-7 w-7 items-center justify-center rounded-lg text-[#6B6B6B] transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg text-[#6B6B6B] transition hover:bg-[#f4f4f4] hover:text-[#1A1A1A] dark:hover:bg-[#0B0B0B] dark:bg-[#FFFFFF]/10"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -851,7 +851,7 @@ export const UniversityPage: React.FC<UniversityPageProps> = ({ onBack }) => {
                         >
                           {isEditing ? (
                             <>
-                              <Check className="h-3 w-3 text-emerald-500" />
+                              <Check className="h-3 w-3 text-[#0B0B0B]" />
                               <span>ذخیره</span>
                             </>
                           ) : (
@@ -934,7 +934,7 @@ export const UniversityPage: React.FC<UniversityPageProps> = ({ onBack }) => {
                               className="inline-flex h-7 w-7 items-center justify-center rounded-xl border border-[#D9D9D9] bg-white text-[#6B6B6B] transition hover:bg-[#f4f4f4] dark:border-white/[0.07] dark:bg-[#1A1A1A] dark:text-[#D9D9D9]"
                             >
                               {copiedLinkId === course.id ? (
-                                <Check className="h-3.5 w-3.5 text-emerald-500" />
+                                <Check className="h-3.5 w-3.5 text-[#0B0B0B]" />
                               ) : (
                                 <Copy className="h-3.5 w-3.5" />
                               )}
@@ -967,7 +967,7 @@ export const UniversityPage: React.FC<UniversityPageProps> = ({ onBack }) => {
                         >
                           {isEditing ? (
                             <>
-                              <Check className="h-3 w-3 text-emerald-500" />
+                              <Check className="h-3 w-3 text-[#0B0B0B]" />
                               <span>ذخیره</span>
                             </>
                           ) : course.link ? (
@@ -1139,8 +1139,8 @@ export const UniversityPage: React.FC<UniversityPageProps> = ({ onBack }) => {
                           days < 0
                             ? 'bg-[#D9D9D9] text-[#6B6B6B] dark:bg-[#1A1A1A] dark:text-[#6B6B6B]'
                             : days <= 2
-                            ? 'bg-rose-500/15 text-rose-600 dark:text-rose-300'
-                            : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                            ? 'bg-[#0B0B0B] dark:bg-[#FFFFFF]/15 text-[#1A1A1A] dark:text-[#FFFFFF]'
+                            : 'bg-[#333333]/12 text-[#333333] dark:text-[#FFFFFF]'
                         }`}
                       >
                         {days < 0
@@ -1155,7 +1155,7 @@ export const UniversityPage: React.FC<UniversityPageProps> = ({ onBack }) => {
                         type="button"
                         onClick={() => deleteExam(exam.id)}
                         aria-label="حذف امتحان"
-                        className="flex h-7 w-7 items-center justify-center rounded-lg text-[#6B6B6B] transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg text-[#6B6B6B] transition hover:bg-[#f4f4f4] hover:text-[#1A1A1A] dark:hover:bg-[#0B0B0B] dark:bg-[#FFFFFF]/10"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

@@ -719,7 +719,7 @@ export const AdminPanel: React.FC = () => {
                 type="button"
                 onClick={toggleTheme}
                 aria-label="تغییر تم"
-                className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#D9D9D9] bg-[#f4f4f4] text-[#6B6B6B] transition hover:bg-[#ebebeb] dark:border-[#333333] dark:bg-[#333333]/80 dark:text-amber-300"
+                className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#D9D9D9] bg-[#f4f4f4] text-[#6B6B6B] transition hover:bg-[#ebebeb] dark:border-[#333333] dark:bg-[#333333]/80 dark:text-[#FFFFFF]"
               >
                 {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </button>
@@ -734,7 +734,7 @@ export const AdminPanel: React.FC = () => {
           </div>
 
           {loginError && (
-            <div className="animate-fade-up mt-4 flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
+            <div className="animate-fade-up mt-4 flex items-center gap-2 rounded-2xl border border-[#333333]/50 bg-[#f4f4f4] px-3.5 py-2.5 text-xs font-medium text-[#0B0B0B] dark:border-[#6B6B6B] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/10 dark:text-[#FFFFFF]">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{loginError}</span>
             </div>
@@ -833,14 +833,14 @@ export const AdminPanel: React.FC = () => {
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B0B0B] dark:text-white">
                   {adminInfo.role === 'super_admin' ? (
-                    <Crown className="h-4 w-4 text-amber-500" />
+                    <Crown className="h-4 w-4 text-[#6B6B6B]" />
                   ) : (
                     <ShieldCheck className="h-4 w-4 text-[#333333] dark:text-white" />
                   )}
                   {adminInfo.name}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#ebebeb] px-2 py-0.5 text-[10px] font-bold text-[#0B0B0B] dark:bg-white/[0.20] dark:text-[#D9D9D9]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#0B0B0B] dark:bg-[#FFFFFF] dark:text-[#0B0B0B] animate-pulse" />
                   آنلاین
                 </span>
               </div>
@@ -899,7 +899,7 @@ export const AdminPanel: React.FC = () => {
           >
             <span>{theme === 'dark' ? '🌙 حالت شب' : '☀️ حالت روز'}</span>
             {theme === 'dark' ? (
-              <Sun className="h-4 w-4 text-amber-400" />
+              <Sun className="h-4 w-4 text-[#D9D9D9]" />
             ) : (
               <Moon className="h-4 w-4 text-[#1A1A1A]" />
             )}
@@ -915,7 +915,7 @@ export const AdminPanel: React.FC = () => {
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full items-center justify-center gap-1.5 rounded-2xl bg-rose-50 py-2.5 text-xs font-bold text-rose-600 transition hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-300"
+            className="flex w-full items-center justify-center gap-1.5 rounded-2xl bg-[#f4f4f4] py-2.5 text-xs font-bold text-[#1A1A1A] transition hover:bg-[#D9D9D9] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/15 dark:text-[#FFFFFF]"
           >
             <LogOut className="h-3.5 w-3.5" />
             <span>خروج از پنل</span>
@@ -955,7 +955,7 @@ export const AdminPanel: React.FC = () => {
               <button
                 type="button"
                 onClick={toggleTheme}
-                className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#D9D9D9] bg-white text-[#6B6B6B] dark:border-[#333333] dark:bg-[#333333] dark:text-amber-300 md:hidden"
+                className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#D9D9D9] bg-white text-[#6B6B6B] dark:border-[#333333] dark:bg-[#333333] dark:text-[#FFFFFF] md:hidden"
               >
                 {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </button>
@@ -963,7 +963,7 @@ export const AdminPanel: React.FC = () => {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="rounded-xl bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-600 dark:bg-rose-500/15 dark:text-rose-300 md:hidden"
+                className="rounded-xl bg-[#f4f4f4] px-2.5 py-1.5 text-xs font-bold text-[#1A1A1A] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/15 dark:text-[#FFFFFF] md:hidden"
               >
                 خروج
               </button>
@@ -1000,8 +1000,8 @@ export const AdminPanel: React.FC = () => {
             <div
               className={`animate-fade-up flex items-center gap-2 rounded-2xl border px-4 py-3 text-xs font-semibold ${
                 feedback.type === 'success'
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300'
-                  : 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300'
+                  ? 'border-[#D9D9D9] bg-[#f4f4f4] text-[#0B0B0B] dark:border-[#333333] dark:bg-white/[0.10] dark:text-[#D9D9D9]'
+                  : 'border-[#333333]/50 bg-[#f4f4f4] text-[#0B0B0B] dark:border-[#6B6B6B] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/10 dark:text-[#FFFFFF]'
               }`}
             >
               {feedback.type === 'success' ? (
@@ -1021,7 +1021,7 @@ export const AdminPanel: React.FC = () => {
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold backdrop-blur-xs">
-                      <Activity className="h-3.5 w-3.5 text-emerald-300" />
+                      <Activity className="h-3.5 w-3.5 text-[#D9D9D9]" />
                       وضعیت سرور: آنلاین • دیتابیس SQLite فعال
                     </span>
                     <h2 className="mt-3 text-xl font-bold">
@@ -1075,25 +1075,25 @@ export const AdminPanel: React.FC = () => {
                     label: 'بلاک‌های تایم‌تیبل',
                     value: overview.stats.blocksCount,
                     emoji: '🗓️',
-                    badgeBg: 'bg-amber-50 dark:bg-amber-500/15',
+                    badgeBg: 'bg-[#f4f4f4] dark:bg-[#333333]/12',
                   },
                   {
                     label: 'کل کارها',
                     value: overview.stats.tasksTotal,
                     emoji: '✅',
-                    badgeBg: 'bg-emerald-50 dark:bg-emerald-500/15',
+                    badgeBg: 'bg-[#f4f4f4] dark:bg-white/[0.15]',
                   },
                   {
                     label: 'امتحانات',
                     value: overview.stats.examsCount,
                     emoji: '📝',
-                    badgeBg: 'bg-rose-50 dark:bg-rose-500/15',
+                    badgeBg: 'bg-[#f4f4f4] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/15',
                   },
                   {
                     label: 'جلسات پومودورو',
                     value: overview.stats.sessionsCount,
                     emoji: '⏱️',
-                    badgeBg: 'bg-violet-50 dark:bg-violet-500/15',
+                    badgeBg: 'bg-[#f4f4f4] dark:bg-[#f4f4f4]0/15',
                   },
                 ].map((item) => (
                   <div
@@ -1126,8 +1126,8 @@ export const AdminPanel: React.FC = () => {
                     {
                       label: 'انجام‌شده',
                       value: overview.stats.tasksCompleted,
-                      color: '#10b981',
-                      dotClass: 'bg-emerald-500',
+                      color: '#333333',
+                      dotClass: 'bg-[#0B0B0B] dark:bg-[#FFFFFF] dark:text-[#0B0B0B]',
                     },
                     {
                       label: 'در انتظار انجام',
@@ -1188,13 +1188,13 @@ export const AdminPanel: React.FC = () => {
                             <span className="font-semibold text-[#333333] dark:text-[#D9D9D9]">
                               {m.name}
                             </span>
-                            <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                            <span className="font-bold text-[#1A1A1A] dark:text-[#FFFFFF]">
                               {m.count} نفر
                             </span>
                           </div>
                           <div className="h-2 w-full overflow-hidden rounded-full bg-[#ebebeb] dark:bg-[#333333]">
                             <div
-                              className="h-full rounded-full bg-gradient-to-l from-emerald-500 to-teal-400 transition-all duration-500"
+                              className="h-full rounded-full bg-gradient-to-l from-[#0B0B0B] to-[#6B6B6B] dark:from-[#FFFFFF] dark:to-[#D9D9D9] transition-all duration-500"
                               style={{ width: `${Math.round((m.count / maxMajorCount) * 100)}%` }}
                             />
                           </div>
@@ -1373,7 +1373,7 @@ export const AdminPanel: React.FC = () => {
                                   onClick={() => setDeleteTarget(u)}
                                   title="حذف کاربر"
                                   aria-label="حذف کاربر"
-                                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-600 transition hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400"
+                                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#333333]/50 bg-[#f4f4f4] text-[#1A1A1A] transition hover:bg-[#D9D9D9] dark:border-[#6B6B6B] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/10 dark:text-[#D9D9D9]"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>
@@ -1460,7 +1460,7 @@ export const AdminPanel: React.FC = () => {
                             onClick={() => void handleToggleAnnouncement(a.id)}
                             className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${
                               a.isActive
-                                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
+                                ? 'bg-[#ebebeb] text-[#0B0B0B] dark:bg-white/[0.20] dark:text-[#D9D9D9]'
                                 : 'bg-[#D9D9D9] text-[#6B6B6B] dark:bg-[#333333] dark:text-[#6B6B6B]'
                             }`}
                           >
@@ -1470,7 +1470,7 @@ export const AdminPanel: React.FC = () => {
                             type="button"
                             onClick={() => void handleDeleteAnnouncement(a.id)}
                             aria-label="حذف اطلاعیه"
-                            className="flex h-7 w-7 items-center justify-center rounded-lg text-rose-500 transition hover:bg-rose-50 dark:hover:bg-rose-500/10"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#333333] transition hover:bg-[#f4f4f4] dark:hover:bg-[#0B0B0B] dark:bg-[#FFFFFF]/10"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -1593,8 +1593,8 @@ export const AdminPanel: React.FC = () => {
                             title={adm.isActive ? 'تعلیق ادمین' : 'فعال‌سازی ادمین'}
                             className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-bold ${
                               adm.isActive
-                                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
-                                : 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300'
+                                ? 'bg-[#ebebeb] text-[#0B0B0B] dark:bg-white/[0.20] dark:text-[#D9D9D9]'
+                                : 'bg-[#D9D9D9]/65 text-[#333333] dark:bg-[#333333]/15 dark:text-[#FFFFFF]'
                             }`}
                           >
                             <Power className="h-3 w-3" />
@@ -1612,7 +1612,7 @@ export const AdminPanel: React.FC = () => {
                             type="button"
                             onClick={() => void handleDismissSubAdmin(adm)}
                             title="برکناری و حذف ادمین"
-                            className="rounded-lg bg-rose-50 p-1.5 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-400"
+                            className="rounded-lg bg-[#f4f4f4] p-1.5 text-[#1A1A1A] hover:bg-[#D9D9D9] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/15 dark:text-[#D9D9D9]"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -1836,7 +1836,7 @@ export const AdminPanel: React.FC = () => {
                             setBackupBusy(false);
                           }
                         }}
-                        className="flex-1 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                        className="flex-1 rounded-xl bg-[#0B0B0B] dark:bg-[#FFFFFF] dark:text-[#0B0B0B] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#1A1A1A] dark:hover:bg-[#D9D9D9] disabled:opacity-50"
                       >
                         ادغام با دیتابیس فعلی (امن، بدون حذف داده‌ها)
                       </button>
@@ -1875,7 +1875,7 @@ export const AdminPanel: React.FC = () => {
                             setBackupBusy(false);
                           }
                         }}
-                        className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
+                        className="rounded-xl border border-[#333333]/50 bg-[#f4f4f4] px-3 py-2 text-xs font-bold text-[#0B0B0B] transition hover:bg-[#D9D9D9] disabled:opacity-50 dark:border-[#6B6B6B] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/10 dark:text-[#FFFFFF]"
                       >
                         جایگزینی کامل
                       </button>
@@ -2145,7 +2145,7 @@ export const AdminPanel: React.FC = () => {
               <button
                 type="button"
                 onClick={() => void handleDeleteUser(deleteTarget)}
-                className="flex-1 rounded-xl bg-rose-600 py-2.5 text-xs font-bold text-white transition hover:bg-rose-700"
+                className="flex-1 rounded-xl bg-[#0B0B0B] dark:bg-[#FFFFFF] dark:text-[#0B0B0B] py-2.5 text-xs font-bold text-white transition hover:bg-[#1A1A1A] dark:hover:bg-[#D9D9D9]"
               >
                 بله، حذف شود
               </button>

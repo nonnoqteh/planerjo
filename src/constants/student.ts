@@ -9,11 +9,11 @@ export const DEGREE_OPTIONS: DegreeLevel[] = [
 ];
 
 export const AVATAR_COLORS: { id: string; label: string; className: string }[] = [
-  { id: 'indigo', label: 'ذغالی', className: 'from-[#0B0B0B] to-[#333333]' },
-  { id: 'emerald', label: 'زمردی', className: 'from-emerald-500 to-teal-600' },
-  { id: 'rose', label: 'سرخابی', className: 'from-rose-500 to-pink-600' },
-  { id: 'amber', label: 'کهربایی', className: 'from-amber-500 to-orange-600' },
-  { id: 'sky', label: 'نقره‌ای', className: 'from-[#6B6B6B] to-[#333333]' },
+  { id: 'indigo', label: 'ابسیدین', className: 'from-[#0B0B0B] to-[#333333]' },
+  { id: 'emerald', label: 'ذغالی', className: 'from-[#1A1A1A] to-[#6B6B6B]' },
+  { id: 'rose', label: 'گرافیت', className: 'from-[#333333] to-[#6B6B6B]' },
+  { id: 'amber', label: 'دودی', className: 'from-[#6B6B6B] to-[#333333]' },
+  { id: 'sky', label: 'نقره‌ای', className: 'from-[#6B6B6B] to-[#D9D9D9]' },
 ];
 
 export function getAvatarGradient(colorId?: string): string {

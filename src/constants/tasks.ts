@@ -64,22 +64,22 @@ export const PRIORITY_OPTIONS: {
     id: 'high',
     label: 'زیاد',
     badgeClass:
-      'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30',
-    dotClass: 'bg-rose-500',
+      'bg-[#1A1A1A]/10 text-[#0B0B0B] border-[#0B0B0B] dark:bg-white/15 dark:text-[#FFFFFF] dark:border-[#FFFFFF]',
+    dotClass: 'bg-[#0B0B0B] dark:bg-[#FFFFFF]',
   },
   {
     id: 'medium',
     label: 'متوسط',
     badgeClass:
-      'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
-    dotClass: 'bg-amber-500',
+      'bg-[#D9D9D9]/55 text-[#1A1A1A] border-[#6B6B6B] dark:bg-[#333333] dark:text-[#D9D9D9] dark:border-[#6B6B6B]',
+    dotClass: 'bg-[#333333] dark:bg-[#D9D9D9]',
   },
   {
     id: 'low',
     label: 'کم',
     badgeClass:
-      'bg-[#f4f4f4] text-[#333333] border-[#D9D9D9] dark:bg-[#242424] dark:text-[#D9D9D9] dark:border-[#333333]',
-    dotClass: 'bg-[#6B6B6B] dark:bg-[#D9D9D9]',
+      'bg-[#f4f4f4] text-[#6B6B6B] border-[#D9D9D9] dark:bg-[#1A1A1A] dark:text-[#D9D9D9] dark:border-[#333333]',
+    dotClass: 'bg-[#6B6B6B] dark:bg-[#6B6B6B]',
   },
 ];
 

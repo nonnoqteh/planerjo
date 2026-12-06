@@ -194,7 +194,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
       {/* 1. Hero Header + Compact Daily KPIs */}
       <section className="relative overflow-hidden rounded-3xl bg-gradient-to-l from-[#0B0B0B] via-[#1A1A1A] to-[#333333] dark:border dark:border-[#333333] p-5 text-white shadow-lg shadow-black/20 dark:shadow-black/40">
         <div className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-white/12 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-12 right-8 h-32 w-32 rounded-full bg-amber-300/20 blur-2xl" />
+        <div className="pointer-events-none absolute -bottom-12 right-8 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
 
         <div className="relative flex items-center justify-between gap-4">
           <div className="min-w-0">
@@ -226,7 +226,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                 cy="30"
                 r={ringR}
                 fill="none"
-                stroke="#fcd34d"
+                stroke="#FFFFFF"
                 strokeWidth="5"
                 strokeLinecap="round"
                 strokeDasharray={ringCirc}
@@ -263,7 +263,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             onClick={() => onNavigate('tasks')}
             className="flex items-center gap-2.5 rounded-2xl bg-white/15 px-3.5 py-2.5 text-right ring-1 ring-white/20 backdrop-blur-md transition duration-200 hover:bg-white/22 active:scale-[0.98]"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-400/25 text-white">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white">
               <ListTodo className="h-4 w-4" />
             </span>
             <div className="min-w-0">
@@ -279,7 +279,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             onClick={() => onNavigate('focus')}
             className="flex items-center gap-2.5 rounded-2xl bg-white/15 px-3.5 py-2.5 text-right ring-1 ring-white/20 backdrop-blur-md transition duration-200 hover:bg-white/22 active:scale-[0.98]"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-300/30 text-white">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white">
               <Flame className="h-4 w-4" />
             </span>
             <div className="min-w-0">
@@ -343,9 +343,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             <button
               type="button"
               onClick={() => onNavigate('focus')}
-              className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-[#D9D9D9] bg-[#f4f4f4] px-3.5 py-2 text-xs font-bold text-[#333333] transition hover:border-amber-200 hover:bg-amber-50/70 hover:text-amber-700 active:scale-95 dark:border-white/[0.07] dark:bg-[#262626] dark:text-[#D9D9D9] dark:hover:border-amber-400/30 dark:hover:bg-amber-500/15 dark:hover:text-amber-300"
+              className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-[#D9D9D9] bg-[#f4f4f4] px-3.5 py-2 text-xs font-bold text-[#333333] transition hover:border-[#6B6B6B] hover:bg-[#ebebeb] hover:text-[#0B0B0B] active:scale-95 dark:border-white/[0.07] dark:bg-[#262626] dark:text-[#D9D9D9] dark:hover:border-[#6B6B6B] dark:hover:bg-white/[0.1] dark:hover:text-[#FFFFFF]"
             >
-              <Timer className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" />
+              <Timer className="h-3.5 w-3.5 text-[#6B6B6B] dark:text-[#D9D9D9]" />
               <span>تایمر تمرکز</span>
             </button>
 
@@ -404,7 +404,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                 className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${
                   currentBlock
                     ? 'bg-[#0B0B0B]/[0.07] text-[#0B0B0B] dark:bg-white/[0.1] dark:text-[#FFFFFF]'
-                    : 'bg-amber-500/12 text-amber-600 dark:text-amber-300'
+                    : 'bg-[#333333]/10 text-[#333333] dark:text-[#FFFFFF]'
                 }`}
               >
                 {currentBlock ? (
@@ -533,7 +533,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
         <section className="flex flex-col justify-between rounded-3xl border border-[#D9D9D9] bg-[#FFFFFF] p-5 shadow-[0_2px_10px_-3px_rgba(11,11,11,0.06)] transition-shadow duration-200 hover:shadow-[0_8px_24px_-6px_rgba(11,11,11,0.08)] dark:border-white/[0.07] dark:bg-[#1A1A1A] dark:shadow-none">
           <div>
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f4f4f4] px-2.5 py-1 text-xs font-bold text-[#1A1A1A] dark:bg-white/[0.15] dark:text-[#FFFFFF]">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 کار پیشنهادی بعدی
               </span>
@@ -571,7 +571,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                   <button
                     type="button"
                     onClick={() => toggleTask(nextRecommendedTask.id)}
-                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-500 py-2.5 text-xs font-bold text-white shadow-sm shadow-emerald-500/20 transition hover:bg-emerald-600 active:scale-95"
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-l from-[#0B0B0B] to-[#333333] py-2.5 text-xs font-bold text-white shadow-sm shadow-black/20 transition hover:from-[#1A1A1A] hover:to-[#333333] active:scale-95 dark:from-[#FFFFFF] dark:to-[#D9D9D9] dark:text-[#0B0B0B] dark:hover:from-[#D9D9D9] dark:hover:to-[#FFFFFF]"
                   >
                     <Check className="h-4 w-4" />
                     <span>انجام شد</span>
@@ -666,7 +666,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
               onClick={toggleTimer}
               className={`inline-flex items-center gap-1.5 rounded-2xl px-4 py-2.5 text-xs font-bold text-white transition active:scale-95 ${
                 isRunning
-                  ? 'bg-amber-500 shadow-sm shadow-amber-500/25 hover:bg-amber-600'
+                  ? 'bg-[#333333] dark:bg-[#6B6B6B] shadow-sm shadow-black/20 hover:bg-[#1A1A1A] dark:hover:bg-[#333333]'
                   : 'bg-gradient-to-l from-[#0B0B0B] to-[#333333] dark:from-[#FFFFFF] dark:to-[#D9D9D9] shadow-sm shadow-black/20 dark:shadow-black/40 hover:from-[#1A1A1A] hover:to-[#333333] dark:hover:from-[#D9D9D9] dark:hover:to-[#FFFFFF]'
               }`}
             >
@@ -695,7 +695,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
         {/* Widget D: Upcoming Exams Countdown */}
         <section className="rounded-3xl border border-[#D9D9D9] bg-[#FFFFFF] p-5 shadow-[0_2px_10px_-3px_rgba(11,11,11,0.06)] transition-shadow duration-200 hover:shadow-[0_8px_24px_-6px_rgba(11,11,11,0.08)] dark:border-white/[0.07] dark:bg-[#1A1A1A] dark:shadow-none">
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/12 px-2.5 py-1 text-xs font-bold text-amber-600 dark:text-amber-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#333333]/10 px-2.5 py-1 text-xs font-bold text-[#333333] dark:text-[#FFFFFF]">
               <CalendarClock className="h-3.5 w-3.5" />
               امتحانات پیش‌رو
             </span>
@@ -714,9 +714,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                 const days = getDaysUntil(exam.examDate);
                 const badgeClass =
                   days === 0
-                    ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                    ? 'bg-[#0B0B0B] dark:bg-[#FFFFFF]/15 text-[#0B0B0B] dark:text-[#FFFFFF]'
                     : days <= 2
-                    ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                    ? 'bg-[#333333]/12 text-[#333333] dark:text-[#FFFFFF]'
                     : 'bg-[#0B0B0B]/[0.07] text-[#0B0B0B] dark:bg-white/[0.1] dark:text-[#FFFFFF]';
                 return (
                   <button

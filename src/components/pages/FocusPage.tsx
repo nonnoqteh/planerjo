@@ -121,14 +121,14 @@ export const FocusPage: React.FC = () => {
     {
       label: 'تکمیل‌شده',
       value: completedTasks,
-      color: '#10b981',
-      dotClass: 'bg-emerald-500',
+      color: '#333333',
+      dotClass: 'bg-[#0B0B0B] dark:bg-[#FFFFFF] dark:text-[#0B0B0B]',
     },
     {
       label: 'فوری / اولویت زیاد',
       value: highPendingTasks,
-      color: '#f43f5e',
-      dotClass: 'bg-rose-500',
+      color: '#0B0B0B',
+      dotClass: 'bg-[#0B0B0B] dark:bg-[#FFFFFF]',
     },
     {
       label: 'سایر کارهای مانده',
@@ -150,8 +150,8 @@ export const FocusPage: React.FC = () => {
 
     return [
       { label: 'کلاس درسی', value: sumHours('class'), color: '#1A1A1A', dotClass: 'bg-[#0B0B0B] dark:bg-white' },
-      { label: 'مطالعه / تمرین', value: sumHours('study'), color: '#10b981', dotClass: 'bg-emerald-500' },
-      { label: 'برنامه شخصی', value: sumHours('personal'), color: '#f59e0b', dotClass: 'bg-amber-500' },
+      { label: 'مطالعه / تمرین', value: sumHours('study'), color: '#333333', dotClass: 'bg-[#0B0B0B] dark:bg-[#FFFFFF] dark:text-[#0B0B0B]' },
+      { label: 'برنامه شخصی', value: sumHours('personal'), color: '#6B6B6B', dotClass: 'bg-[#333333] dark:bg-[#6B6B6B]' },
       { label: 'استراحت', value: sumHours('rest'), color: '#6B6B6B', dotClass: 'bg-[#6B6B6B]' },
     ];
   }, [blocks]);
@@ -287,8 +287,8 @@ export const FocusPage: React.FC = () => {
                   isRunning ? 'opacity-60' : 'opacity-30'
                 } ${
                   mode === 'focus'
-                    ? 'bg-gradient-to-tr from-[#0B0B0B]/15 via-[#333333]/15 to-[#6B6B6B]/10 dark:from-white/15 dark:via-[#D9D9D9]/10 dark:to-[#6B6B6B]/10'
-                    : 'bg-emerald-500/15 dark:bg-emerald-400/15'
+                    ? 'bg-gradient-to-tr from-[#0B0B0B]/10 via-[#333333]/10 to-[#6B6B6B]/5 dark:from-white/15 dark:via-[#D9D9D9]/10 dark:to-[#6B6B6B]/10'
+                    : 'bg-[#0B0B0B]/10 dark:bg-white/10'
                 }`}
               />
               <svg className="relative h-full w-full -rotate-90" viewBox="0 0 192 192">
@@ -321,7 +321,7 @@ export const FocusPage: React.FC = () => {
                   className={`transition-all duration-500 ${
                     mode === 'focus'
                       ? 'text-[#0B0B0B] drop-shadow-[0_0_8px_rgba(11,11,11,0.18)] dark:text-white dark:drop-shadow-[0_0_10px_rgba(255,255,255,0.22)]'
-                      : 'text-emerald-500 drop-shadow-[0_0_8px_rgba(16,185,129,0.25)] dark:drop-shadow-[0_0_10px_rgba(52,211,153,0.3)]'
+                      : 'text-[#0B0B0B] drop-shadow-[0_0_8px_rgba(16,185,129,0.25)] dark:drop-shadow-[0_0_10px_rgba(52,211,153,0.3)]'
                   }`}
                 />
               </svg>
@@ -378,7 +378,7 @@ export const FocusPage: React.FC = () => {
             {/* Today's Focus Summary */}
             <section className="flex items-center justify-between rounded-3xl border border-[#D9D9D9] bg-[#FFFFFF] px-5 py-4 shadow-[0_2px_10px_-3px_rgba(11,11,11,0.06)] dark:border-white/[0.07] dark:bg-[#1A1A1A] dark:shadow-none">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-100/90 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#D9D9D9]/65/90 text-[#333333] dark:bg-[#333333]/12 dark:text-[#D9D9D9]">
                   <Flame className="h-5 w-5" />
                 </div>
                 <div>
@@ -487,7 +487,7 @@ export const FocusPage: React.FC = () => {
               className="space-y-3 rounded-3xl border border-[#D9D9D9] bg-[#FFFFFF] p-5 shadow-[0_2px_10px_-3px_rgba(11,11,11,0.06)] dark:border-white/[0.07] dark:bg-[#1A1A1A] dark:shadow-none"
             >
               {examError && (
-                <p className="text-xs font-medium text-rose-600 dark:text-rose-400">{examError}</p>
+                <p className="text-xs font-medium text-[#1A1A1A] dark:text-[#D9D9D9]">{examError}</p>
               )}
               <input
                 type="text"
@@ -586,11 +586,11 @@ export const FocusPage: React.FC = () => {
                 if (days === 0) {
                   badgeLabel = 'امروز!';
                   badgeClass =
-                    'border border-rose-200 bg-rose-100 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/20 dark:text-rose-300';
+                    'border border-[#333333]/50 bg-[#D9D9D9] text-[#0B0B0B] dark:border-[#6B6B6B] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/20 dark:text-[#FFFFFF]';
                 } else if (days === 1) {
                   badgeLabel = 'فردا';
                   badgeClass =
-                    'border border-amber-200 bg-amber-100 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/20 dark:text-amber-300';
+                    'border border-[#D9D9D9] bg-[#D9D9D9]/65 text-[#333333] dark:border-[#6B6B6B]/60 dark:bg-[#333333]/15 dark:text-[#FFFFFF]';
                 } else if (days < 0) {
                   badgeLabel = 'گذشته';
                   badgeClass =
@@ -638,7 +638,7 @@ export const FocusPage: React.FC = () => {
                       type="button"
                       onClick={() => deleteExam(exam.id)}
                       aria-label="حذف امتحان"
-                      className="flex h-8 w-8 items-center justify-center rounded-xl text-[#6B6B6B] transition hover:bg-rose-50 hover:text-rose-500 dark:hover:bg-rose-500/10"
+                      className="flex h-8 w-8 items-center justify-center rounded-xl text-[#6B6B6B] transition hover:bg-[#f4f4f4] hover:text-[#333333] dark:hover:bg-[#0B0B0B] dark:bg-[#FFFFFF]/10"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -656,7 +656,7 @@ export const FocusPage: React.FC = () => {
           {/* Top KPI & GPA Row */}
           <div className="grid grid-cols-2 gap-4 lg:col-span-12 lg:grid-cols-4">
             <div className="rounded-2xl border border-[#D9D9D9] bg-[#FFFFFF] p-4 text-center shadow-[0_2px_10px_-3px_rgba(11,11,11,0.06)] dark:border-white/[0.07] dark:bg-[#1A1A1A] dark:shadow-none">
-              <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">
+              <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl bg-[#f4f4f4] text-[#1A1A1A] dark:bg-white/[0.15] dark:text-[#FFFFFF]">
                 <CheckCircle2 className="h-5 w-5" />
               </div>
               <p className="mt-2 text-lg font-extrabold tabular-nums text-[#0B0B0B] dark:text-white">
@@ -680,7 +680,7 @@ export const FocusPage: React.FC = () => {
             </div>
 
             <div className="rounded-2xl border border-[#D9D9D9] bg-[#FFFFFF] p-4 text-center shadow-[0_2px_10px_-3px_rgba(11,11,11,0.06)] dark:border-white/[0.07] dark:bg-[#1A1A1A] dark:shadow-none">
-              <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400">
+              <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl bg-[#f4f4f4] text-[#333333] dark:bg-[#333333]/12 dark:text-[#D9D9D9]">
                 <Flame className="h-5 w-5" />
               </div>
               <p className="mt-2 text-lg font-extrabold tabular-nums text-[#0B0B0B] dark:text-white">
@@ -692,11 +692,11 @@ export const FocusPage: React.FC = () => {
             </div>
 
             {/* GPA & Units Summary Card */}
-            <div className="rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50/80 to-yellow-50/50 p-4 text-center dark:border-amber-500/25 dark:bg-amber-500/10 dark:from-amber-500/10 dark:to-amber-600/5">
-              <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400">
+            <div className="rounded-2xl border border-[#D9D9D9] bg-gradient-to-br from-[#f4f4f4] to-[#FFFFFF] p-4 text-center dark:border-[#333333] dark:bg-[#333333]/10 dark:from-[#242424] dark:to-[#1A1A1A]">
+              <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl bg-[#333333]/12 text-[#333333] dark:bg-[#333333]/15 dark:text-[#D9D9D9]">
                 <Award className="h-5 w-5" />
               </div>
-              <p className="mt-2 text-lg font-extrabold tabular-nums text-amber-600 dark:text-amber-400">
+              <p className="mt-2 text-lg font-extrabold tabular-nums text-[#333333] dark:text-[#D9D9D9]">
                 {gpaStats.gpa !== null ? gpaStats.gpa : '—'}
               </p>
               <p className="text-[11px] font-medium text-[#6B6B6B] dark:text-[#D9D9D9]">

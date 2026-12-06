@@ -176,7 +176,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
         </div>
 
         {error && (
-          <div className="mt-3.5 flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
+          <div className="mt-3.5 flex items-start gap-2 rounded-2xl border border-[#333333]/50 bg-[#f4f4f4] px-3.5 py-2.5 text-xs font-medium text-[#0B0B0B] dark:border-[#6B6B6B] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/10 dark:text-[#FFFFFF]">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -254,7 +254,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                       type="button"
                       onClick={() => handleRemoveSubtask(sub.id)}
                       aria-label="حذف زیروظیفه"
-                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#6B6B6B] transition hover:bg-rose-50 hover:text-rose-500 dark:hover:bg-rose-500/15"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#6B6B6B] transition hover:bg-[#f4f4f4] hover:text-[#333333] dark:hover:bg-[#0B0B0B] dark:bg-[#FFFFFF]/15"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -403,7 +403,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                 type="button"
                 onClick={handleDelete}
                 aria-label="حذف کار"
-                className="flex items-center justify-center rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-rose-600 transition hover:bg-rose-100 active:scale-95 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400"
+                className="flex items-center justify-center rounded-2xl border border-[#333333]/50 bg-[#f4f4f4] px-4 py-3 text-[#1A1A1A] transition hover:bg-[#D9D9D9] active:scale-95 dark:border-[#6B6B6B] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/10 dark:text-[#D9D9D9]"
               >
                 <Trash2 className="h-4 w-4" />
               </button>

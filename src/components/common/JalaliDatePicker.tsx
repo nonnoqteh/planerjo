@@ -149,7 +149,7 @@ export const JalaliDatePicker: React.FC<JalaliDatePickerProps> = ({
                       : isToday
                       ? 'ring-1 ring-[#0B0B0B] text-[#0B0B0B] dark:ring-white dark:text-[#FFFFFF]'
                       : cell.isFriday
-                      ? 'text-rose-500 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10'
+                      ? 'text-[#333333] hover:bg-[#f4f4f4] dark:text-[#D9D9D9] dark:hover:bg-[#0B0B0B] dark:bg-[#FFFFFF]/10'
                       : 'text-[#333333] hover:bg-[#f4f4f4] dark:text-[#D9D9D9] dark:hover:bg-white/[0.06]'
                   }`}
                 >

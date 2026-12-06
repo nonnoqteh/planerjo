@@ -308,7 +308,7 @@ export const ShareScheduleModal: React.FC<ShareScheduleModalProps> = ({
                 >
                   {copiedType === 'link' ? (
                     <>
-                      <Check className="h-4 w-4 text-emerald-500" />
+                      <Check className="h-4 w-4 text-[#0B0B0B]" />
                       <span>لینک کپی شد!</span>
                     </>
                   ) : (
@@ -326,7 +326,7 @@ export const ShareScheduleModal: React.FC<ShareScheduleModalProps> = ({
                 >
                   {copiedType === 'code' ? (
                     <>
-                      <Check className="h-4 w-4 text-emerald-500" />
+                      <Check className="h-4 w-4 text-[#0B0B0B]" />
                       <span>کپی شد!</span>
                     </>
                   ) : (
@@ -342,15 +342,15 @@ export const ShareScheduleModal: React.FC<ShareScheduleModalProps> = ({
         ) : (
           <div className="mt-4 space-y-3.5">
             {importResult ? (
-              <div className="space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-center dark:border-emerald-500/30 dark:bg-emerald-500/10">
-                <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-600 dark:text-emerald-400" />
-                <p className="text-xs font-bold leading-relaxed text-emerald-800 dark:text-emerald-200">
+              <div className="space-y-3 rounded-2xl border border-[#D9D9D9] bg-[#f4f4f4] p-4 text-center dark:border-[#333333] dark:bg-white/[0.10]">
+                <CheckCircle2 className="mx-auto h-8 w-8 text-[#1A1A1A] dark:text-[#FFFFFF]" />
+                <p className="text-xs font-bold leading-relaxed text-[#0B0B0B] dark:text-[#FFFFFF]">
                   {importResult}
                 </p>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="w-full rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-700"
+                  className="w-full rounded-xl bg-[#0B0B0B] dark:bg-[#FFFFFF] dark:text-[#0B0B0B] py-2.5 text-xs font-bold text-white transition hover:bg-[#1A1A1A] dark:hover:bg-[#D9D9D9]"
                 >
                   مشاهده تایم‌تیبل
                 </button>
@@ -372,7 +372,7 @@ export const ShareScheduleModal: React.FC<ShareScheduleModalProps> = ({
                 </label>
 
                 {importInput.trim() && !parsedImport && (
-                  <div className="flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
+                  <div className="flex items-center gap-2 rounded-2xl border border-[#333333]/50 bg-[#f4f4f4] px-3 py-2.5 text-xs font-medium text-[#0B0B0B] dark:border-[#6B6B6B] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/10 dark:text-[#FFFFFF]">
                     <AlertCircle className="h-4 w-4 shrink-0" />
                     <span>کد یا لینک اشتراک معتبر نیست.</span>
                   </div>
@@ -408,7 +408,7 @@ export const ShareScheduleModal: React.FC<ShareScheduleModalProps> = ({
                         <CalendarRange className="h-3.5 w-3.5" />
                         {parsedImport.blocks.length} کلاس
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 text-amber-600 dark:bg-[#1A1A1A] dark:text-amber-300">
+                      <span className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 text-[#333333] dark:bg-[#1A1A1A] dark:text-[#FFFFFF]">
                         <CalendarClock className="h-3.5 w-3.5" />
                         {parsedImport.exams.length} امتحان
                       </span>
@@ -436,7 +436,7 @@ export const ShareScheduleModal: React.FC<ShareScheduleModalProps> = ({
                 {/* Ready-Made Term Templates (for Newcomers & Scientific Associations) */}
                 <div className="space-y-2 border-t border-[#D9D9D9] pt-3 dark:border-white/[0.07]">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-[#333333] dark:text-[#D9D9D9]">
-                    <Sparkles className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" />
+                    <Sparkles className="h-3.5 w-3.5 text-[#6B6B6B] dark:text-[#D9D9D9]" />
                     <span>قالب‌های آماده ترم (انجمن علمی و رشته‌ها)</span>
                   </div>
                   <div className="space-y-2">

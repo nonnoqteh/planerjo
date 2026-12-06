@@ -80,13 +80,13 @@ export const QuickAddBar: React.FC<QuickAddBarProps> = ({
             </span>
           )}
           {parsed.reminderEnabled && (
-            <span className="inline-flex items-center gap-0.5 rounded-lg bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+            <span className="inline-flex items-center gap-0.5 rounded-lg bg-[#f4f4f4] px-2 py-0.5 font-semibold text-[#0B0B0B] dark:bg-white/[0.15] dark:text-[#D9D9D9]">
               <Bell className="h-3 w-3" />
               یادآور
             </span>
           )}
           {parsed.priority === 'high' && (
-            <span className="rounded-lg bg-rose-50 px-2 py-0.5 font-bold text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
+            <span className="rounded-lg bg-[#f4f4f4] px-2 py-0.5 font-bold text-[#0B0B0B] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/15 dark:text-[#FFFFFF]">
               اولویت زیاد
             </span>
           )}

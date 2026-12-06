@@ -62,19 +62,19 @@ const DESKTOP_NAV_ITEMS: {
     id: 'tasks',
     label: 'کارها و یادآورها',
     icon: CheckSquare,
-    iconColorClass: 'text-emerald-600 dark:text-emerald-400',
+    iconColorClass: 'text-[#1A1A1A] dark:text-[#FFFFFF]',
   },
   {
     id: 'focus',
     label: 'تمرکز و آمار',
     icon: Timer,
-    iconColorClass: 'text-amber-500 dark:text-amber-400',
+    iconColorClass: 'text-[#6B6B6B] dark:text-[#D9D9D9]',
   },
   {
     id: 'university',
     label: 'میز دانشگاه',
     icon: GraduationCap,
-    iconColorClass: 'text-amber-600 dark:text-amber-300',
+    iconColorClass: 'text-[#333333] dark:text-[#FFFFFF]',
   },
 ];
 
@@ -303,7 +303,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                   <div className="max-h-80 space-y-2 overflow-y-auto p-3">
                     {totalAlertsCount === 0 ? (
                       <div className="flex flex-col items-center justify-center py-6 text-center">
-                        <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">
+                        <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-2xl bg-[#f4f4f4] text-[#1A1A1A] dark:bg-white/[0.15] dark:text-[#FFFFFF]">
                           <CheckCircle2 className="h-5 w-5" />
                         </div>
                         <p className="text-xs font-bold text-[#1A1A1A] dark:text-[#D9D9D9]">
@@ -320,9 +320,9 @@ export const AppShell: React.FC<AppShellProps> = ({
                             key={al.id}
                             className={`flex items-start justify-between gap-2 rounded-xl border p-2.5 ${
                               al.urgency === '15min'
-                                ? 'border-rose-200/90 bg-rose-50/80 text-rose-900 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-200'
+                                ? 'border-[#0B0B0B]/70 bg-[#f4f4f4]/80 text-[#0B0B0B] dark:border-[#6B6B6B] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/15 dark:text-[#FFFFFF]'
                                 : al.urgency === '1hour'
-                                ? 'border-amber-200/90 bg-amber-50/80 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-200'
+                                ? 'border-[#6B6B6B]/50 bg-[#f4f4f4]/80 text-[#0B0B0B] dark:border-[#6B6B6B]/60 dark:bg-[#333333]/12 dark:text-[#D9D9D9]'
                                 : 'border-[#D9D9D9] bg-[#f4f4f4] text-[#0B0B0B] dark:border-[#333333] dark:bg-white/[0.1] dark:text-[#D9D9D9]'
                             }`}
                           >
@@ -399,10 +399,10 @@ export const AppShell: React.FC<AppShellProps> = ({
               type="button"
               onClick={onToggleTheme}
               aria-label={theme === 'dark' ? 'تغییر به حالت روز' : 'تغییر به حالت شب'}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#D9D9D9] bg-[#f4f4f4] text-[#333333] transition-all duration-200 hover:border-[#6B6B6B]/50 hover:bg-[#f4f4f4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B0B0B]/30 active:scale-95 dark:border-white/[0.07] dark:bg-[#262626]/80 dark:text-amber-300 dark:hover:border-white/15 dark:hover:bg-[#262626]"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#D9D9D9] bg-[#f4f4f4] text-[#333333] transition-all duration-200 hover:border-[#6B6B6B]/50 hover:bg-[#f4f4f4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B0B0B]/30 active:scale-95 dark:border-white/[0.07] dark:bg-[#262626]/80 dark:text-[#FFFFFF] dark:hover:border-white/15 dark:hover:bg-[#262626]"
             >
               {theme === 'dark' ? (
-                <Sun className="h-4 w-4 text-amber-400" />
+                <Sun className="h-4 w-4 text-[#D9D9D9]" />
               ) : (
                 <Moon className="h-4 w-4 text-[#1A1A1A]" />
               )}
@@ -436,7 +436,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                     <span
                       className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
                         user.isGuest
-                          ? 'bg-amber-500/12 text-amber-600 dark:text-amber-300'
+                          ? 'bg-[#333333]/10 text-[#333333] dark:text-[#FFFFFF]'
                           : 'bg-[#0B0B0B]/[0.07] text-[#0B0B0B] dark:bg-white/[0.1] dark:text-[#FFFFFF]'
                       }`}
                     >
@@ -474,10 +474,10 @@ export const AppShell: React.FC<AppShellProps> = ({
                 key={ann.id}
                 className={`flex items-start justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-xs shadow-2xs backdrop-blur-sm ${
                   ann.type === 'warning'
-                    ? 'border-amber-200/90 bg-amber-50/90 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200'
+                    ? 'border-[#333333] bg-[#ebebeb] text-[#0B0B0B] dark:border-[#6B6B6B] dark:bg-[#262626] dark:text-[#FFFFFF]'
                     : ann.type === 'success'
-                    ? 'border-emerald-200/90 bg-emerald-50/90 text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200'
-                    : 'border-[#D9D9D9] bg-white/95 text-[#1A1A1A] dark:border-white/[0.07] dark:bg-[#1A1A1A]/95 dark:text-[#D9D9D9]'
+                    ? 'border-[#0B0B0B] bg-[#FFFFFF] text-[#0B0B0B] dark:border-[#D9D9D9] dark:bg-[#1A1A1A] dark:text-[#FFFFFF]'
+                    : 'border-[#D9D9D9] bg-[#FFFFFF] text-[#1A1A1A] dark:border-white/[0.07] dark:bg-[#1A1A1A]/95 dark:text-[#D9D9D9]'
                 }`}
               >
                 <div className="flex min-w-0 items-start gap-2">
@@ -520,9 +520,9 @@ export const AppShell: React.FC<AppShellProps> = ({
                 key={al.id}
                 className={`animate-fade-up flex items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 shadow-sm backdrop-blur-sm ${
                   al.urgency === '15min'
-                    ? 'border-rose-200/90 bg-rose-50/95 text-rose-900 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-200'
+                    ? 'border-[#0B0B0B]/70 bg-[#f4f4f4] text-[#0B0B0B] dark:border-[#6B6B6B] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/15 dark:text-[#FFFFFF]'
                     : al.urgency === '1hour'
-                    ? 'border-amber-200/90 bg-amber-50/95 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-200'
+                    ? 'border-[#6B6B6B]/50 bg-[#f4f4f4] text-[#0B0B0B] dark:border-[#6B6B6B]/60 dark:bg-[#333333]/12 dark:text-[#D9D9D9]'
                     : 'border-[#D9D9D9] bg-[#f4f4f4] text-[#0B0B0B] dark:border-[#333333] dark:bg-white/[0.1] dark:text-[#D9D9D9]'
                 }`}
               >

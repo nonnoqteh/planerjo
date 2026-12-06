@@ -35,21 +35,20 @@ export const StudentAvatar: React.FC<StudentAvatarProps> = ({
   if (resolved === 'female') {
     return (
       <div
-        className={`relative flex shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br from-rose-400 via-pink-500 to-violet-600 shadow-md shadow-rose-500/20 ${sizeClass} ${className}`}
+        className={`relative flex shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br from-[#333333] via-[#1A1A1A] to-[#0B0B0B] shadow-md shadow-black/20 ${sizeClass} ${className}`}
         aria-label="آواتار دانشجوی دختر"
       >
         <svg viewBox="0 0 64 64" className="h-full w-full">
           <defs>
             <linearGradient id="fem_scarf" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#fdf2f8" />
-              <stop offset="100%" stopColor="#fbcfe8" />
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="100%" stopColor="#D9D9D9" />
             </linearGradient>
           </defs>
           {/* Shoulders / outfit */}
           <path
             d="M12 64c2-13 10-20 20-20s18 7 20 20z"
-            fill="#831843"
-            opacity="0.85"
+            fill="#333333"
           />
           {/* Hijab / Scarf wrap */}
           <path
@@ -57,29 +56,28 @@ export const StudentAvatar: React.FC<StudentAvatarProps> = ({
             fill="url(#fem_scarf)"
           />
           {/* Face */}
-          <circle cx="32" cy="30" r="10.5" fill="#fde6d8" />
+          <circle cx="32" cy="30" r="10.5" fill="#FFFFFF" />
           {/* Bangs */}
           <path
             d="M22.5 25c2.5-4.5 7-6 11.5-5.5 3.5.4 6 2 7.5 5-3-1.5-6.5-2-9.5-1.5-3.5.6-6.5 1.8-9.5 2z"
-            fill="#4c1d95"
-            opacity="0.85"
+            fill="#1A1A1A"
           />
           {/* Eyes */}
-          <circle cx="28" cy="30.5" r="1.3" fill="#1e1b4b" />
-          <circle cx="36" cy="30.5" r="1.3" fill="#1e1b4b" />
-          {/* Soft blush */}
-          <ellipse cx="25.5" cy="33" rx="2" ry="1" fill="#fb7185" opacity="0.45" />
-          <ellipse cx="38.5" cy="33" rx="2" ry="1" fill="#fb7185" opacity="0.45" />
+          <circle cx="28" cy="30.5" r="1.3" fill="#0B0B0B" />
+          <circle cx="36" cy="30.5" r="1.3" fill="#0B0B0B" />
+          {/* Soft shading */}
+          <ellipse cx="25.5" cy="33" rx="2" ry="1" fill="#D9D9D9" />
+          <ellipse cx="38.5" cy="33" rx="2" ry="1" fill="#D9D9D9" />
           {/* Friendly smile */}
           <path
             d="M29 34.5c1.5 1.5 4.5 1.5 6 0"
             fill="none"
-            stroke="#be123c"
+            stroke="#333333"
             strokeWidth="1.5"
             strokeLinecap="round"
           />
-          {/* Graduation tassel / pin */}
-          <circle cx="44" cy="19" r="3" fill="#fcd34d" />
+          {/* Student accent */}
+          <circle cx="44" cy="19" r="3" fill="#FFFFFF" />
         </svg>
       </div>
     );
@@ -95,21 +93,21 @@ export const StudentAvatar: React.FC<StudentAvatarProps> = ({
           {/* Shoulders / collar */}
           <path
             d="M12 64c2-12 10-18 20-18s18 6 20 18z"
-            fill="#1e3a8a"
+            fill="#333333"
           />
-          <path d="M27 46l5 6 5-6z" fill="#e0f2fe" />
+          <path d="M27 46l5 6 5-6z" fill="#D9D9D9" />
           {/* Neck */}
-          <rect x="28" y="38" width="8" height="9" rx="3" fill="#f6d5be" />
+          <rect x="28" y="38" width="8" height="9" rx="3" fill="#D9D9D9" />
           {/* Face */}
-          <circle cx="32" cy="29" r="11" fill="#fde2ce" />
+          <circle cx="32" cy="29" r="11" fill="#FFFFFF" />
           {/* Modern hair */}
           <path
             d="M20.5 27c0-8 5-14 12-14 6.5 0 11 5 11 12.5 0 1-.2 2-.5 2.5-1.5-4-4.5-6-10.5-6-5 0-8.5 1.5-12 5z"
-            fill="#1e293b"
+            fill="#0B0B0B"
           />
           {/* Eyes */}
-          <circle cx="28" cy="29.5" r="1.35" fill="#0f172a" />
-          <circle cx="36" cy="29.5" r="1.35" fill="#0f172a" />
+          <circle cx="28" cy="29.5" r="1.35" fill="#0B0B0B" />
+          <circle cx="36" cy="29.5" r="1.35" fill="#0B0B0B" />
           {/* Glasses frame */}
           <rect
             x="24.5"
@@ -118,7 +116,7 @@ export const StudentAvatar: React.FC<StudentAvatarProps> = ({
             height="5"
             rx="1.5"
             fill="none"
-            stroke="#334155"
+            stroke="#333333"
             strokeWidth="1.2"
           />
           <rect
@@ -128,20 +126,20 @@ export const StudentAvatar: React.FC<StudentAvatarProps> = ({
             height="5"
             rx="1.5"
             fill="none"
-            stroke="#334155"
+            stroke="#333333"
             strokeWidth="1.2"
           />
-          <line x1="30.5" y1="29.5" x2="33.5" y2="29.5" stroke="#334155" strokeWidth="1.2" />
+          <line x1="30.5" y1="29.5" x2="33.5" y2="29.5" stroke="#333333" strokeWidth="1.2" />
           {/* Smile */}
           <path
             d="M29 34.5c1.5 1.3 4.5 1.3 6 0"
             fill="none"
-            stroke="#9a3412"
+            stroke="#333333"
             strokeWidth="1.5"
             strokeLinecap="round"
           />
-          {/* Gold student star */}
-          <circle cx="44" cy="19" r="3" fill="#fcd34d" />
+          {/* Student accent */}
+          <circle cx="44" cy="19" r="3" fill="#FFFFFF" />
         </svg>
       </div>
     );

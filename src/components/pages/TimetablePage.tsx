@@ -179,12 +179,12 @@ export const TimetablePage: React.FC = () => {
                     className={`mt-1 h-1.5 w-1.5 rounded-full ${
                       count > 0
                         ? isSelected
-                          ? 'bg-amber-300'
+                          ? 'bg-[#FFFFFF]'
                           : 'bg-[#0B0B0B] dark:bg-white'
                         : isToday
                         ? isSelected
                           ? 'bg-[#D9D9D9]'
-                          : 'bg-emerald-500'
+                          : 'bg-[#0B0B0B] dark:bg-[#FFFFFF] dark:text-[#0B0B0B]'
                         : 'bg-transparent'
                     }`}
                   />
@@ -198,7 +198,7 @@ export const TimetablePage: React.FC = () => {
             <h2 className="text-sm font-bold text-[#1A1A1A] dark:text-white">
               برنامه {DAYS_OF_WEEK.find((d) => d.id === selectedDay)?.label}
               {selectedDay === todayId && (
-                <span className="mr-2 rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
+                <span className="mr-2 rounded-full border border-[#D9D9D9] bg-[#f4f4f4] px-2.5 py-0.5 text-[11px] font-bold text-[#0B0B0B] dark:border-[#333333] dark:bg-white/[0.15] dark:text-[#D9D9D9]">
                   امروز
                 </span>
               )}
@@ -271,8 +271,8 @@ export const TimetablePage: React.FC = () => {
                     style={{ top: `${nowTopPx}px` }}
                     className="pointer-events-none absolute right-14 left-0 z-10 flex items-center"
                   >
-                    <span className="-mr-1.5 h-3 w-3 rounded-full bg-amber-500 ring-2 ring-white dark:ring-[#1A1A1A]" />
-                    <div className="h-[2px] flex-1 bg-amber-500/80" />
+                    <span className="-mr-1.5 h-3 w-3 rounded-full bg-[#333333] dark:bg-[#6B6B6B] ring-2 ring-white dark:ring-[#1A1A1A]" />
+                    <div className="h-[2px] flex-1 bg-[#333333] dark:bg-[#6B6B6B]/80" />
                   </div>
                 );
               })()}
@@ -349,7 +349,7 @@ export const TimetablePage: React.FC = () => {
                             <CheckCircle2
                               className={`h-3.5 w-3.5 shrink-0 ${
                                 linkedTask.completed
-                                  ? 'text-emerald-600 dark:text-emerald-400'
+                                  ? 'text-[#1A1A1A] dark:text-[#FFFFFF]'
                                   : 'opacity-70'
                               }`}
                             />
@@ -436,7 +436,7 @@ export const TimetablePage: React.FC = () => {
                     >
                       <span>{d.label}</span>
                       {isToday && (
-                        <span className="mt-0.5 text-[9px] font-semibold text-emerald-600 dark:text-emerald-400">
+                        <span className="mt-0.5 text-[9px] font-semibold text-[#1A1A1A] dark:text-[#FFFFFF]">
                           امروز
                         </span>
                       )}
