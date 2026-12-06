@@ -19,9 +19,11 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import type { Theme } from '../../hooks/useTheme';
+import { useLocale, type AppLocale } from '../../hooks/useLocale';
 import type { DegreeLevel, StudentGender } from '../../types/auth';
 import { AVATAR_COLORS, DEGREE_OPTIONS } from '../../constants/student';
 import { PlanerjoLogo } from '../common/PlanerjoLogo';
+import { LanguagePill, ThemeRocker, runThemeViewTransition } from '../common/HeaderToggles';
 import './auth-template.css';
 
 interface AuthScreenProps {
@@ -31,11 +33,9 @@ interface AuthScreenProps {
 }
 
 type AuthMode = 'signin' | 'signup';
-type Locale = 'fa' | 'en';
 type DialogKind = 'terms' | 'forgot' | null;
 
 const REMEMBER_ID_KEY = 'planerjo-remembered-id';
-const AUTH_LANG_KEY = 'deep-ocean-language';
 
 const DEGREE_EN: Record<DegreeLevel, string> = {
   'کاردانی': 'Associate',
@@ -224,20 +224,13 @@ function normalizeDigits(raw: string): string {
     .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
 }
 
-function getInitialLocale(): Locale {
-  if (typeof window === 'undefined') return 'fa';
-  const saved = window.localStorage.getItem(AUTH_LANG_KEY);
-  return saved === 'en' ? 'en' : 'fa';
-}
-
 export const AuthScreen: React.FC<AuthScreenProps> = ({
   theme,
   onToggleTheme,
   hasPendingShare,
 }) => {
   const { signIn, signUp, signInAsGuest } = useAuth();
-
-  const [locale, setLocale] = useState<Locale>(getInitialLocale);
+  const { locale, setLocale } = useLocale(false);
   const [mode, setMode] = useState<AuthMode>('signin');
   const [signUpStep, setSignUpStep] = useState<1 | 2>(1);
   const [showSignInPass, setShowSignInPass] = useState(false);
@@ -284,10 +277,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const signupPanelRef = useRef<HTMLElement | null>(null);
 
   const layoutAnimationsRef = useRef<Animation[]>([]);
-  const activeViewTransitionRef = useRef<{
-    transition: ViewTransition;
-    commit: () => void;
-  } | null>(null);
 
   const t = COPY[locale];
   const isFa = locale === 'fa';
@@ -317,17 +306,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     cardRef.current?.classList.remove('is-language-moving');
   };
 
-  const finishThemeTransition = () => {
-    const active = activeViewTransitionRef.current;
-    if (!active) return;
-    activeViewTransitionRef.current = null;
-    active.transition.skipTransition();
-    active.commit();
-    delete document.documentElement.dataset.uiTransition;
-  };
-
-  const runUiSwitch = (kind: 'theme' | 'language', mutate: () => void, nextIsFa?: boolean) => {
-    const root = document.documentElement;
+  const runLanguageFlip = (mutate: () => void, nextIsFa: boolean) => {
     const shell = shellRef.current;
     const card = cardRef.current;
     if (!shell || !card) {
@@ -341,97 +320,55 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     ).matches;
     const wide = window.matchMedia('(min-width:561px)').matches;
 
-    finishThemeTransition();
     const animate = typeof shell.animate === 'function' && !switchMotion;
-    const travel = kind === 'language' && animate;
-    const panels = travel
+    const panels = animate
       ? Array.from(card.querySelectorAll<HTMLElement>(wide ? '.pj-rail, .pj-form-area, .pj-hero' : '.pj-hero'))
       : [];
     const start = panels.map((el) => el.getBoundingClientRect());
     stopLayoutAnimations();
 
-    if (!animate || (kind === 'theme' && lightMotion)) {
+    if (!animate) {
       mutate();
       return;
     }
 
-    if (kind === 'theme' && typeof document.startViewTransition === 'function') {
-      let applied = false;
-      const commit = () => {
-        if (!applied) {
-          applied = true;
-          mutate();
-        }
-      };
-      root.dataset.uiTransition = 'theme';
-      try {
-        const transition = document.startViewTransition(commit);
-        const state = { transition, commit };
-        activeViewTransitionRef.current = state;
-        transition.ready.catch(() => {});
-        transition.finished
-          .catch(() => commit())
-          .finally(() => {
-            if (activeViewTransitionRef.current !== state) return;
-            activeViewTransitionRef.current = null;
-            delete root.dataset.uiTransition;
-          });
-        return;
-      } catch {
-        delete root.dataset.uiTransition;
-        commit();
-        return;
-      }
-    }
-
     // FLIP language animation: measure before -> flushSync mutate -> measure after -> animate!
     mutate();
-    let animations: Animation[] = [];
-    if (travel) {
-      const end = panels.map((el) => el.getBoundingClientRect());
-      card.classList.add('is-language-moving');
-      animations = panels.map((el, i) => {
-        const dx = start[i].left - end[i].left;
-        const dy = start[i].top - end[i].top;
-        if (!wide && el.classList.contains('pj-hero')) {
-          const nudge = nextIsFa ? 8 : -8;
-          return el.animate(
-            [
-              { transform: `translate3d(${dx}px,${dy}px,0)`, easing: 'ease-out' },
-              {
-                transform: `translateX(${nudge}px)`,
-                offset: 0.34,
-                easing: 'cubic-bezier(.2,.7,.3,1)',
-              },
-              { transform: 'translateX(0)' },
-            ],
-            { duration: 330, fill: 'backwards' },
-          );
-        }
+    const end = panels.map((el) => el.getBoundingClientRect());
+    card.classList.add('is-language-moving');
+    const animations = panels.map((el, i) => {
+      const dx = start[i].left - end[i].left;
+      const dy = start[i].top - end[i].top;
+      if (!wide && el.classList.contains('pj-hero')) {
+        const nudge = nextIsFa ? 8 : -8;
         return el.animate(
           [
+            { transform: `translate3d(${dx}px,${dy}px,0)`, easing: 'ease-out' },
             {
-              transform: `translate3d(${dx}px,${dy}px,0)`,
-              opacity: el.classList.contains('pj-hero') ? 1 : 0.83,
+              transform: `translateX(${nudge}px)`,
+              offset: 0.34,
+              easing: 'cubic-bezier(.2,.7,.3,1)',
             },
-            { transform: 'translate3d(0,0,0)', opacity: 1 },
+            { transform: 'translateX(0)' },
           ],
-          {
-            duration: lightMotion ? 380 : 565,
-            easing: 'cubic-bezier(.22,.69,.28,1)',
-            fill: 'backwards',
-          },
+          { duration: 330, fill: 'backwards' },
         );
-      });
-    } else {
-      animations = [
-        shell.animate([{ opacity: 0.83 }, { opacity: 1 }], {
-          duration: 260,
-          easing: 'ease-out',
+      }
+      return el.animate(
+        [
+          {
+            transform: `translate3d(${dx}px,${dy}px,0)`,
+            opacity: el.classList.contains('pj-hero') ? 1 : 0.83,
+          },
+          { transform: 'translate3d(0,0,0)', opacity: 1 },
+        ],
+        {
+          duration: lightMotion ? 380 : 565,
+          easing: 'cubic-bezier(.22,.69,.28,1)',
           fill: 'backwards',
-        }),
-      ];
-    }
+        },
+      );
+    });
 
     layoutAnimationsRef.current = animations;
     Promise.allSettled(animations.map((a) => a.finished)).then(() => {
@@ -441,31 +378,21 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     });
   };
 
-  const handleLanguageChange = (nextLocale: Locale) => {
-    if (nextLocale === locale && !activeViewTransitionRef.current) return;
-    runUiSwitch(
-      'language',
+  const handleLanguageChange = (nextLocale: AppLocale) => {
+    if (nextLocale === locale) return;
+    runLanguageFlip(
       () => {
         flushSync(() => {
           setLocale(nextLocale);
           setError(null);
         });
-        try {
-          window.localStorage.setItem(AUTH_LANG_KEY, nextLocale);
-        } catch {}
       },
       nextLocale === 'fa',
     );
   };
 
   const handleThemeToggle = () => {
-    const nextDark = theme !== 'dark';
-    runUiSwitch('theme', () => {
-      document.documentElement.classList.toggle('dark', nextDark);
-      flushSync(() => {
-        onToggleTheme();
-      });
-    });
+    runThemeViewTransition(theme !== 'dark', onToggleTheme);
   };
 
   const switchMode = (nextMode: AuthMode, focusTab = false) => {
@@ -623,113 +550,19 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
   return (
     <div className="pj-auth-root">
-      {/* Header matching SignIn-SignUp-web top bar */}
+      {/* Header matching SignIn-SignUp-web top bar using shared LanguagePill & ThemeRocker */}
       <header className="pj-theme-bar">
-        <div
-          className="pj-language-pill"
-          role="group"
-          aria-label={t.langGroupLabel}
-          data-active={locale}
-        >
-          <span className="pj-language-indicator" aria-hidden="true" />
-          <button
-            type="button"
-            className="pj-language-choice"
-            data-locale="en"
-            lang="en"
-            aria-label="English"
-            aria-pressed={locale === 'en'}
-            onClick={() => handleLanguageChange('en')}
-          >
-            EN
-          </button>
-          <button
-            type="button"
-            className="pj-language-choice"
-            data-locale="fa"
-            lang="fa"
-            dir="rtl"
-            aria-label="فارسی"
-            aria-pressed={locale === 'fa'}
-            onClick={() => handleLanguageChange('fa')}
-          >
-            فا
-          </button>
-        </div>
+        <LanguagePill
+          locale={locale}
+          onChange={handleLanguageChange}
+          ariaLabel={t.langGroupLabel}
+        />
 
-        <button
-          type="button"
-          className="pj-theme-rocker"
-          role="switch"
-          aria-checked={theme === 'dark'}
-          aria-label={theme === 'dark' ? t.nightLabel : t.dayLabel}
-          onClick={handleThemeToggle}
-        >
-          <span className="pj-theme-track" aria-hidden="true">
-            {/* Night Scene */}
-            <svg className="pj-theme-scene night" viewBox="0 0 240 110" preserveAspectRatio="none">
-              <path fill="#1A1A1A" d="M0 0h240v110H0z" />
-              <g fill="#F9F9F9">
-                <circle cx="109" cy="8" r="1.1" />
-                <circle cx="121" cy="27" r="1.5" />
-                <circle cx="138" cy="51" r="1.4" />
-                <circle cx="147" cy="11" r="1.4" />
-                <circle cx="156" cy="30" r="1.1" />
-                <circle cx="178" cy="17" r="1.1" />
-                <circle cx="178" cy="37" r="1.15" />
-                <circle cx="183" cy="77" r="1.15" />
-                <circle cx="215" cy="34" r="1" />
-                <circle cx="218" cy="56" r="1.7" />
-              </g>
-              <path
-                fill="#FFFFFF"
-                d="M190 10c14 8 21 22 16 36-5 15-22 23-37 17-3-1-7-3-9-5 15 5 29-2 35-14 6-11 4-23-5-34z"
-              />
-              <path
-                fill="#9A9A9A"
-                d="m72 92 27-15 14 10 24-18 7 5 13 2 12 8 14 1 10 7 20-8 10-8 7 1 10-5v38H72z"
-              />
-              <path
-                fill="#6B6B6B"
-                d="m0 98 22-8 15 8 19-13 20 10 21-25 13 9 15 5 18 16 17 1 12 7 13 2H0z"
-              />
-              <path
-                fill="#333333"
-                d="m0 101 35 4 20-9 13 7 15 2 13-9 17 14H0zm130 9 25-4 16 2 15-11 15 4 14-3 25-4v16z"
-              />
-            </svg>
-
-            {/* Original Golden Sun Day Scene */}
-            <svg className="pj-theme-scene day" viewBox="0 0 240 110" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="pj-switch-dawn-sky" x2="0" y2="1">
-                  <stop stopColor="#FFDD64" />
-                  <stop offset="1" stopColor="#FFEFA9" />
-                </linearGradient>
-              </defs>
-              <path fill="url(#pj-switch-dawn-sky)" d="M0 0h240v110H0z" />
-              <circle cx="53" cy="37" r="18" fill="#FFF6BE" />
-              <g fill="none" stroke="#FFDD64" strokeWidth="2.6" strokeLinecap="round">
-                <path d="M53 11v-5m0 57v5M27 37h-5m57 0h5M34 18l-4-4m42 42 4 4m-42-4-4 4m42-42 4-4" />
-              </g>
-              <path
-                fill="#FFF7D4"
-                opacity="0.9"
-                d="M98 30c2-6 12-6 15 0 4 0 8 1 9 5H92c1-3 3-4 6-5zm32 17c3-8 12-9 17-2 7-3 12 1 14 7h-39c1-3 4-5 8-5z"
-              />
-              <path
-                fill="#ECB64A"
-                d="m0 85 24-11 12 5 13 4 29-19 18 9 12-4 34 17 20-10 35 8 43-8v34H0z"
-              />
-              <path
-                fill="#BB772B"
-                d="m0 101 25-15 16 6 21-8 21 14 15-4 20-10 21 10 28-8 19 11 18-4 36-10v27H0z"
-              />
-            </svg>
-
-            <span className="pj-theme-thumb" />
-          </span>
-        </button>
+        <ThemeRocker
+          theme={theme}
+          onToggle={handleThemeToggle}
+          ariaLabel={theme === 'dark' ? t.nightLabel : t.dayLabel}
+        />
       </header>
 
       {/* Main Card Shell (direction flips cleanly here for FLIP) */}

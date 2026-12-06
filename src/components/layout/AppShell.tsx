@@ -6,22 +6,23 @@ import {
   UserCircle2,
   Timer,
   GraduationCap,
-  Sun,
-  Moon,
   Bell,
   BellRing,
   Megaphone,
   X,
   CheckCircle2,
   ArrowLeft,
+  ArrowRight,
 } from 'lucide-react';
 import type { TabId } from '../../types/navigation';
 import type { Theme } from '../../hooks/useTheme';
+import { useLocale, type AppLocale } from '../../hooks/useLocale';
 import { useTasks } from '../../hooks/useTasks';
 import { useAuth } from '../../hooks/useAuth';
 import { useSmartAlerts } from '../../hooks/useSmartAlerts';
 import { PlanerjoLogo } from '../common/PlanerjoLogo';
 import { StudentAvatar } from '../common/StudentAvatar';
+import { LanguagePill, ThemeRocker, runThemeViewTransition } from '../common/HeaderToggles';
 import { ExpandingDock } from './ExpandingDock';
 import { resolveApiUrl } from '../../utils/api';
 
@@ -33,23 +34,30 @@ interface AppShellProps {
   children: React.ReactNode;
 }
 
-const MOBILE_NAV_ITEMS: { id: TabId; label: string; icon: React.ElementType }[] = [
-  { id: 'dashboard', label: 'امروز', icon: LayoutDashboard },
-  { id: 'timetable', label: 'تایم‌تیبل', icon: CalendarRange },
-  { id: 'tasks', label: 'کارها', icon: CheckSquare },
-  { id: 'focus', label: 'تمرکز', icon: Timer },
-  { id: 'university', label: 'دانشگاه', icon: GraduationCap },
+const NAV_ITEMS: { id: TabId; labelFa: string; labelEn: string; icon: React.ElementType }[] = [
+  { id: 'dashboard', labelFa: 'امروز', labelEn: 'Today', icon: LayoutDashboard },
+  { id: 'timetable', labelFa: 'تایم‌تیبل', labelEn: 'Timetable', icon: CalendarRange },
+  { id: 'tasks', labelFa: 'کارها', labelEn: 'Tasks', icon: CheckSquare },
+  { id: 'focus', labelFa: 'تمرکز', labelEn: 'Focus', icon: Timer },
+  { id: 'university', labelFa: 'دانشگاه', labelEn: 'University', icon: GraduationCap },
 ];
 
-function getPersianToday(): string {
+function getFormattedToday(locale: AppLocale): string {
   try {
+    if (locale === 'en') {
+      return new Intl.DateTimeFormat('en-US', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+      }).format(new Date());
+    }
     return new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
       weekday: 'long',
       day: 'numeric',
       month: 'long',
     }).format(new Date());
   } catch {
-    return 'امروز';
+    return locale === 'en' ? 'Today' : 'امروز';
   }
 }
 
@@ -60,7 +68,9 @@ export const AppShell: React.FC<AppShellProps> = ({
   onToggleTheme,
   children,
 }) => {
-  const todayLabel = getPersianToday();
+  const { locale, setLocale } = useLocale(true);
+  const isFa = locale === 'fa';
+  const todayLabel = getFormattedToday(locale);
   const { tasks, activeReminders, dismissReminder, toggleTask } = useTasks();
   const { smartAlerts, dismissSmartAlert } = useSmartAlerts();
   const { user } = useAuth();
@@ -143,31 +153,31 @@ export const AppShell: React.FC<AppShellProps> = ({
       {/* Unified Sticky Top Header */}
       <header className="pt-safe sticky top-0 z-40 w-full border-b border-[#D9D9D9] bg-[#FFFFFF]/92 backdrop-blur-xl dark:border-white/[0.07] dark:bg-[#1A1A1A]/92">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 md:px-6">
-          {/* Right Side (RTL): Brand */}
-          <div className="flex min-w-0 items-center gap-4 lg:gap-6">
+          {/* Brand */}
+          <div className="flex min-w-0 items-center gap-2 sm:gap-4">
             <button
               type="button"
               onClick={() => onTabChange('dashboard')}
-              className="group flex shrink-0 items-center gap-2.5 rounded-2xl text-right transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B0B0B]/30"
+              className="group flex shrink-0 items-center gap-2 rounded-2xl text-start transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B0B0B]/30 sm:gap-2.5"
             >
-              <PlanerjoLogo className="h-9 w-9 shrink-0 rounded-xl shadow-sm ring-1 ring-[#D9D9D9] transition-transform duration-200 group-hover:scale-[1.03] dark:ring-white/10" />
+              <PlanerjoLogo className="h-8 w-8 shrink-0 rounded-xl shadow-sm ring-1 ring-[#D9D9D9] transition-transform duration-200 group-hover:scale-[1.03] sm:h-9 sm:w-9 dark:ring-white/10" />
               <div className="leading-tight">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-base font-bold tracking-tight text-[#0B0B0B] dark:text-white">
-                    پلنرجو
+                  <span className="text-sm font-bold tracking-tight text-[#0B0B0B] sm:text-base dark:text-white">
+                    {isFa ? 'پلنرجو' : 'Planerjo'}
                   </span>
                   <span className="hidden rounded-md border border-[#0B0B0B]/15 bg-[#0B0B0B]/[0.07] px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-[#0B0B0B] sm:inline-block dark:border-[#333333] dark:bg-white/[0.1] dark:text-[#FFFFFF]">
                     planerjo
                   </span>
                 </div>
-                <p className="text-[11px] font-medium text-[#6B6B6B] dark:text-[#6B6B6B]">
+                <p className="hidden text-[11px] font-medium text-[#6B6B6B] min-[400px]:block dark:text-[#6B6B6B]">
                   {todayLabel}
                 </p>
               </div>
             </button>
           </div>
 
-          {/* Left Side (RTL): Quick Utility Controls */}
+          {/* Quick Utility Controls */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {/* Reminders & Alerts Bell Dropdown */}
             <div ref={alertsRef} className="relative">
@@ -176,15 +186,15 @@ export const AppShell: React.FC<AppShellProps> = ({
                 onClick={() => setAlertsOpen((prev) => !prev)}
                 aria-expanded={alertsOpen}
                 aria-haspopup="true"
-                aria-label="یادآورها و هشدارها"
-                className={`relative flex h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B0B0B]/30 active:scale-95 sm:px-3 ${
+                aria-label={isFa ? 'یادآورها و هشدارها' : 'Reminders and alerts'}
+                className={`relative flex h-8 items-center gap-1 rounded-xl border px-2 text-xs font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B0B0B]/30 active:scale-95 sm:h-9 sm:gap-1.5 sm:px-3 ${
                   alertsOpen
                     ? 'border-[#6B6B6B] bg-[#f4f4f4] text-[#0B0B0B] dark:border-[#D9D9D9]/50 dark:bg-white/[0.1] dark:text-[#FFFFFF]'
                     : 'border-[#D9D9D9] bg-[#f4f4f4] text-[#333333] hover:border-[#6B6B6B]/50 hover:bg-[#f4f4f4] dark:border-white/[0.07] dark:bg-[#262626]/80 dark:text-[#D9D9D9] dark:hover:border-white/15 dark:hover:bg-[#262626]'
                 }`}
               >
                 <Bell className="h-4 w-4 shrink-0" />
-                <span className="hidden sm:inline">یادآورها</span>
+                <span className="hidden md:inline">{isFa ? 'یادآورها' : 'Alerts'}</span>
                 {totalAlertsCount > 0 && (
                   <span className="flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-[#0B0B0B] px-1 text-[10px] font-bold leading-none tabular-nums text-white dark:bg-white dark:text-[#0B0B0B]">
                     {totalAlertsCount}
@@ -196,25 +206,25 @@ export const AppShell: React.FC<AppShellProps> = ({
               {alertsOpen && (
                 <div
                   role="dialog"
-                  aria-label="فهرست یادآورها و هشدارها"
-                  className="animate-fade-up absolute left-0 top-full z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-[#D9D9D9] bg-[#FFFFFF] shadow-xl shadow-black/10 dark:border-white/[0.08] dark:bg-[#1A1A1A] dark:shadow-black/50 sm:w-96"
+                  aria-label={isFa ? 'فهرست یادآورها و هشدارها' : 'Reminders list'}
+                  className="animate-fade-up absolute end-0 top-full z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-[#D9D9D9] bg-[#FFFFFF] shadow-xl shadow-black/10 dark:border-white/[0.08] dark:bg-[#1A1A1A] dark:shadow-black/50 sm:w-96"
                 >
                   <div className="flex items-center justify-between border-b border-[#D9D9D9] px-4 py-3 dark:border-white/[0.07]">
                     <div className="flex items-center gap-2">
                       <BellRing className="h-4 w-4 text-[#1A1A1A] dark:text-[#FFFFFF]" />
                       <span className="text-xs font-bold text-[#0B0B0B] dark:text-white">
-                        یادآورها و هشدارهای فعال
+                        {isFa ? 'یادآورها و هشدارهای فعال' : 'Active Reminders & Alerts'}
                       </span>
                       {totalAlertsCount > 0 && (
                         <span className="rounded-full bg-[#0B0B0B]/[0.07] px-2 py-0.5 text-[10px] font-bold tabular-nums text-[#0B0B0B] dark:bg-white/[0.1] dark:text-[#FFFFFF]">
-                          {totalAlertsCount} مورد
+                          {totalAlertsCount} {isFa ? 'مورد' : 'items'}
                         </span>
                       )}
                     </div>
                     <button
                       type="button"
                       onClick={() => setAlertsOpen(false)}
-                      aria-label="بستن پنل یادآورها"
+                      aria-label={isFa ? 'بستن پنل یادآورها' : 'Close alerts'}
                       className="flex h-7 w-7 items-center justify-center rounded-lg text-[#6B6B6B] transition hover:bg-[#ebebeb] hover:text-[#333333] dark:hover:bg-white/10 dark:hover:text-[#FFFFFF]"
                     >
                       <X className="h-4 w-4" />
@@ -228,10 +238,12 @@ export const AppShell: React.FC<AppShellProps> = ({
                           <CheckCircle2 className="h-5 w-5" />
                         </div>
                         <p className="text-xs font-bold text-[#1A1A1A] dark:text-[#D9D9D9]">
-                          همه‌چیز مرتب است!
+                          {isFa ? 'همه‌چیز مرتب است!' : 'All caught up!'}
                         </p>
                         <p className="mt-0.5 text-[11px] text-[#6B6B6B] dark:text-[#6B6B6B]">
-                          در حال حاضر یادآور یا هشدار فعالی ندارید.
+                          {isFa
+                            ? 'در حال حاضر یادآور یا هشدار فعالی ندارید.'
+                            : 'No active reminders or alerts right now.'}
                         </p>
                       </div>
                     ) : (
@@ -254,7 +266,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                             <button
                               type="button"
                               onClick={() => dismissSmartAlert(al.id)}
-                              aria-label="بستن هشدار"
+                              aria-label={isFa ? 'بستن هشدار' : 'Dismiss alert'}
                               className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg opacity-75 transition-colors hover:bg-black/5 hover:opacity-100 dark:hover:bg-white/10"
                             >
                               <X className="h-3.5 w-3.5" />
@@ -272,7 +284,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                                 {rem.title}
                               </p>
                               <p className="mt-0.5 text-[10px] tabular-nums text-[#6B6B6B] dark:text-[#6B6B6B]">
-                                ساعت {rem.timeLabel}
+                                {isFa ? `ساعت ${rem.timeLabel}` : rem.timeLabel}
                               </p>
                             </div>
                             <div className="flex shrink-0 items-center gap-1">
@@ -281,12 +293,12 @@ export const AppShell: React.FC<AppShellProps> = ({
                                 onClick={() => toggleTask(rem.taskId)}
                                 className="rounded-lg bg-gradient-to-l from-[#0B0B0B] to-[#333333] dark:from-[#FFFFFF] dark:to-[#D9D9D9] px-2.5 py-1 text-[10px] font-bold text-white dark:text-[#0B0B0B] shadow-sm shadow-black/20 dark:shadow-black/40 transition-all hover:from-[#1A1A1A] hover:to-[#333333] dark:hover:from-[#D9D9D9] dark:hover:to-[#FFFFFF]"
                               >
-                                انجام شد
+                                {isFa ? 'انجام شد' : 'Done'}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => dismissReminder(rem.id)}
-                                aria-label="بستن یادآور"
+                                aria-label={isFa ? 'بستن یادآور' : 'Dismiss reminder'}
                                 className="flex h-7 w-7 items-center justify-center rounded-lg text-[#6B6B6B] transition-colors hover:bg-[#D9D9D9]/80 hover:text-[#333333] dark:hover:bg-white/10 dark:hover:text-[#FFFFFF]"
                               >
                                 <X className="h-3.5 w-3.5" />
@@ -307,34 +319,43 @@ export const AppShell: React.FC<AppShellProps> = ({
                       }}
                       className="flex w-full items-center justify-center gap-1.5 rounded-xl py-1.5 text-xs font-bold text-[#0B0B0B] transition-colors hover:bg-[#f4f4f4] dark:text-[#FFFFFF] dark:hover:bg-white/[0.1]"
                     >
-                      <span>رفتن به بخش کارها و یادآورها</span>
-                      <ArrowLeft className="h-3.5 w-3.5" />
+                      <span>{isFa ? 'رفتن به بخش کارها و یادآورها' : 'Go to Tasks & Reminders'}</span>
+                      {isFa ? <ArrowLeft className="h-3.5 w-3.5" /> : <ArrowRight className="h-3.5 w-3.5" />}
                     </button>
                   </div>
                 </div>
               )}
             </div>
 
-            {/* Theme Toggle */}
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              aria-label={theme === 'dark' ? 'تغییر به حالت روز' : 'تغییر به حالت شب'}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#D9D9D9] bg-[#f4f4f4] text-[#333333] transition-all duration-200 hover:border-[#6B6B6B]/50 hover:bg-[#f4f4f4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B0B0B]/30 active:scale-95 dark:border-white/[0.07] dark:bg-[#262626]/80 dark:text-[#FFFFFF] dark:hover:border-white/15 dark:hover:bg-[#262626]"
-            >
-              {theme === 'dark' ? (
-                <Sun className="h-4 w-4 text-[#D9D9D9]" />
-              ) : (
-                <Moon className="h-4 w-4 text-[#1A1A1A]" />
-              )}
-            </button>
+            {/* Shared Compact Language Pill & Day/Night Rocker */}
+            <LanguagePill
+              locale={locale}
+              onChange={setLocale}
+              compact
+              ariaLabel={isFa ? 'زبان برنامه' : 'App language'}
+            />
+
+            <ThemeRocker
+              theme={theme}
+              onToggle={() => runThemeViewTransition(theme !== 'dark', onToggleTheme)}
+              compact
+              ariaLabel={
+                theme === 'dark'
+                  ? isFa
+                    ? 'حالت شب (تغییر به روز)'
+                    : 'Night mode (switch to day)'
+                  : isFa
+                  ? 'حالت روز (تغییر به شب)'
+                  : 'Day mode (switch to night)'
+              }
+            />
 
             {/* User Profile Pill */}
             <button
               type="button"
               onClick={() => onTabChange('profile')}
-              aria-label="پروفایل کاربری"
-              className={`flex h-9 items-center gap-2 rounded-full border p-1 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B0B0B]/30 active:scale-95 sm:pl-2.5 sm:pr-1 ${
+              aria-label={isFa ? 'پروفایل کاربری' : 'Profile'}
+              className={`flex h-8 sm:h-9 items-center gap-1.5 sm:gap-2 rounded-full border p-0.5 sm:p-1 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B0B0B]/30 active:scale-95 sm:pl-2.5 sm:pr-1 ${
                 activeTab === 'profile'
                   ? 'border-[#0B0B0B] bg-[#f4f4f4] text-[#0B0B0B] ring-2 ring-[#0B0B0B]/15 dark:border-white/70 dark:bg-white/[0.1] dark:text-[#D9D9D9] dark:ring-white/15'
                   : 'border-[#D9D9D9] bg-[#f4f4f4] text-[#333333] hover:border-[#6B6B6B]/50 hover:bg-[#f4f4f4] dark:border-white/[0.07] dark:bg-[#262626]/80 dark:text-[#D9D9D9] dark:hover:border-white/15 dark:hover:bg-[#262626]'
@@ -350,7 +371,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                     size="sm"
                     className="h-7 w-7 ring-1 ring-black/5 dark:ring-white/10"
                   />
-                  <span className="hidden items-center gap-1.5 sm:flex">
+                  <span className="hidden items-center gap-1.5 md:flex">
                     <span className="max-w-20 truncate text-xs font-bold text-[#0B0B0B] dark:text-white">
                       {user.firstName}
                     </span>
@@ -361,7 +382,13 @@ export const AppShell: React.FC<AppShellProps> = ({
                           : 'bg-[#0B0B0B]/[0.07] text-[#0B0B0B] dark:bg-white/[0.1] dark:text-[#FFFFFF]'
                       }`}
                     >
-                      {user.isGuest ? 'مهمان' : `ترم ${user.semester}`}
+                      {user.isGuest
+                        ? isFa
+                          ? 'مهمان'
+                          : 'Guest'
+                        : isFa
+                        ? `ترم ${user.semester}`
+                        : `Term ${user.semester}`}
                     </span>
                   </span>
                 </>
@@ -370,7 +397,9 @@ export const AppShell: React.FC<AppShellProps> = ({
                   <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#D9D9D9] text-[#6B6B6B] dark:bg-white/10 dark:text-[#D9D9D9]">
                     <UserCircle2 className="h-4 w-4" />
                   </span>
-                  <span className="hidden text-xs font-bold sm:inline">پروفایل</span>
+                  <span className="hidden text-xs font-bold md:inline">
+                    {isFa ? 'پروفایل' : 'Profile'}
+                  </span>
                 </>
               )}
             </button>
@@ -511,8 +540,10 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       {/* Unified Expanding-Label Bottom Dock (Label-Dock) */}
       <ExpandingDock
-        items={MOBILE_NAV_ITEMS.map((item) => ({
-          ...item,
+        items={NAV_ITEMS.map((item) => ({
+          id: item.id,
+          label: isFa ? item.labelFa : item.labelEn,
+          icon: item.icon,
           badgeCount: item.id === 'tasks' ? pendingTasksCount : 0,
         }))}
         activeTab={activeTab}
