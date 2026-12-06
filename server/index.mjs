@@ -1,4 +1,5 @@
 import './env.mjs';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
@@ -288,6 +289,476 @@ app.put('/api/auth/password', authMiddleware, async (req, res) => {
   } catch (err) {
     console.error('password error:', err);
     return res.status(500).json({ error: 'خطا در تغییر رمز عبور.' });
+  }
+});
+
+// ================= OAUTH (GOOGLE & GITHUB) =================
+
+const OAUTH_TICKETS = new Map();
+const OAUTH_TICKET_TTL_MS = 2 * 60 * 1000;
+
+function getOAuthConfig(provider) {
+  if (provider === 'google') {
+    const clientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
+    const clientSecret = (process.env.GOOGLE_CLIENT_SECRET || '').trim();
+    return clientId && clientSecret ? { clientId, clientSecret } : null;
+  }
+  if (provider === 'github') {
+    const clientId = (process.env.GITHUB_CLIENT_ID || '').trim();
+    const clientSecret = (process.env.GITHUB_CLIENT_SECRET || '').trim();
+    return clientId && clientSecret ? { clientId, clientSecret } : null;
+  }
+  return null;
+}
+
+function resolveRequestOrigin(req) {
+  const configured = (process.env.OAUTH_PUBLIC_URL || '').trim().replace(/\/+$/, '');
+  if (configured) return configured;
+  const protoHeader = String(req.headers['x-forwarded-proto'] || req.protocol || 'http').split(',')[0].trim();
+  const hostHeader = String(req.headers['x-forwarded-host'] || req.get('host') || `localhost:${PORT}`).split(',')[0].trim();
+  return `${protoHeader}://${hostHeader}`;
+}
+
+function normalizeClientReturnOrigin(rawOrigin, fallbackOrigin) {
+  if (!rawOrigin) return fallbackOrigin;
+  try {
+    const parsed = new URL(String(rawOrigin));
+    if (['http:', 'https:', 'capacitor:'].includes(parsed.protocol)) {
+      return parsed.origin;
+    }
+  } catch {
+    // ignore invalid origin
+  }
+  return fallbackOrigin;
+}
+
+function splitDisplayName(fullName, fallbackHandle = '') {
+  const clean = String(fullName || '').trim();
+  if (!clean) {
+    return {
+      firstName: String(fallbackHandle || 'دانشجو').trim() || 'دانشجو',
+      lastName: 'پلنرجو',
+    };
+  }
+  const parts = clean.split(/\s+/).filter(Boolean);
+  if (parts.length === 1) {
+    return { firstName: parts[0], lastName: '' };
+  }
+  return { firstName: parts[0], lastName: parts.slice(1).join(' ') };
+}
+
+function storeOAuthTicket(payload) {
+  const now = Date.now();
+  for (const [key, entry] of OAUTH_TICKETS.entries()) {
+    if (entry.expiresAt <= now) OAUTH_TICKETS.delete(key);
+  }
+  const ticket = crypto.randomBytes(24).toString('base64url');
+  OAUTH_TICKETS.set(ticket, { payload, expiresAt: now + OAUTH_TICKET_TTL_MS });
+  return ticket;
+}
+
+function renderOAuthCallbackHtml({ payload, targetOrigin, ticket }) {
+  const serializedPayload = JSON.stringify({ source: 'planerjo-oauth', payload }).replace(/</g, '\\u003c');
+  const serializedOrigin = JSON.stringify(targetOrigin);
+  const redirectUrl = JSON.stringify(`${targetOrigin}/?oauth_ticket=${encodeURIComponent(ticket)}`);
+
+  return `<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Planerjo OAuth</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0B0B0B; color: #FFFFFF; font-family: Tahoma, system-ui, sans-serif; text-align: center; padding: 24px; }
+  p { color: #D9D9D9; font-size: 14px; }
+</style>
+</head>
+<body>
+<div>
+  <p>در حال انتقال به پلنرجو...</p>
+</div>
+<script>
+(function () {
+  var message = ${serializedPayload};
+  var targetOrigin = ${serializedOrigin};
+  var fallbackUrl = ${redirectUrl};
+  try {
+    if (window.opener && !window.opener.closed) {
+      window.opener.postMessage(message, targetOrigin);
+      window.close();
+      setTimeout(function () { window.location.replace(fallbackUrl); }, 400);
+      return;
+    }
+  } catch (e) {}
+  window.location.replace(fallbackUrl);
+})();
+</script>
+</body>
+</html>`;
+}
+
+app.get('/api/auth/oauth/providers', (_req, res) => {
+  return res.json({
+    google: Boolean(getOAuthConfig('google')),
+    github: Boolean(getOAuthConfig('github')),
+  });
+});
+
+app.get('/api/auth/oauth/:provider/start', (req, res) => {
+  const provider = String(req.params.provider || '').toLowerCase();
+  if (provider !== 'google' && provider !== 'github') {
+    return res.status(400).json({ error: 'ارائه‌دهنده ورود پشتیبانی نمی‌شود.' });
+  }
+
+  const cfg = getOAuthConfig(provider);
+  if (!cfg) {
+    return res.status(503).json({
+      error:
+        provider === 'google'
+          ? 'کلیدهای ورود با گوگل (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET) هنوز روی سرور تنظیم نشده‌اند.'
+          : 'کلیدهای ورود با گیت‌هاب (GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET) هنوز روی سرور تنظیم نشده‌اند.',
+    });
+  }
+
+  const serverOrigin = resolveRequestOrigin(req);
+  const returnOrigin = normalizeClientReturnOrigin(req.query.returnOrigin, serverOrigin);
+  const redirectUri = `${serverOrigin}/api/auth/oauth/${provider}/callback`;
+
+  const state = jwt.sign(
+    {
+      purpose: 'oauth-state',
+      provider,
+      nonce: crypto.randomBytes(12).toString('hex'),
+      returnOrigin,
+      serverOrigin,
+    },
+    JWT_SECRET,
+    { expiresIn: '10m' }
+  );
+
+  if (provider === 'google') {
+    const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+    authUrl.searchParams.set('client_id', cfg.clientId);
+    authUrl.searchParams.set('redirect_uri', redirectUri);
+    authUrl.searchParams.set('response_type', 'code');
+    authUrl.searchParams.set('scope', 'openid email profile');
+    authUrl.searchParams.set('state', state);
+    authUrl.searchParams.set('prompt', 'select_account');
+    return res.redirect(authUrl.toString());
+  }
+
+  const authUrl = new URL('https://github.com/login/oauth/authorize');
+  authUrl.searchParams.set('client_id', cfg.clientId);
+  authUrl.searchParams.set('redirect_uri', redirectUri);
+  authUrl.searchParams.set('scope', 'read:user user:email');
+  authUrl.searchParams.set('state', state);
+  return res.redirect(authUrl.toString());
+});
+
+app.get('/api/auth/oauth/:provider/callback', async (req, res) => {
+  const provider = String(req.params.provider || '').toLowerCase();
+  const cfg = getOAuthConfig(provider);
+  const fallbackOrigin = resolveRequestOrigin(req);
+
+  const sendResult = (payload, returnOrigin = fallbackOrigin) => {
+    const ticket = storeOAuthTicket(payload);
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    return res.send(renderOAuthCallbackHtml({ payload, targetOrigin: returnOrigin, ticket }));
+  };
+
+  if ((provider !== 'google' && provider !== 'github') || !cfg) {
+    return sendResult({ status: 'error', error: 'پیکربندی ورود خارجی کامل نیست.' });
+  }
+
+  const { code, state, error: oauthErr } = req.query;
+  if (oauthErr) {
+    return sendResult({ status: 'error', error: 'ورود توسط کاربر لغو شد یا با خطا مواجه گردید.' });
+  }
+  if (!code || !state) {
+    return sendResult({ status: 'error', error: 'پارامترهای بازگشت احراز هویت ناقص هستند.' });
+  }
+
+  let decodedState;
+  try {
+    decodedState = jwt.verify(String(state), JWT_SECRET);
+    if (decodedState?.purpose !== 'oauth-state' || decodedState?.provider !== provider) {
+      throw new Error('invalid state');
+    }
+  } catch {
+    return sendResult({ status: 'error', error: 'توکن امنیتی نشست نامعتبر یا منقضی است.' });
+  }
+
+  const serverOrigin = decodedState.serverOrigin || fallbackOrigin;
+  const returnOrigin = normalizeClientReturnOrigin(decodedState.returnOrigin, serverOrigin);
+  const redirectUri = `${serverOrigin}/api/auth/oauth/${provider}/callback`;
+
+  try {
+    let providerId = '';
+    let email = '';
+    let firstName = '';
+    let lastName = '';
+
+    if (provider === 'google') {
+      const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          code: String(code),
+          client_id: cfg.clientId,
+          client_secret: cfg.clientSecret,
+          redirect_uri: redirectUri,
+          grant_type: 'authorization_code',
+        }),
+      });
+      const tokenData = await tokenRes.json();
+      if (!tokenRes.ok || !tokenData.access_token) {
+        return sendResult(
+          { status: 'error', error: 'دریافت توکن دسترسی از گوگل ناموفق بود.' },
+          returnOrigin
+        );
+      }
+
+      const profileRes = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
+        headers: { Authorization: `Bearer ${tokenData.access_token}` },
+      });
+      const profile = await profileRes.json();
+      if (!profileRes.ok || !profile.sub || !profile.email) {
+        return sendResult(
+          { status: 'error', error: 'اطلاعات حساب گوگل به‌درستی دریافت نشد.' },
+          returnOrigin
+        );
+      }
+      providerId = String(profile.sub);
+      email = String(profile.email).trim().toLowerCase();
+      const split = splitDisplayName(profile.name, email.split('@')[0]);
+      firstName = String(profile.given_name || split.firstName || '').trim();
+      lastName = String(profile.family_name || split.lastName || '').trim();
+    } else {
+      const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          client_id: cfg.clientId,
+          client_secret: cfg.clientSecret,
+          code: String(code),
+          redirect_uri: redirectUri,
+        }),
+      });
+      const tokenData = await tokenRes.json();
+      if (!tokenRes.ok || !tokenData.access_token) {
+        return sendResult(
+          { status: 'error', error: 'دریافت توکن دسترسی از گیت‌هاب ناموفق بود.' },
+          returnOrigin
+        );
+      }
+
+      const ghHeaders = {
+        Authorization: `Bearer ${tokenData.access_token}`,
+        Accept: 'application/vnd.github+json',
+        'User-Agent': 'Planerjo-OAuth',
+      };
+      const userRes = await fetch('https://api.github.com/user', { headers: ghHeaders });
+      const ghUser = await userRes.json();
+      if (!userRes.ok || !ghUser?.id) {
+        return sendResult(
+          { status: 'error', error: 'اطلاعات پروفایل گیت‌هاب دریافت نشد.' },
+          returnOrigin
+        );
+      }
+
+      providerId = String(ghUser.id);
+      email = ghUser.email ? String(ghUser.email).trim().toLowerCase() : '';
+      if (!email) {
+        const emailsRes = await fetch('https://api.github.com/user/emails', { headers: ghHeaders });
+        if (emailsRes.ok) {
+          const emailsList = await emailsRes.json();
+          if (Array.isArray(emailsList)) {
+            const preferred =
+              emailsList.find((e) => e.primary && e.verified) ||
+              emailsList.find((e) => e.verified) ||
+              emailsList[0];
+            if (preferred?.email) {
+              email = String(preferred.email).trim().toLowerCase();
+            }
+          }
+        }
+      }
+
+      const split = splitDisplayName(ghUser.name, ghUser.login);
+      firstName = split.firstName;
+      lastName = split.lastName;
+    }
+
+    // Look up existing user by OAuth identity or verified email
+    let existing = db
+      .prepare('SELECT * FROM users WHERE oauth_provider = ? AND oauth_id = ?')
+      .get(provider, providerId);
+
+    if (!existing && email) {
+      existing = db.prepare('SELECT * FROM users WHERE lower(email) = ?').get(email);
+      if (existing) {
+        db.prepare('UPDATE users SET oauth_provider = ?, oauth_id = ? WHERE id = ?').run(
+          provider,
+          providerId,
+          existing.id
+        );
+        existing = db.prepare('SELECT * FROM users WHERE id = ?').get(existing.id);
+      }
+    }
+
+    if (existing) {
+      const token = signToken(existing.id);
+      return sendResult(
+        { status: 'authenticated', token, user: mapUserRow(existing) },
+        returnOrigin
+      );
+    }
+
+    // New user -> generate short-lived onboarding token so user completes student registration
+    const pendingToken = jwt.sign(
+      {
+        purpose: 'oauth-onboarding',
+        provider,
+        providerId,
+        email,
+        firstName,
+        lastName,
+      },
+      JWT_SECRET,
+      { expiresIn: '20m' }
+    );
+
+    return sendResult(
+      {
+        status: 'needs_completion',
+        pendingToken,
+        profile: { provider, email, firstName, lastName },
+      },
+      returnOrigin
+    );
+  } catch (err) {
+    console.error('OAuth callback error:', err);
+    return sendResult(
+      { status: 'error', error: 'خطا در ارتباط با سرویس ورود خارجی.' },
+      returnOrigin
+    );
+  }
+});
+
+app.post('/api/auth/oauth/ticket', (req, res) => {
+  const ticket = String(req.body?.ticket || '').trim();
+  if (!ticket) {
+    return res.status(400).json({ error: 'کد انتقال یافت نشد.' });
+  }
+  const entry = OAUTH_TICKETS.get(ticket);
+  OAUTH_TICKETS.delete(ticket);
+  if (!entry || entry.expiresAt <= Date.now()) {
+    return res.status(404).json({ error: 'نشست انتقال منقضی شده است. دوباره تلاش کنید.' });
+  }
+  return res.json(entry.payload);
+});
+
+app.post('/api/auth/oauth/complete', async (req, res) => {
+  try {
+    const {
+      pendingToken,
+      firstName,
+      lastName,
+      email: submittedEmail,
+      phone,
+      studentId,
+      university,
+      major,
+      degree,
+      semester,
+      avatarColor,
+      gender,
+    } = req.body || {};
+
+    if (!pendingToken) {
+      return res.status(400).json({ error: 'توکن تکمیل ثبت‌نام یافت نشد.' });
+    }
+
+    let decoded;
+    try {
+      decoded = jwt.verify(String(pendingToken), JWT_SECRET);
+      if (decoded?.purpose !== 'oauth-onboarding' || !decoded?.provider || !decoded?.providerId) {
+        throw new Error('invalid token');
+      }
+    } catch {
+      return res.status(401).json({
+        error: 'مهلت تکمیل ثبت‌نام به پایان رسید. لطفاً دوباره با گوگل یا گیت‌هاب وارد شوید.',
+      });
+    }
+
+    const cleanFirstName = String(firstName || decoded.firstName || '').trim();
+    const cleanLastName = String(lastName || decoded.lastName || '').trim();
+    const cleanEmail = String(decoded.email || submittedEmail || '')
+      .trim()
+      .toLowerCase();
+    const cleanPhone = String(phone || '').trim();
+
+    if (!cleanFirstName || !cleanLastName || !cleanEmail || !cleanPhone) {
+      return res.status(400).json({ error: 'نام، نام خانوادگی، ایمیل و شماره موبایل الزامی هستند.' });
+    }
+
+    // Re-check if already registered under this OAuth account
+    const alreadyOAuth = db
+      .prepare('SELECT * FROM users WHERE oauth_provider = ? AND oauth_id = ?')
+      .get(decoded.provider, decoded.providerId);
+    if (alreadyOAuth) {
+      const token = signToken(alreadyOAuth.id);
+      return res.json({ token, user: mapUserRow(alreadyOAuth) });
+    }
+
+    const existingConflict = db
+      .prepare('SELECT id FROM users WHERE lower(email) = ? OR phone = ?')
+      .get(cleanEmail, cleanPhone);
+    if (existingConflict) {
+      return res.status(409).json({
+        error: 'کاربری با این ایمیل یا شماره موبایل قبلاً ثبت‌نام کرده است.',
+      });
+    }
+
+    const id = `stu_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    const randomPass = crypto.randomBytes(24).toString('hex');
+    const passwordHash = await bcrypt.hash(randomPass, 10);
+    const createdAt = new Date().toISOString();
+    const cleanGender = gender === 'male' || gender === 'female' ? gender : null;
+
+    db.prepare(
+      `INSERT INTO users (
+        id, first_name, last_name, email, phone, password_hash,
+        student_id, university, major, degree, semester, avatar_color, gender,
+        oauth_provider, oauth_id, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).run(
+      id,
+      cleanFirstName,
+      cleanLastName,
+      cleanEmail,
+      cleanPhone,
+      passwordHash,
+      studentId ? String(studentId).trim() : null,
+      String(university || 'دانشگاه').trim(),
+      String(major || 'نامشخص').trim(),
+      String(degree || 'کارشناسی'),
+      Number(semester || 1),
+      String(avatarColor || 'indigo'),
+      cleanGender,
+      decoded.provider,
+      decoded.providerId,
+      createdAt
+    );
+
+    const row = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+    const token = signToken(id);
+    return res.status(201).json({ token, user: mapUserRow(row) });
+  } catch (err) {
+    console.error('OAuth complete error:', err);
+    return res.status(500).json({ error: 'خطای سرور در تکمیل ثبت‌نام.' });
   }
 });
 

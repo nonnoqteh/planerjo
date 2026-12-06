@@ -181,6 +181,17 @@ const userCols = db.prepare('PRAGMA table_info(users)').all().map((c) => c.name)
 if (!userCols.includes('gender')) {
   db.exec('ALTER TABLE users ADD COLUMN gender TEXT');
 }
+if (!userCols.includes('oauth_provider')) {
+  db.exec('ALTER TABLE users ADD COLUMN oauth_provider TEXT');
+}
+if (!userCols.includes('oauth_id')) {
+  db.exec('ALTER TABLE users ADD COLUMN oauth_id TEXT');
+}
+db.exec(`
+  CREATE UNIQUE INDEX IF NOT EXISTS idx_users_oauth
+  ON users (oauth_provider, oauth_id)
+  WHERE oauth_provider IS NOT NULL AND oauth_id IS NOT NULL;
+`);
 const blockCols = db.prepare('PRAGMA table_info(timetable_blocks)').all().map((c) => c.name);
 if (!blockCols.includes('reminder_enabled')) {
   db.exec('ALTER TABLE timetable_blocks ADD COLUMN reminder_enabled INTEGER NOT NULL DEFAULT 1');
@@ -202,6 +213,7 @@ export function mapUserRow(row) {
     avatarColor: row.avatar_color,
     gender: row.gender || undefined,
     bio: row.bio || undefined,
+    oauthProvider: row.oauth_provider || undefined,
     isGuest: false,
     createdAt: row.created_at,
   };

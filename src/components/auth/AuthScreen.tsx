@@ -20,7 +20,14 @@ import {
 import { useAuth } from '../../hooks/useAuth';
 import type { Theme } from '../../hooks/useTheme';
 import { useLocale, type AppLocale } from '../../hooks/useLocale';
-import type { DegreeLevel, StudentGender } from '../../types/auth';
+import type {
+  DegreeLevel,
+  OAuthPendingProfile,
+  OAuthProvider,
+  StudentGender,
+  StudentUser,
+} from '../../types/auth';
+import { apiRequest, resolveApiUrl } from '../../utils/api';
 import { AVATAR_COLORS, DEGREE_OPTIONS } from '../../constants/student';
 import { PlanerjoLogo } from '../common/PlanerjoLogo';
 import { LanguagePill, ThemeRocker, runThemeViewTransition } from '../common/HeaderToggles';
@@ -33,7 +40,21 @@ interface AuthScreenProps {
 }
 
 type AuthMode = 'signin' | 'signup';
-type DialogKind = 'terms' | 'forgot' | null;
+type DialogKind = 'terms' | 'forgot' | 'oauth-setup' | null;
+
+type OAuthCallbackPayload =
+  | { status: 'authenticated'; token: string; user: StudentUser }
+  | {
+      status: 'needs_completion';
+      pendingToken: string;
+      profile: {
+        provider: OAuthProvider;
+        email: string;
+        firstName: string;
+        lastName: string;
+      };
+    }
+  | { status: 'error'; error: string };
 
 const REMEMBER_ID_KEY = 'planerjo-remembered-id';
 
@@ -103,6 +124,22 @@ const COPY = {
     createBtn: 'ثبت‌نام و ورود',
     creatingBtn: 'در حال ثبت‌نام...',
     guestBtn: 'ورود سریع به عنوان مهمان (تست دمو)',
+    oauthQuickLabel: 'ورود / ثبت‌نام سریع',
+    oauthGoogle: 'گوگل',
+    oauthGitHub: 'گیت‌هاب',
+    oauthConnecting: 'در حال اتصال...',
+    oauthCompleteTitle: 'تکمیل ثبت‌نام',
+    oauthCompleteHero: 'حسابت تأیید شد! برای ساخت پروفایل دانشجویی، اطلاعات زیر رو کامل کن.',
+    oauthVerifiedVia: 'تأیید شده با',
+    oauthEmailFallback: 'ایمیل حساب گیت‌هاب عمومی نیست؛ ایمیل خود را وارد کنید.',
+    oauthCancel: 'تغییر روش',
+    oauthCompleteBtn: 'تکمیل ثبت‌نام و ورود',
+    oauthSetupTitle: 'اتصال کلیدهای OAuth سرور',
+    oauthSetupBody:
+      'مسیرهای ورود واقعی با گوگل و گیت‌هاب روی سرور آماده هستند؛ فقط کافی است Client ID و Client Secret را در فایل .env پروژه قرار دهید و Callback URL زیر را در پنل ارائه‌دهنده ثبت کنید:',
+    oauthSetupEnvLabel: 'متغیرهای فایل .env:',
+    oauthSetupCallbackLabel: 'آدرس Callback برای پنل توسعه‌دهنده:',
+    oauthErrPopup: 'ارتباط با پنجره ورود برقرار نشد.',
     socialHeading: 'شبکه‌های اجتماعی پروژه',
     socialComing: 'لینک هنوز اضافه نشده',
     telegram: 'تلگرام',
@@ -188,6 +225,23 @@ const COPY = {
     createBtn: 'Sign Up & Enter',
     creatingBtn: 'Creating account...',
     guestBtn: 'Quick Guest Demo Access',
+    oauthQuickLabel: 'Quick sign in / up',
+    oauthGoogle: 'Google',
+    oauthGitHub: 'GitHub',
+    oauthConnecting: 'Connecting...',
+    oauthCompleteTitle: 'Finish Sign Up',
+    oauthCompleteHero:
+      'Account verified! Complete your academic profile below to enter Planerjo.',
+    oauthVerifiedVia: 'Verified with',
+    oauthEmailFallback: 'Your GitHub email is private; please enter an email.',
+    oauthCancel: 'Change',
+    oauthCompleteBtn: 'Finish Sign Up & Enter',
+    oauthSetupTitle: 'Configure Server OAuth Keys',
+    oauthSetupBody:
+      'Real Google & GitHub OAuth routes are active on the server. Add your Client ID & Client Secret to .env and register the Callback URL below in your provider console:',
+    oauthSetupEnvLabel: 'Required .env variables:',
+    oauthSetupCallbackLabel: 'Authorized Callback URL:',
+    oauthErrPopup: 'Could not complete sign-in from the OAuth window.',
     socialHeading: 'Project social media',
     socialComing: 'Link not set yet',
     telegram: 'Telegram',
@@ -224,12 +278,39 @@ function normalizeDigits(raw: string): string {
     .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
 }
 
+const GoogleIcon: React.FC<{ className?: string }> = ({ className = 'h-4 w-4' }) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+    <path
+      fill="#EA4335"
+      d="M12 10.2v3.9h5.45c-.24 1.25-.96 2.31-2.05 3.02l3.31 2.57c1.93-1.78 3.04-4.4 3.04-7.5 0-.72-.06-1.42-.19-2.09H12z"
+    />
+    <path
+      fill="#34A853"
+      d="M12 22c2.7 0 4.96-.9 6.62-2.43l-3.31-2.57c-.92.62-2.09.99-3.31.99-2.55 0-4.71-1.72-5.48-4.04H3.1v2.64A10 10 0 0 0 12 22z"
+    />
+    <path
+      fill="#FBBC05"
+      d="M6.52 13.95A5.98 5.98 0 0 1 6.2 12c0-.68.12-1.34.32-1.95V7.41H3.1A10 10 0 0 0 2 12c0 1.61.39 3.13 1.1 4.59l3.42-2.64z"
+    />
+    <path
+      fill="#4285F4"
+      d="M12 6.01c1.47 0 2.79.51 3.83 1.5l2.87-2.87C16.95 3.01 14.69 2 12 2a10 10 0 0 0-8.9 5.41l3.42 2.64C7.29 7.73 9.45 6.01 12 6.01z"
+    />
+  </svg>
+);
+
+const GitHubIcon: React.FC<{ className?: string }> = ({ className = 'h-4 w-4' }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
+    <path d="M12 2C6.475 2 2 6.475 2 12a9.994 9.994 0 0 0 6.838 9.488c.5.087.687-.213.687-.476 0-.237-.013-1.024-.013-1.862-2.512.463-3.162-.612-3.362-1.175-.113-.287-.6-1.175-1.025-1.412-.35-.188-.85-.65-.013-.663.788-.012 1.35.725 1.538 1.025.9 1.512 2.337 1.087 2.912.825.088-.65.35-1.087.638-1.337-2.225-.25-4.55-1.113-4.55-4.938 0-1.088.387-1.987 1.025-2.688-.1-.25-.45-1.275.1-2.65 0 0 .837-.262 2.75 1.026a9.28 9.28 0 0 1 2.5-.338c.85 0 1.7.112 2.5.337 1.912-1.3 2.75-1.024 2.75-1.024.55 1.375.2 2.4.1 2.65.637.7 1.025 1.587 1.025 2.687 0 3.838-2.337 4.688-4.562 4.938.362.312.675.912.675 1.85 0 1.337-.013 2.412-.013 2.75 0 .262.188.574.688.474A10.016 10.016 0 0 0 22 12c0-5.525-4.475-10-10-10Z" />
+  </svg>
+);
+
 export const AuthScreen: React.FC<AuthScreenProps> = ({
   theme,
   onToggleTheme,
   hasPendingShare,
 }) => {
-  const { signIn, signUp, signInAsGuest } = useAuth();
+  const { signIn, signUp, signInAsGuest, completeOAuthLogin, completeOAuthSignUp } = useAuth();
   const { locale, setLocale } = useLocale(false);
   const [mode, setMode] = useState<AuthMode>('signin');
   const [signUpStep, setSignUpStep] = useState<1 | 2>(1);
@@ -238,6 +319,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeDialog, setActiveDialog] = useState<DialogKind>(null);
+  const [oauthProviders, setOauthProviders] = useState<{ google: boolean; github: boolean } | null>(
+    null,
+  );
+  const [oauthLoadingProvider, setOauthLoadingProvider] = useState<OAuthProvider | null>(null);
+  const [oauthPending, setOauthPending] = useState<OAuthPendingProfile | null>(null);
+  const [oauthSetupProvider, setOauthSetupProvider] = useState<OAuthProvider>('google');
   const [isWide, setIsWide] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(min-width: 561px)').matches : true,
   );
@@ -277,9 +364,104 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const signupPanelRef = useRef<HTMLElement | null>(null);
 
   const layoutAnimationsRef = useRef<Animation[]>([]);
+  const oauthPopupTimerRef = useRef<number | null>(null);
 
   const t = COPY[locale];
   const isFa = locale === 'fa';
+
+  const clearOAuthPopupTimer = () => {
+    if (oauthPopupTimerRef.current !== null) {
+      window.clearInterval(oauthPopupTimerRef.current);
+      oauthPopupTimerRef.current = null;
+    }
+  };
+
+  const applyOAuthResult = (payload: OAuthCallbackPayload) => {
+    clearOAuthPopupTimer();
+    setOauthLoadingProvider(null);
+    setError(null);
+
+    if (payload.status === 'authenticated') {
+      completeOAuthLogin(payload.token, payload.user);
+      return;
+    }
+
+    if (payload.status === 'needs_completion') {
+      setOauthPending({
+        pendingToken: payload.pendingToken,
+        provider: payload.profile.provider,
+        email: payload.profile.email,
+        firstName: payload.profile.firstName,
+        lastName: payload.profile.lastName,
+      });
+      setFirstName(payload.profile.firstName || '');
+      setLastName(payload.profile.lastName || '');
+      setEmail(payload.profile.email || '');
+      setMode('signup');
+      setSignUpStep(2);
+      return;
+    }
+
+    setError(payload.error || t.oauthErrPopup);
+  };
+
+  const loadOAuthProviders = async (): Promise<{ google: boolean; github: boolean }> => {
+    const res = await apiRequest<{ google: boolean; github: boolean }>('/api/auth/oauth/providers');
+    return res.ok && res.data ? res.data : { google: false, github: false };
+  };
+
+  useEffect(() => {
+    let active = true;
+    loadOAuthProviders().then((data) => {
+      if (active) setOauthProviders(data);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      const originMatches =
+        event.origin === window.location.origin ||
+        ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') &&
+          /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(event.origin));
+      if (!originMatches) return;
+      const data = event.data as { source?: string; payload?: OAuthCallbackPayload } | null;
+      if (!data || data.source !== 'planerjo-oauth' || !data.payload) return;
+      applyOAuthResult(data.payload);
+    };
+
+    window.addEventListener('message', onMessage);
+    return () => {
+      window.removeEventListener('message', onMessage);
+      clearOAuthPopupTimer();
+    };
+  }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const ticket = params.get('oauth_ticket');
+    if (!ticket) return;
+
+    params.delete('oauth_ticket');
+    const cleanQuery = params.toString();
+    const cleanUrl = `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ''}${window.location.hash}`;
+    window.history.replaceState({}, '', cleanUrl);
+
+    setOauthLoadingProvider('google');
+    apiRequest<OAuthCallbackPayload>('/api/auth/oauth/ticket', {
+      method: 'POST',
+      body: JSON.stringify({ ticket }),
+    }).then((res) => {
+      if (!res.ok || !res.data) {
+        setOauthLoadingProvider(null);
+        setError(res.error || t.oauthErrPopup);
+        return;
+      }
+      applyOAuthResult(res.data);
+    });
+  }, []);
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 561px)');
@@ -517,9 +699,97 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     }
   };
 
+  const handleOAuthStart = async (provider: OAuthProvider) => {
+    setError(null);
+    let providersState = oauthProviders;
+    if (!providersState) {
+      providersState = await loadOAuthProviders();
+      setOauthProviders(providersState);
+    }
+
+    if (!providersState[provider]) {
+      setOauthSetupProvider(provider);
+      setActiveDialog('oauth-setup');
+      return;
+    }
+
+    setOauthLoadingProvider(provider);
+    clearOAuthPopupTimer();
+
+    const startUrl = resolveApiUrl(
+      `/api/auth/oauth/${provider}/start?returnOrigin=${encodeURIComponent(window.location.origin)}`,
+    );
+    const popup = window.open(
+      startUrl,
+      'planerjo_oauth',
+      'width=520,height=660,menubar=no,toolbar=no,status=no',
+    );
+
+    if (!popup) {
+      window.location.assign(startUrl);
+      return;
+    }
+
+    oauthPopupTimerRef.current = window.setInterval(() => {
+      if (popup.closed) {
+        clearOAuthPopupTimer();
+        setOauthLoadingProvider((prev) => (prev === provider ? null : prev));
+      }
+    }, 500);
+  };
+
+  const cancelOAuthOnboarding = () => {
+    setOauthPending(null);
+    setError(null);
+    setSignUpStep(1);
+  };
+
   const handleSignUpSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    if (oauthPending) {
+      if (!firstName.trim() || !lastName.trim()) {
+        setError(t.errNameRequired);
+        return;
+      }
+      const cleanEmail = (oauthPending.email || email).trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        setError(t.errInvalidEmail);
+        return;
+      }
+      const cleanPhone = normalizeDigits(phone).trim();
+      if (!/^09\d{9}$/.test(cleanPhone)) {
+        setError(t.errInvalidPhone);
+        return;
+      }
+      if (!university.trim() || !major.trim()) {
+        setError(t.errUniRequired);
+        return;
+      }
+
+      setIsSubmitting(true);
+      const res = await completeOAuthSignUp({
+        pendingToken: oauthPending.pendingToken,
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        email: cleanEmail,
+        phone: cleanPhone,
+        university: university.trim(),
+        major: major.trim(),
+        degree,
+        semester,
+        studentId: normalizeDigits(studentId).trim(),
+        avatarColor,
+        gender,
+      });
+      setIsSubmitting(false);
+
+      if (!res.ok) {
+        setError(res.error ?? t.errSignupFailed);
+      }
+      return;
+    }
 
     if (!university.trim() || !major.trim()) {
       setError(t.errUniRequired);
@@ -547,6 +817,148 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       setError(res.error ?? t.errSignupFailed);
     }
   };
+
+  const renderOAuthButtons = (extraClass = 'mt-2') => {
+    const items: Array<{ id: OAuthProvider; label: string; icon: React.ReactNode }> = [
+      { id: 'google', label: t.oauthGoogle, icon: <GoogleIcon className="h-3.5 w-3.5 shrink-0" /> },
+      { id: 'github', label: t.oauthGitHub, icon: <GitHubIcon className="h-3.5 w-3.5 shrink-0" /> },
+    ];
+    return (
+      <div className={`grid grid-cols-2 gap-2 ${extraClass}`} aria-label={t.oauthQuickLabel}>
+        {items.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            disabled={oauthLoadingProvider !== null}
+            onClick={() => handleOAuthStart(item.id)}
+            className="flex h-8.5 items-center justify-center gap-1.5 rounded-lg border border-[#D9D9D9] bg-[#FFFFFF] px-2.5 text-xs font-semibold text-[#0B0B0B] transition hover:border-[#6B6B6B] disabled:opacity-60 dark:border-[#333333] dark:bg-[#1A1A1A] dark:text-[#FFFFFF]"
+          >
+            {item.icon}
+            <span>{oauthLoadingProvider === item.id ? t.oauthConnecting : item.label}</span>
+          </button>
+        ))}
+      </div>
+    );
+  };
+
+  const renderGenderToggle = () => (
+    <div className="grid grid-cols-2 gap-2">
+      {[
+        { id: 'male' as const, label: t.male },
+        { id: 'female' as const, label: t.female },
+      ].map((g) => (
+        <button
+          key={g.id}
+          type="button"
+          onClick={() => setGender(g.id)}
+          className={`rounded-lg border py-1.5 text-xs font-semibold transition ${
+            gender === g.id
+              ? 'border-[#0B0B0B] bg-[#0B0B0B] text-[#FFFFFF] dark:border-[#FFFFFF] dark:bg-[#FFFFFF] dark:text-[#0B0B0B]'
+              : 'border-[#D9D9D9] bg-[#FFFFFF] text-[#6B6B6B] dark:border-[#333333] dark:bg-[#1A1A1A] dark:text-[#D9D9D9]'
+          }`}
+        >
+          {g.label}
+        </button>
+      ))}
+    </div>
+  );
+
+  const renderAcademicFields = () => (
+    <>
+      <div className="grid grid-cols-2 gap-2.5">
+        <div>
+          <label className="mb-1 block text-xs font-semibold">{t.university}</label>
+          <div className="pj-input-box">
+            <input
+              type="text"
+              value={university}
+              onChange={(e) => setUniversity(e.target.value)}
+              placeholder={t.universityPlaceholder}
+            />
+            <Building2 className="mx-2 h-4 w-4 shrink-0" />
+          </div>
+        </div>
+        <div>
+          <label className="mb-1 block text-xs font-semibold">{t.major}</label>
+          <div className="pj-input-box">
+            <input
+              type="text"
+              value={major}
+              onChange={(e) => setMajor(e.target.value)}
+              placeholder={t.majorPlaceholder}
+            />
+            <BookOpen className="mx-2 h-4 w-4 shrink-0" />
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2.5">
+        <div>
+          <label className="mb-1 block text-xs font-semibold">{t.degree}</label>
+          <div className="pj-input-box">
+            <select
+              value={degree}
+              onChange={(e) => setDegree(e.target.value as DegreeLevel)}
+            >
+              {DEGREE_OPTIONS.map((item) => (
+                <option key={item} value={item}>
+                  {isFa ? item : DEGREE_EN[item]}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div>
+          <label className="mb-1 block text-xs font-semibold">{t.semester}</label>
+          <div className="pj-input-box">
+            <select value={semester} onChange={(e) => setSemester(Number(e.target.value))}>
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
+                <option key={num} value={num}>
+                  {t.semesterPrefix} {num}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label className="mb-1 block text-xs font-semibold">{t.studentId}</label>
+        <div className="pj-input-box">
+          <input
+            type="text"
+            inputMode="numeric"
+            dir="ltr"
+            value={studentId}
+            onChange={(e) => setStudentId(normalizeDigits(e.target.value))}
+            placeholder="401123456"
+          />
+          <Hash className="mx-2.5 h-4 w-4 shrink-0" />
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-2 pt-0.5">
+        <span className="text-xs font-semibold">{t.avatarShade}</span>
+        <div className="flex items-center gap-2">
+          {AVATAR_COLORS.map((color) => (
+            <button
+              key={color.id}
+              type="button"
+              onClick={() => setAvatarColor(color.id)}
+              aria-label={color.label}
+              className={`flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br ${color.className} text-[#FFFFFF] transition-all duration-200 ${
+                avatarColor === color.id
+                  ? 'scale-105 ring-2 ring-[#0B0B0B] ring-offset-2 dark:ring-[#FFFFFF] dark:ring-offset-[#1A1A1A]'
+                  : 'opacity-75 hover:opacity-100'
+              }`}
+            >
+              {avatarColor === color.id && <Check className="h-3.5 w-3.5" />}
+            </button>
+          ))}
+        </div>
+      </div>
+    </>
+  );
 
   return (
     <div className="pj-auth-root">
@@ -746,8 +1158,20 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 className={`pj-hero-copy ${mode === 'signup' ? 'active' : ''}`}
                 aria-hidden={mode !== 'signup'}
               >
-                <h2>{signUpStep === 1 ? t.join : t.step2Hero}</h2>
-                <p>{signUpStep === 1 ? t.joinText : t.step2HeroText}</p>
+                <h2>
+                  {oauthPending
+                    ? t.oauthCompleteTitle
+                    : signUpStep === 1
+                      ? t.join
+                      : t.step2Hero}
+                </h2>
+                <p>
+                  {oauthPending
+                    ? t.oauthCompleteHero
+                    : signUpStep === 1
+                      ? t.joinText
+                      : t.step2HeroText}
+                </p>
                 <button
                   type="button"
                   className="pj-terms"
@@ -861,15 +1285,17 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     </button>
                   </div>
 
-                  <button type="submit" disabled={isSubmitting} className="pj-submit mt-4">
+                  <button type="submit" disabled={isSubmitting} className="pj-submit mt-3">
                     {isSubmitting ? t.signingInBtn : t.signInBtn}
                   </button>
                 </form>
 
+                {renderOAuthButtons('mt-2')}
+
                 <button
                   type="button"
                   onClick={signInAsGuest}
-                  className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-lg border border-[#D9D9D9] bg-[#FFFFFF]/80 py-2.5 text-xs font-semibold text-[#333333] transition hover:border-[#6B6B6B] dark:border-[#333333] dark:bg-[#1A1A1A]/80 dark:text-[#D9D9D9]"
+                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-[#D9D9D9] bg-[#FFFFFF]/80 py-2 text-xs font-semibold text-[#333333] transition hover:border-[#6B6B6B] dark:border-[#333333] dark:bg-[#1A1A1A]/80 dark:text-[#D9D9D9]"
                 >
                   <Sparkles className="h-3.5 w-3.5" />
                   <span>{t.guestBtn}</span>
@@ -946,66 +1372,147 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   </button>
                 </p>
 
-                <div className="mb-3 grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setError(null);
-                      setSignUpStep(1);
-                    }}
-                    className={`flex items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-xs font-semibold transition ${
-                      signUpStep === 1
-                        ? 'border-[#333333] bg-[#0B0B0B]/8 text-[#0B0B0B] dark:border-[#D9D9D9] dark:bg-[#FFFFFF]/12 dark:text-[#FFFFFF]'
-                        : 'border-[#D9D9D9] bg-[#FFFFFF] text-[#6B6B6B] dark:border-[#333333] dark:bg-[#1A1A1A] dark:text-[#D9D9D9]'
-                    }`}
-                  >
-                    <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#0B0B0B] text-[10px] text-[#FFFFFF] dark:bg-[#FFFFFF] dark:text-[#0B0B0B]">
-                      {signUpStep > 1 ? <Check className="h-2.5 w-2.5" /> : isFa ? '۱' : '1'}
-                    </span>
-                    <span>{t.step1Title}</span>
-                  </button>
-                  <div
-                    className={`flex items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-xs font-semibold transition ${
-                      signUpStep === 2
-                        ? 'border-[#333333] bg-[#0B0B0B]/8 text-[#0B0B0B] dark:border-[#D9D9D9] dark:bg-[#FFFFFF]/12 dark:text-[#FFFFFF]'
-                        : 'border-[#D9D9D9] bg-[#D9D9D9]/35 text-[#6B6B6B] dark:border-[#333333] dark:bg-[#1A1A1A]/50 dark:text-[#6B6B6B]'
-                    }`}
-                  >
-                    <span
-                      className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] ${
-                        signUpStep === 2
-                          ? 'bg-[#0B0B0B] text-[#FFFFFF] dark:bg-[#FFFFFF] dark:text-[#0B0B0B]'
-                          : 'bg-[#D9D9D9] text-[#333333] dark:bg-[#333333] dark:text-[#D9D9D9]'
+                {oauthPending ? (
+                  <div className="mb-2.5 flex items-center justify-between gap-2 rounded-xl border border-[#D9D9D9] bg-[#FFFFFF]/80 px-3 py-2 text-xs dark:border-[#333333] dark:bg-[#1A1A1A]/80">
+                    <div className="flex min-w-0 items-center gap-2">
+                      {oauthPending.provider === 'google' ? (
+                        <GoogleIcon className="h-4 w-4 shrink-0" />
+                      ) : (
+                        <GitHubIcon className="h-4 w-4 shrink-0" />
+                      )}
+                      <div className="min-w-0">
+                        <div className="font-bold text-[#0B0B0B] dark:text-[#FFFFFF]">
+                          {t.oauthVerifiedVia}{' '}
+                          {oauthPending.provider === 'google' ? t.oauthGoogle : t.oauthGitHub}
+                        </div>
+                        <div className="truncate text-[11px] text-[#6B6B6B] dark:text-[#D9D9D9]">
+                          {oauthPending.email || t.oauthEmailFallback}
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={cancelOAuthOnboarding}
+                      className="shrink-0 rounded-lg border border-[#D9D9D9] px-2 py-1 text-[11px] font-semibold text-[#333333] hover:border-[#6B6B6B] dark:border-[#333333] dark:text-[#D9D9D9]"
+                    >
+                      {t.oauthCancel}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="mb-2.5 grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setError(null);
+                        setSignUpStep(1);
+                      }}
+                      className={`flex items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-xs font-semibold transition ${
+                        signUpStep === 1
+                          ? 'border-[#333333] bg-[#0B0B0B]/8 text-[#0B0B0B] dark:border-[#D9D9D9] dark:bg-[#FFFFFF]/12 dark:text-[#FFFFFF]'
+                          : 'border-[#D9D9D9] bg-[#FFFFFF] text-[#6B6B6B] dark:border-[#333333] dark:bg-[#1A1A1A] dark:text-[#D9D9D9]'
                       }`}
                     >
-                      {isFa ? '۲' : '2'}
-                    </span>
-                    <span>{t.step2Title}</span>
+                      <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#0B0B0B] text-[10px] text-[#FFFFFF] dark:bg-[#FFFFFF] dark:text-[#0B0B0B]">
+                        {signUpStep > 1 ? <Check className="h-2.5 w-2.5" /> : isFa ? '۱' : '1'}
+                      </span>
+                      <span>{t.step1Title}</span>
+                    </button>
+                    <div
+                      className={`flex items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-xs font-semibold transition ${
+                        signUpStep === 2
+                          ? 'border-[#333333] bg-[#0B0B0B]/8 text-[#0B0B0B] dark:border-[#D9D9D9] dark:bg-[#FFFFFF]/12 dark:text-[#FFFFFF]'
+                          : 'border-[#D9D9D9] bg-[#D9D9D9]/35 text-[#6B6B6B] dark:border-[#333333] dark:bg-[#1A1A1A]/50 dark:text-[#6B6B6B]'
+                      }`}
+                    >
+                      <span
+                        className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] ${
+                          signUpStep === 2
+                            ? 'bg-[#0B0B0B] text-[#FFFFFF] dark:bg-[#FFFFFF] dark:text-[#0B0B0B]'
+                            : 'bg-[#D9D9D9] text-[#333333] dark:bg-[#333333] dark:text-[#D9D9D9]'
+                        }`}
+                      >
+                        {isFa ? '۲' : '2'}
+                      </span>
+                      <span>{t.step2Title}</span>
+                    </div>
                   </div>
-                </div>
+                )}
 
-                <form onSubmit={handleSignUpSubmit} className="space-y-2.5">
-                  {signUpStep === 1 ? (
+                <form onSubmit={handleSignUpSubmit} className="space-y-2">
+                  {oauthPending ? (
                     <>
-                      <div className="grid grid-cols-2 gap-2">
-                        {[
-                          { id: 'male' as const, label: t.male },
-                          { id: 'female' as const, label: t.female },
-                        ].map((g) => (
-                          <button
-                            key={g.id}
-                            type="button"
-                            onClick={() => setGender(g.id)}
-                            className={`rounded-lg border py-1.5 text-xs font-semibold transition ${
-                              gender === g.id
-                                ? 'border-[#0B0B0B] bg-[#0B0B0B] text-[#FFFFFF] dark:border-[#FFFFFF] dark:bg-[#FFFFFF] dark:text-[#0B0B0B]'
-                                : 'border-[#D9D9D9] bg-[#FFFFFF] text-[#6B6B6B] dark:border-[#333333] dark:bg-[#1A1A1A] dark:text-[#D9D9D9]'
-                            }`}
-                          >
-                            {g.label}
-                          </button>
-                        ))}
+                      {renderGenderToggle()}
+
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <div>
+                          <label className="mb-1 block text-xs font-semibold">{t.firstName}</label>
+                          <div className="pj-input-box">
+                            <input
+                              type="text"
+                              autoComplete="given-name"
+                              value={firstName}
+                              onChange={(e) => setFirstName(e.target.value)}
+                              placeholder={t.firstNamePlaceholder}
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="mb-1 block text-xs font-semibold">{t.lastName}</label>
+                          <div className="pj-input-box">
+                            <input
+                              type="text"
+                              autoComplete="family-name"
+                              value={lastName}
+                              onChange={(e) => setLastName(e.target.value)}
+                              placeholder={t.lastNamePlaceholder}
+                            />
+                          </div>
+                        </div>
                       </div>
+
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <div>
+                          <label className="mb-1 block text-xs font-semibold">{t.emailLabel}</label>
+                          <div className="pj-input-box">
+                            <input
+                              type="email"
+                              dir="ltr"
+                              autoComplete="email"
+                              value={email}
+                              readOnly={Boolean(oauthPending.email)}
+                              onChange={(e) => setEmail(e.target.value)}
+                              placeholder="you@example.com"
+                            />
+                            <Mail className="mx-2 h-3.5 w-3.5 shrink-0" />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="mb-1 block text-xs font-semibold">{t.phoneLabel}</label>
+                          <div className="pj-input-box">
+                            <input
+                              type="tel"
+                              inputMode="tel"
+                              dir="ltr"
+                              autoComplete="tel"
+                              value={phone}
+                              onChange={(e) => setPhone(normalizeDigits(e.target.value))}
+                              placeholder="09123456789"
+                            />
+                            <Phone className="mx-2 h-3.5 w-3.5 shrink-0" />
+                          </div>
+                        </div>
+                      </div>
+
+                      {renderAcademicFields()}
+
+                      <button type="submit" disabled={isSubmitting} className="pj-submit mt-1">
+                        {isSubmitting ? t.creatingBtn : t.oauthCompleteBtn}
+                      </button>
+                    </>
+                  ) : signUpStep === 1 ? (
+                    <>
+                      {renderOAuthButtons('mt-0')}
+                      {renderGenderToggle()}
 
                       <div className="grid grid-cols-2 gap-2.5">
                         <div>
@@ -1149,100 +1656,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     </>
                   ) : (
                     <>
-                      <div>
-                        <label className="mb-1 block text-xs font-semibold">{t.university}</label>
-                        <div className="pj-input-box">
-                          <input
-                            type="text"
-                            value={university}
-                            onChange={(e) => setUniversity(e.target.value)}
-                            placeholder={t.universityPlaceholder}
-                          />
-                          <Building2 className="mx-2.5 h-4 w-4 shrink-0" />
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="mb-1 block text-xs font-semibold">{t.major}</label>
-                        <div className="pj-input-box">
-                          <input
-                            type="text"
-                            value={major}
-                            onChange={(e) => setMajor(e.target.value)}
-                            placeholder={t.majorPlaceholder}
-                          />
-                          <BookOpen className="mx-2.5 h-4 w-4 shrink-0" />
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-2.5">
-                        <div>
-                          <label className="mb-1 block text-xs font-semibold">{t.degree}</label>
-                          <div className="pj-input-box">
-                            <select
-                              value={degree}
-                              onChange={(e) => setDegree(e.target.value as DegreeLevel)}
-                            >
-                              {DEGREE_OPTIONS.map((item) => (
-                                <option key={item} value={item}>
-                                  {isFa ? item : DEGREE_EN[item]}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-                        </div>
-                        <div>
-                          <label className="mb-1 block text-xs font-semibold">{t.semester}</label>
-                          <div className="pj-input-box">
-                            <select
-                              value={semester}
-                              onChange={(e) => setSemester(Number(e.target.value))}
-                            >
-                              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
-                                <option key={num} value={num}>
-                                  {t.semesterPrefix} {num}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="mb-1 block text-xs font-semibold">{t.studentId}</label>
-                        <div className="pj-input-box">
-                          <input
-                            type="text"
-                            inputMode="numeric"
-                            dir="ltr"
-                            value={studentId}
-                            onChange={(e) => setStudentId(normalizeDigits(e.target.value))}
-                            placeholder="401123456"
-                          />
-                          <Hash className="mx-2.5 h-4 w-4 shrink-0" />
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between gap-2 pt-0.5">
-                        <span className="text-xs font-semibold">{t.avatarShade}</span>
-                        <div className="flex items-center gap-2">
-                          {AVATAR_COLORS.map((color) => (
-                            <button
-                              key={color.id}
-                              type="button"
-                              onClick={() => setAvatarColor(color.id)}
-                              aria-label={color.label}
-                              className={`flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br ${color.className} text-[#FFFFFF] transition-all duration-200 ${
-                                avatarColor === color.id
-                                  ? 'scale-105 ring-2 ring-[#0B0B0B] ring-offset-2 dark:ring-[#FFFFFF] dark:ring-offset-[#1A1A1A]'
-                                  : 'opacity-75 hover:opacity-100'
-                              }`}
-                            >
-                              {avatarColor === color.id && <Check className="h-3.5 w-3.5" />}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
+                      {renderAcademicFields()}
 
                       <div className="flex gap-2 pt-1">
                         <button
@@ -1352,7 +1766,11 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           >
             <div className="mb-2 flex items-center justify-between">
               <h2 id="pj-dialog-title" className="text-lg font-bold">
-                {activeDialog === 'terms' ? t.termsTitle : t.forgotTitle}
+                {activeDialog === 'terms'
+                  ? t.termsTitle
+                  : activeDialog === 'oauth-setup'
+                    ? t.oauthSetupTitle
+                    : t.forgotTitle}
               </h2>
               <button
                 type="button"
@@ -1363,9 +1781,41 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <p className="mb-4 text-sm leading-relaxed text-[#525252] dark:text-[#D9D9D9]">
-              {activeDialog === 'terms' ? t.termsNote : t.forgotNote}
-            </p>
+            {activeDialog === 'oauth-setup' ? (
+              <div className="mb-4 space-y-2.5 text-xs leading-relaxed text-[#525252] dark:text-[#D9D9D9]">
+                <p className="text-sm">{t.oauthSetupBody}</p>
+                <div>
+                  <div className="mb-1 font-semibold text-[#0B0B0B] dark:text-[#FFFFFF]">
+                    {t.oauthSetupEnvLabel}
+                  </div>
+                  <pre
+                    dir="ltr"
+                    className="overflow-x-auto rounded-lg border border-[#D9D9D9] bg-[#F5F5F5] p-2.5 text-[11px] text-[#0B0B0B] dark:border-[#333333] dark:bg-[#1A1A1A] dark:text-[#FFFFFF]"
+                  >
+                    {oauthSetupProvider === 'google'
+                      ? 'GOOGLE_CLIENT_ID=...\nGOOGLE_CLIENT_SECRET=...'
+                      : 'GITHUB_CLIENT_ID=...\nGITHUB_CLIENT_SECRET=...'}
+                  </pre>
+                </div>
+                <div>
+                  <div className="mb-1 font-semibold text-[#0B0B0B] dark:text-[#FFFFFF]">
+                    {t.oauthSetupCallbackLabel}
+                  </div>
+                  <pre
+                    dir="ltr"
+                    className="overflow-x-auto rounded-lg border border-[#D9D9D9] bg-[#F5F5F5] p-2.5 text-[11px] text-[#0B0B0B] dark:border-[#333333] dark:bg-[#1A1A1A] dark:text-[#FFFFFF]"
+                  >
+                    {typeof window !== 'undefined'
+                      ? `${window.location.hostname === 'localhost' && window.location.port === '5173' ? 'http://localhost:3000' : window.location.origin}/api/auth/oauth/${oauthSetupProvider}/callback`
+                      : `/api/auth/oauth/${oauthSetupProvider}/callback`}
+                  </pre>
+                </div>
+              </div>
+            ) : (
+              <p className="mb-4 text-sm leading-relaxed text-[#525252] dark:text-[#D9D9D9]">
+                {activeDialog === 'terms' ? t.termsNote : t.forgotNote}
+              </p>
+            )}
             <button
               type="button"
               onClick={() => setActiveDialog(null)}

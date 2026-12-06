@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import type {
+  OAuthCompletePayload,
   ProfileUpdatePayload,
   SignUpPayload,
   StudentUser,
@@ -22,6 +23,8 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   signUp: (payload: SignUpPayload) => Promise<AuthResult>;
   signIn: (identifier: string, password: string) => Promise<AuthResult>;
+  completeOAuthLogin: (token: string, nextUser: StudentUser) => void;
+  completeOAuthSignUp: (payload: OAuthCompletePayload) => Promise<AuthResult>;
   signInAsGuest: () => void;
   upgradeGuestAccount: (payload: SignUpPayload) => Promise<AuthResult>;
   updateProfile: (updates: ProfileUpdatePayload) => Promise<AuthResult> | AuthResult;
@@ -164,6 +167,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return { ok: true };
   };
 
+  const completeOAuthLogin = (token: string, nextUser: StudentUser) => {
+    setAuthToken(token);
+    setUser(nextUser);
+  };
+
+  const completeOAuthSignUp = async (payload: OAuthCompletePayload): Promise<AuthResult> => {
+    const res = await apiRequest<{ token: string; user: StudentUser }>(
+      '/api/auth/oauth/complete',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    );
+    if (!res.ok || !res.data) {
+      return { ok: false, error: res.error ?? 'خطا در تکمیل ثبت‌نام.' };
+    }
+    setAuthToken(res.data.token);
+    setUser(res.data.user);
+    return { ok: true };
+  };
+
   const updateProfile = async (updates: ProfileUpdatePayload): Promise<AuthResult> => {
     if (!user) return { ok: false, error: 'کاربر وارد نشده است.' };
     if (user.isGuest) {
@@ -266,6 +290,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isAuthenticated: Boolean(user),
         signUp,
         signIn,
+        completeOAuthLogin,
+        completeOAuthSignUp,
         signInAsGuest,
         upgradeGuestAccount,
         updateProfile,
