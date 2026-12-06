@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="pj_bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#333333" />
+      <stop offset="50%" stop-color="#1A1A1A" />
+      <stop offset="100%" stop-color="#0B0B0B" />
+    </linearGradient>
+    <linearGradient id="pj_card" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#d9d9d9" stop-opacity="0.08" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="124" fill="url(#pj_bg)" />
+  <!-- Planner card body -->
+  <rect x="116" y="136" width="280" height="264" rx="44" fill="url(#pj_card)" stroke="#ffffff" stroke-width="18" />
+  <!-- Top planner rings -->
+  <line x1="186" y1="102" x2="186" y2="162" stroke="#ffffff" stroke-width="22" stroke-linecap="round" />
+  <line x1="326" y1="102" x2="326" y2="162" stroke="#ffffff" stroke-width="22" stroke-linecap="round" />
+  <!-- Stylized Graduation Cap + Checkmark -->
+  <path d="M256 188 L352 230 L256 272 L160 230 Z" fill="#ffffff" />
+  <path d="M198 296 L242 340 L322 256" fill="none" stroke="#d9d9d9" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Sparkle accent -->
+  <circle cx="368" cy="112" r="14" fill="#d9d9d9" />
+</svg>

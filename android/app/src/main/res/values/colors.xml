@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="planerjo_bg_light">#FFFFFF</color>
+    <color name="planerjo_bg_dark">#0B0B0B</color>
+</resources>

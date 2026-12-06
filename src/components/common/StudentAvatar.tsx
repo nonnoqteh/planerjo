@@ -1,0 +1,161 @@
+import React from 'react';
+import {
+  getAvatarGradient,
+  getInitials,
+  resolveStudentGender,
+} from '../../constants/student';
+import type { StudentGender } from '../../types/auth';
+
+interface StudentAvatarProps {
+  firstName?: string;
+  lastName?: string;
+  gender?: StudentGender;
+  avatarColor?: string;
+  size?: 'sm' | 'md' | 'lg';
+  className?: string;
+}
+
+export const StudentAvatar: React.FC<StudentAvatarProps> = ({
+  firstName = '',
+  lastName = '',
+  gender,
+  avatarColor,
+  size = 'lg',
+  className = '',
+}) => {
+  const resolved = resolveStudentGender(firstName, gender);
+
+  const sizeClass =
+    size === 'sm'
+      ? 'h-8 w-8 rounded-full'
+      : size === 'md'
+      ? 'h-11 w-11 rounded-2xl'
+      : 'h-20 w-20 rounded-3xl';
+
+  if (resolved === 'female') {
+    return (
+      <div
+        className={`relative flex shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br from-rose-400 via-pink-500 to-violet-600 shadow-md shadow-rose-500/20 ${sizeClass} ${className}`}
+        aria-label="آواتار دانشجوی دختر"
+      >
+        <svg viewBox="0 0 64 64" className="h-full w-full">
+          <defs>
+            <linearGradient id="fem_scarf" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#fdf2f8" />
+              <stop offset="100%" stopColor="#fbcfe8" />
+            </linearGradient>
+          </defs>
+          {/* Shoulders / outfit */}
+          <path
+            d="M12 64c2-13 10-20 20-20s18 7 20 20z"
+            fill="#831843"
+            opacity="0.85"
+          />
+          {/* Hijab / Scarf wrap */}
+          <path
+            d="M17 30c0-10 7-17 15-17s15 7 15 17v13c0 3-3 5-6 5H23c-3 0-6-2-6-5V30z"
+            fill="url(#fem_scarf)"
+          />
+          {/* Face */}
+          <circle cx="32" cy="30" r="10.5" fill="#fde6d8" />
+          {/* Bangs */}
+          <path
+            d="M22.5 25c2.5-4.5 7-6 11.5-5.5 3.5.4 6 2 7.5 5-3-1.5-6.5-2-9.5-1.5-3.5.6-6.5 1.8-9.5 2z"
+            fill="#4c1d95"
+            opacity="0.85"
+          />
+          {/* Eyes */}
+          <circle cx="28" cy="30.5" r="1.3" fill="#1e1b4b" />
+          <circle cx="36" cy="30.5" r="1.3" fill="#1e1b4b" />
+          {/* Soft blush */}
+          <ellipse cx="25.5" cy="33" rx="2" ry="1" fill="#fb7185" opacity="0.45" />
+          <ellipse cx="38.5" cy="33" rx="2" ry="1" fill="#fb7185" opacity="0.45" />
+          {/* Friendly smile */}
+          <path
+            d="M29 34.5c1.5 1.5 4.5 1.5 6 0"
+            fill="none"
+            stroke="#be123c"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+          {/* Graduation tassel / pin */}
+          <circle cx="44" cy="19" r="3" fill="#fcd34d" />
+        </svg>
+      </div>
+    );
+  }
+
+  if (resolved === 'male') {
+    return (
+      <div
+        className={`relative flex shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br from-[#0B0B0B] via-[#1A1A1A] to-[#333333] shadow-md shadow-black/20 ${sizeClass} ${className}`}
+        aria-label="آواتار دانشجوی پسر"
+      >
+        <svg viewBox="0 0 64 64" className="h-full w-full">
+          {/* Shoulders / collar */}
+          <path
+            d="M12 64c2-12 10-18 20-18s18 6 20 18z"
+            fill="#1e3a8a"
+          />
+          <path d="M27 46l5 6 5-6z" fill="#e0f2fe" />
+          {/* Neck */}
+          <rect x="28" y="38" width="8" height="9" rx="3" fill="#f6d5be" />
+          {/* Face */}
+          <circle cx="32" cy="29" r="11" fill="#fde2ce" />
+          {/* Modern hair */}
+          <path
+            d="M20.5 27c0-8 5-14 12-14 6.5 0 11 5 11 12.5 0 1-.2 2-.5 2.5-1.5-4-4.5-6-10.5-6-5 0-8.5 1.5-12 5z"
+            fill="#1e293b"
+          />
+          {/* Eyes */}
+          <circle cx="28" cy="29.5" r="1.35" fill="#0f172a" />
+          <circle cx="36" cy="29.5" r="1.35" fill="#0f172a" />
+          {/* Glasses frame */}
+          <rect
+            x="24.5"
+            y="27"
+            width="6"
+            height="5"
+            rx="1.5"
+            fill="none"
+            stroke="#334155"
+            strokeWidth="1.2"
+          />
+          <rect
+            x="33.5"
+            y="27"
+            width="6"
+            height="5"
+            rx="1.5"
+            fill="none"
+            stroke="#334155"
+            strokeWidth="1.2"
+          />
+          <line x1="30.5" y1="29.5" x2="33.5" y2="29.5" stroke="#334155" strokeWidth="1.2" />
+          {/* Smile */}
+          <path
+            d="M29 34.5c1.5 1.3 4.5 1.3 6 0"
+            fill="none"
+            stroke="#9a3412"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+          {/* Gold student star */}
+          <circle cx="44" cy="19" r="3" fill="#fcd34d" />
+        </svg>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={`flex shrink-0 items-center justify-center bg-gradient-to-br ${getAvatarGradient(
+        avatarColor
+      )} font-bold text-white shadow-md shadow-black/20 dark:shadow-black/40 ${sizeClass} ${
+        size === 'sm' ? 'text-xs' : size === 'md' ? 'text-sm' : 'text-xl'
+      } ${className}`}
+    >
+      {getInitials(firstName, lastName)}
+    </div>
+  );
+};

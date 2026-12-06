@@ -1,0 +1,14 @@
+services:
+  planerjo:
+    build: .
+    container_name: planerjo-app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - JWT_SECRET=${JWT_SECRET:-change-this-to-a-strong-secret}
+      - DB_PATH=/app/data/planerjo.db
+    volumes:
+      - ./data:/app/data

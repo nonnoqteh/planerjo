@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">پلنرجو | Planerjo</string>
+    <string name="title_activity_main">پلنرجو | Planerjo</string>
+    <string name="package_name">ir.nonnoqteh.planerjo</string>
+    <string name="custom_url_scheme">ir.nonnoqteh.planerjo</string>
+</resources>

@@ -1,0 +1,51 @@
+# Dependencies & builds
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+
+# Environment & secrets (keep .env.example and non-secret .env.android)
+.env
+.env.local
+.env.*.local
+!.env.example
+!.env.android
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+vapid.json
+google-services.json
+
+# Database & runtime data
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Archives & packages
+*.tar.gz
+*.tgz
+*.zip
+*.rar
+*.apk
+*.aab
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Android local / generated files
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/capacitor-cordova-android-plugins/
