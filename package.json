@@ -8,6 +8,7 @@
     "dev:server": "node --watch server/index.mjs",
     "build": "tsc -b && vite build",
     "build:android": "tsc -b && vite build --mode android && npx cap sync android",
+    "release:android": "node scripts/publish-apk.mjs",
     "preview": "vite preview",
     "start": "node server/index.mjs",
     "sync": "powershell -ExecutionPolicy Bypass -File scripts/sync-github.ps1"

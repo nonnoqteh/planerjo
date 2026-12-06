@@ -152,34 +152,40 @@ public class MainActivity extends BridgeActivity {
 
         new Thread(() -> {
             HttpURLConnection conn = null;
-            File outFile = new File(getCacheDir(), "planerjo-update.apk");
-            File tmpFile = new File(getCacheDir(), "planerjo-update.apk.part");
+            File updatesDir = new File(getFilesDir(), "updates");
+            if (!updatesDir.exists()) {
+                //noinspection ResultOfMethodCallIgnored
+                updatesDir.mkdirs();
+            }
+            File outFile = new File(updatesDir, "planerjo-update.apk");
+            File tmpFile = new File(updatesDir, "planerjo-update.apk.part");
             try {
                 emitApkUpdateEvent("downloading", 0, "");
                 String currentUrl = apkUrl;
                 int redirects = 0;
+                int statusCode = 0;
                 while (redirects < 5) {
                     URL url = new URL(currentUrl);
                     conn = (HttpURLConnection) url.openConnection();
                     conn.setConnectTimeout(15000);
                     conn.setReadTimeout(30000);
                     conn.setInstanceFollowRedirects(false);
-                    int code = conn.getResponseCode();
-                    if (code == HttpURLConnection.HTTP_MOVED_TEMP
-                        || code == HttpURLConnection.HTTP_MOVED_PERM
-                        || code == 307
-                        || code == 308) {
+                    statusCode = conn.getResponseCode();
+                    if (statusCode == HttpURLConnection.HTTP_MOVED_TEMP
+                        || statusCode == HttpURLConnection.HTTP_MOVED_PERM
+                        || statusCode == 307
+                        || statusCode == 308) {
                         String nextLoc = conn.getHeaderField("Location");
                         conn.disconnect();
                         if (nextLoc == null || nextLoc.isEmpty()) break;
-                        currentUrl = nextLoc;
+                        currentUrl = new URL(url, nextLoc).toString();
                         redirects++;
                         continue;
                     }
                     break;
                 }
 
-                if (conn == null || conn.getResponseCode() < 200 || conn.getResponseCode() >= 300) {
+                if (conn == null || statusCode < 200 || statusCode >= 300) {
                     emitApkUpdateEvent("error", 0, "خطا در دانلود فایل از سرور");
                     return;
                 }
@@ -203,6 +209,11 @@ public class MainActivity extends BridgeActivity {
                         }
                     }
                     out.flush();
+                }
+
+                if (downloaded <= 0) {
+                    emitApkUpdateEvent("error", 0, "فایل دریافت‌شده خالی است");
+                    return;
                 }
 
                 if (outFile.exists()) {

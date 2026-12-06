@@ -25,14 +25,17 @@ import { useSmartAlerts } from '../../hooks/useSmartAlerts';
 import { PlanerjoLogo } from '../common/PlanerjoLogo';
 import { StudentAvatar } from '../common/StudentAvatar';
 import { LanguagePill, ThemeRocker, runThemeViewTransition } from '../common/HeaderToggles';
+import { AppUpdateModal } from '../common/AppUpdateModal';
 import { ExpandingDock } from './ExpandingDock';
 import { resolveApiUrl } from '../../utils/api';
 import {
   fetchLatestAndroidRelease,
   getInstalledAndroidInfo,
   isAndroidNativeApp,
+  resolveAndroidDownloadUrl,
   type AndroidReleaseMeta,
 } from '../../utils/androidUpdate';
+import { notifyNewAndroidUpdateAvailable } from '../../utils/nativeNotifications';
 
 interface AppShellProps {
   activeTab: TabId;
@@ -92,25 +95,68 @@ export const AppShell: React.FC<AppShellProps> = ({
     { id: string; title: string; message: string; type: string }[]
   >([]);
   const [androidUpdateBanner, setAndroidUpdateBanner] = useState<AndroidReleaseMeta | null>(null);
+  const [updateModalRelease, setUpdateModalRelease] = useState<AndroidReleaseMeta | null>(null);
+  const [webApkBanner, setWebApkBanner] = useState<AndroidReleaseMeta | null>(null);
 
   useEffect(() => {
-    if (!isAndroidNativeApp()) return;
     let active = true;
-    const installed = getInstalledAndroidInfo();
-    void fetchLatestAndroidRelease().then((meta) => {
-      if (
-        !active ||
-        !meta.available ||
-        !meta.versionCode ||
-        !installed ||
-        meta.versionCode <= installed.versionCode
-      ) {
-        return;
+
+    const checkUpdates = () => {
+      void fetchLatestAndroidRelease().then((meta) => {
+        if (!active || !meta.available || !meta.versionCode) return;
+
+        if (isAndroidNativeApp()) {
+          const installed = getInstalledAndroidInfo();
+          if (!installed || meta.versionCode <= installed.versionCode) return;
+
+          setAndroidUpdateBanner(meta);
+          void notifyNewAndroidUpdateAvailable(
+            meta.versionCode,
+            meta.versionName || String(meta.versionCode),
+          );
+
+          try {
+            const dismissed = sessionStorage.getItem('planerjo-dismissed-apk-modal');
+            if (dismissed !== String(meta.versionCode)) {
+              setUpdateModalRelease((prev) =>
+                prev && prev.versionCode === meta.versionCode ? prev : meta,
+              );
+            }
+          } catch {
+            setUpdateModalRelease((prev) =>
+              prev && prev.versionCode === meta.versionCode ? prev : meta,
+            );
+          }
+          return;
+        }
+
+        if (/Android/i.test(navigator.userAgent || '')) {
+          try {
+            const dismissedWeb = localStorage.getItem('planerjo-dismissed-web-apk');
+            if (dismissedWeb !== String(meta.versionCode)) {
+              setWebApkBanner(meta);
+            }
+          } catch {
+            setWebApkBanner(meta);
+          }
+        }
+      });
+    };
+
+    checkUpdates();
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        checkUpdates();
       }
-      setAndroidUpdateBanner(meta);
-    });
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    const intervalId = window.setInterval(checkUpdates, 10 * 60 * 1000);
+
     return () => {
       active = false;
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.clearInterval(intervalId);
     };
   }, []);
 
@@ -444,12 +490,13 @@ export const AppShell: React.FC<AppShellProps> = ({
       >
         {/* Top Banners: Announcements, Android Update, Guest Mode, Smart Alerts & Active Reminders */}
         {(announcements.length > 0 ||
-          (androidUpdateBanner !== null && activeTab !== 'profile') ||
+          androidUpdateBanner !== null ||
+          webApkBanner !== null ||
           (user?.isGuest && activeTab !== 'profile') ||
           smartAlerts.length > 0 ||
           activeReminders.length > 0) && (
           <div className="mb-5 space-y-2.5">
-            {androidUpdateBanner && activeTab !== 'profile' && (
+            {androidUpdateBanner && (
               <div className="animate-fade-up flex items-center justify-between gap-2 rounded-2xl border border-[#0B0B0B] bg-[#FFFFFF] px-3.5 py-2.5 text-xs shadow-sm dark:border-white/25 dark:bg-[#1A1A1A]">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#0B0B0B]/[0.07] text-[#0B0B0B] dark:bg-white/[0.1] dark:text-[#FFFFFF]">
@@ -467,16 +514,61 @@ export const AppShell: React.FC<AppShellProps> = ({
                 <div className="flex shrink-0 items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => onTabChange('profile')}
+                    onClick={() => setUpdateModalRelease(androidUpdateBanner)}
                     className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-l from-[#0B0B0B] to-[#333333] px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition hover:from-[#1A1A1A] hover:to-[#333333] dark:from-[#FFFFFF] dark:to-[#D9D9D9] dark:text-[#0B0B0B] active:scale-95"
                   >
                     <Download className="h-3.5 w-3.5" />
-                    <span>به‌روزرسانی</span>
+                    <span>دانلود و نصب</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setAndroidUpdateBanner(null)}
                     aria-label="بستن اعلان آپدیت"
+                    className="flex h-7 w-7 items-center justify-center rounded-lg text-[#6B6B6B] hover:bg-[#ebebeb] dark:hover:bg-white/10"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+            {!androidUpdateBanner && webApkBanner && (
+              <div className="animate-fade-up flex items-center justify-between gap-2 rounded-2xl border border-[#D9D9D9] bg-[#FFFFFF] px-3.5 py-2.5 text-xs shadow-sm dark:border-white/15 dark:bg-[#1A1A1A]">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#0B0B0B]/[0.07] text-[#0B0B0B] dark:bg-white/[0.1] dark:text-[#FFFFFF]">
+                    <Smartphone className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate font-bold text-[#0B0B0B] dark:text-white">
+                      اپلیکیشن اندروید پلنرجو (نسخه {webApkBanner.versionName}) آماده دانلود است
+                    </p>
+                    <p className="truncate text-[11px] text-[#6B6B6B] dark:text-[#D9D9D9]">
+                      فایل APK را مستقیم دریافت و روی گوشی خود نصب کنید.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <a
+                    href={resolveAndroidDownloadUrl(webApkBanner.downloadPath)}
+                    download={webApkBanner.fileName || 'planerjo-latest.apk'}
+                    className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-l from-[#0B0B0B] to-[#333333] px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition hover:from-[#1A1A1A] hover:to-[#333333] dark:from-[#FFFFFF] dark:to-[#D9D9D9] dark:text-[#0B0B0B] active:scale-95"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>دانلود APK</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      try {
+                        localStorage.setItem(
+                          'planerjo-dismissed-web-apk',
+                          String(webApkBanner.versionCode),
+                        );
+                      } catch {
+                        // ignore storage quota
+                      }
+                      setWebApkBanner(null);
+                    }}
+                    aria-label="بستن پیشنهاد اپلیکیشن"
                     className="flex h-7 w-7 items-center justify-center rounded-lg text-[#6B6B6B] hover:bg-[#ebebeb] dark:hover:bg-white/10"
                   >
                     <X className="h-4 w-4" />
@@ -616,6 +708,23 @@ export const AppShell: React.FC<AppShellProps> = ({
         onSelect={onTabChange}
         ariaLabel={isFa ? 'ناوبری اصلی' : 'Main navigation'}
       />
+
+      {updateModalRelease && (
+        <AppUpdateModal
+          release={updateModalRelease}
+          onClose={() => {
+            try {
+              sessionStorage.setItem(
+                'planerjo-dismissed-apk-modal',
+                String(updateModalRelease.versionCode),
+              );
+            } catch {
+              // ignore storage quota
+            }
+            setUpdateModalRelease(null);
+          }}
+        />
+      )}
     </div>
   );
 };

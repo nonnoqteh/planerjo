@@ -30,6 +30,8 @@ const LEAD_STAGES = [
 
 const ALERT_CHANNEL_ID = 'planerjo_alerts';
 const POMODORO_NOTIFICATION_ID = 900_001;
+const APK_UPDATE_NOTIFICATION_ID = 900_002;
+const NOTIFIED_APK_VERSION_KEY = 'planerjo-notified-apk-version';
 let channelCreated = false;
 
 async function ensureAlertChannel(): Promise<void> {
@@ -87,6 +89,36 @@ export async function cancelNativePomodoroNotification(): Promise<void> {
     });
   } catch {
     // Ignore native cancellation errors
+  }
+}
+
+export async function notifyNewAndroidUpdateAvailable(
+  versionCode: number,
+  versionName: string
+): Promise<void> {
+  if (!Capacitor.isNativePlatform()) return;
+  try {
+    const prev = window.localStorage.getItem(NOTIFIED_APK_VERSION_KEY);
+    if (prev === String(versionCode)) return;
+
+    const perm = await LocalNotifications.checkPermissions();
+    if (perm.display !== 'granted') return;
+
+    await ensureAlertChannel();
+    await LocalNotifications.schedule({
+      notifications: [
+        {
+          id: APK_UPDATE_NOTIFICATION_ID,
+          channelId: ALERT_CHANNEL_ID,
+          title: `نسخه جدید ${versionName} پلنرجو منتشر شد`,
+          body: 'وارد برنامه شوید تا آپدیت جدید را مستقیم دانلود و نصب کنید.',
+          schedule: { at: new Date(Date.now() + 800) },
+        },
+      ],
+    });
+    window.localStorage.setItem(NOTIFIED_APK_VERSION_KEY, String(versionCode));
+  } catch {
+    // Ignore native notification errors
   }
 }
 
