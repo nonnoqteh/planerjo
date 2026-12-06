@@ -23,6 +23,8 @@ import {
   Smartphone,
   LifeBuoy,
   RefreshCw,
+  Info,
+  Heart,
 } from 'lucide-react';
 import {
   fetchLatestAndroidRelease,
@@ -1096,26 +1098,24 @@ export const ProfilePage: React.FC = () => {
         )}
       </section>
 
-      {/* Android App Update & Direct Download */}
+      {/* About App, Version, Direct Android Download & Credits */}
       <section className="rounded-3xl border border-[#D9D9D9] bg-white/95 p-5 shadow-[0_2px_10px_-3px_rgba(11,11,11,0.06)] dark:border-white/[0.07] dark:bg-[#1A1A1A] dark:shadow-none">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-2.5">
             <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0B0B0B]/[0.07] text-[#0B0B0B] dark:bg-white/[0.1] dark:text-[#FFFFFF]">
-              <Smartphone className="h-4.5 w-4.5" />
+              <Info className="h-4.5 w-4.5" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-sm font-bold text-[#0B0B0B] dark:text-white">
-                  به‌روزرسانی و دریافت اپلیکیشن اندروید
+                  در مورد برنامه
                 </h3>
-                {installedAndroid && (
-                  <span className="rounded-full bg-[#0B0B0B]/[0.07] px-2 py-0.5 text-[10px] font-bold tabular-nums text-[#333333] dark:bg-white/[0.1] dark:text-[#D9D9D9]">
-                    نسخه نصب‌شده: {installedAndroid.versionName}
-                  </span>
-                )}
+                <span className="rounded-full bg-[#0B0B0B]/[0.07] px-2.5 py-0.5 text-[10px] font-bold tabular-nums text-[#333333] dark:bg-white/[0.1] dark:text-[#D9D9D9]">
+                  نسخه {installedAndroid ? installedAndroid.versionName : '1.1'}
+                </span>
               </div>
               <p className="mt-0.5 text-[11px] leading-relaxed text-[#6B6B6B] dark:text-[#D9D9D9]">
-                هنگام انتشار نسخه جدید اندروید، می‌توانید مستقیم فایل نصبی را دانلود و روی گوشی خود نصب کنید.
+                معرفی پلنرجو، اطلاعات سازنده، قدردانی و دریافت آخرین نسخه اندروید
               </p>
             </div>
           </div>
@@ -1132,120 +1132,169 @@ export const ProfilePage: React.FC = () => {
           </button>
         </div>
 
-        {loadingRelease ? (
-          <p className="mt-3 text-xs text-[#6B6B6B] dark:text-[#D9D9D9]">در حال بررسی آخرین نسخه...</p>
-        ) : androidRelease?.available ? (
-          <div className="mt-3.5 space-y-3 rounded-2xl border border-[#D9D9D9] bg-[#f4f4f4] p-3.5 dark:border-white/[0.07] dark:bg-[#262626]/70">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="space-y-0.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-extrabold text-[#0B0B0B] dark:text-white">
-                    نسخه {androidRelease.versionName}
-                  </span>
-                  <span className="rounded-md bg-white px-2 py-0.5 text-[10px] font-bold tabular-nums text-[#333333] dark:bg-[#1A1A1A] dark:text-[#D9D9D9]">
-                    {formatApkSizeMb(androidRelease.fileSize)}
-                  </span>
-                  {installedAndroid &&
-                    androidRelease.versionCode &&
-                    androidRelease.versionCode > installedAndroid.versionCode && (
-                      <span className="rounded-full bg-[#0B0B0B] px-2 py-0.5 text-[10px] font-bold text-white dark:bg-white dark:text-[#0B0B0B]">
-                        آپدیت جدید موجود است
-                      </span>
-                    )}
-                  {installedAndroid &&
-                    androidRelease.versionCode &&
-                    androidRelease.versionCode <= installedAndroid.versionCode && (
-                      <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
-                        شما به‌روز هستید
-                      </span>
-                    )}
+        {/* Project Description, Author & Special Thanks */}
+        <div className="mt-4 space-y-3 rounded-2xl border border-[#D9D9D9] bg-[#f4f4f4] p-4 dark:border-white/[0.07] dark:bg-[#262626]/60">
+          <p className="text-xs leading-relaxed text-[#1A1A1A] dark:text-[#D9D9D9]">
+            <strong className="font-bold text-[#0B0B0B] dark:text-white">پلنرجو (Planerjo)</strong>{' '}
+            یک دستیار و برنامه‌ریز هوشمند ویژه دانشجویان است که مدیریت تایم‌تیبل هفتگی و تقویم شمسی، اتصال مستقیم کارها به کلاس‌ها، تایمر تمرکز پومودورو، شمارنده غیبت، شبیه‌ساز معدل، اشتراک‌گذاری یک‌کلیکی برنامه با هم‌کلاسی‌ها و ورود سریع با گوگل و گیت‌هاب را با همگام‌سازی ابری بین وب، PWA و اپلیکیشن اندروید فراهم می‌کند.
+          </p>
+
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div className="rounded-xl border border-[#D9D9D9] bg-white/85 px-3.5 py-2.5 dark:border-white/[0.07] dark:bg-[#1A1A1A]/80">
+              <p className="text-[11px] font-semibold text-[#6B6B6B] dark:text-[#D9D9D9]">
+                طراحی و توسعه
+              </p>
+              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs font-bold text-[#0B0B0B] dark:text-white">
+                <span>نوید</span>
+                <span className="text-[#6B6B6B]">•</span>
+                <a
+                  href="https://portfolio.nonnoqteh.workers.dev/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline decoration-[#6B6B6B]/60 underline-offset-4 transition hover:opacity-80"
+                >
+                  ن.نُقطه
+                </a>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-[#D9D9D9] bg-white/85 px-3.5 py-2.5 dark:border-white/[0.07] dark:bg-[#1A1A1A]/80">
+              <p className="flex items-center gap-1 text-[11px] font-semibold text-[#6B6B6B] dark:text-[#D9D9D9]">
+                <Heart className="h-3 w-3 text-[#0B0B0B] dark:text-white" />
+                <span>با تشکر ویژه</span>
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-[#1A1A1A] dark:text-[#D9D9D9]">
+                از <strong className="font-bold text-[#0B0B0B] dark:text-white">آقای ژیوار محمد زاده</strong>{' '}
+                بابت همکاری ارزشمند در پیدا کردن باگ‌ها و ارائه ایده‌های کاربردی.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Version & Latest APK Download */}
+        <div className="mt-3.5">
+          <div className="mb-2 flex items-center gap-2">
+            <Smartphone className="h-4 w-4 text-[#1A1A1A] dark:text-[#D9D9D9]" />
+            <span className="text-xs font-bold text-[#0B0B0B] dark:text-white">
+              نسخه فعلی و دانلود آخرین نسخه اندروید
+            </span>
+          </div>
+
+          {loadingRelease ? (
+            <p className="text-xs text-[#6B6B6B] dark:text-[#D9D9D9]">در حال بررسی آخرین نسخه...</p>
+          ) : androidRelease?.available ? (
+            <div className="space-y-3 rounded-2xl border border-[#D9D9D9] bg-[#f4f4f4] p-3.5 dark:border-white/[0.07] dark:bg-[#262626]/70">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="space-y-0.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-extrabold text-[#0B0B0B] dark:text-white">
+                      آخرین نسخه منتشرشده: {androidRelease.versionName}
+                    </span>
+                    <span className="rounded-md bg-white px-2 py-0.5 text-[10px] font-bold tabular-nums text-[#333333] dark:bg-[#1A1A1A] dark:text-[#D9D9D9]">
+                      {formatApkSizeMb(androidRelease.fileSize)}
+                    </span>
+                    {installedAndroid &&
+                      androidRelease.versionCode &&
+                      androidRelease.versionCode > installedAndroid.versionCode && (
+                        <span className="rounded-full bg-[#0B0B0B] px-2 py-0.5 text-[10px] font-bold text-white dark:bg-white dark:text-[#0B0B0B]">
+                          آپدیت جدید موجود است
+                        </span>
+                      )}
+                    {installedAndroid &&
+                      androidRelease.versionCode &&
+                      androidRelease.versionCode <= installedAndroid.versionCode && (
+                        <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                          شما به‌روز هستید
+                        </span>
+                      )}
+                  </div>
+                  {androidRelease.updatedAt && (
+                    <p className="text-[10px] text-[#6B6B6B] dark:text-[#D9D9D9]">
+                      انتشار: {new Date(androidRelease.updatedAt).toLocaleDateString('fa-IR')}
+                    </p>
+                  )}
                 </div>
-                {androidRelease.updatedAt && (
-                  <p className="text-[10px] text-[#6B6B6B] dark:text-[#D9D9D9]">
-                    انتشار: {new Date(androidRelease.updatedAt).toLocaleDateString('fa-IR')}
-                  </p>
+
+                {isNativeAndroid ? (
+                  <button
+                    type="button"
+                    disabled={apkUpdateState.state === 'downloading'}
+                    onClick={() => {
+                      setApkUpdateState({ state: 'downloading', progress: 0, message: '' });
+                      const started = triggerNativeApkInstall(androidRelease.downloadPath);
+                      if (!started) {
+                        window.open(
+                          resolveAndroidDownloadUrl(androidRelease.downloadPath),
+                          '_blank',
+                          'noopener,noreferrer'
+                        );
+                      }
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-[#0B0B0B] to-[#333333] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:from-[#1A1A1A] hover:to-[#333333] disabled:opacity-60 dark:from-[#FFFFFF] dark:to-[#D9D9D9] dark:text-[#0B0B0B] active:scale-95"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>
+                      {apkUpdateState.state === 'downloading'
+                        ? `در حال دانلود (${apkUpdateState.progress}%)`
+                        : 'دانلود و نصب مستقیم'}
+                    </span>
+                  </button>
+                ) : (
+                  <a
+                    href={resolveAndroidDownloadUrl(androidRelease.downloadPath)}
+                    download={androidRelease.fileName || 'planerjo.apk'}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-[#0B0B0B] to-[#333333] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:from-[#1A1A1A] hover:to-[#333333] dark:from-[#FFFFFF] dark:to-[#D9D9D9] dark:text-[#0B0B0B] active:scale-95"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>دانلود آخرین نسخه (.apk)</span>
+                  </a>
                 )}
               </div>
 
-              {isNativeAndroid ? (
-                <button
-                  type="button"
-                  disabled={apkUpdateState.state === 'downloading'}
-                  onClick={() => {
-                    setApkUpdateState({ state: 'downloading', progress: 0, message: '' });
-                    const started = triggerNativeApkInstall(androidRelease.downloadPath);
-                    if (!started) {
-                      window.open(
-                        resolveAndroidDownloadUrl(androidRelease.downloadPath),
-                        '_blank',
-                        'noopener,noreferrer'
-                      );
-                    }
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-[#0B0B0B] to-[#333333] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:from-[#1A1A1A] hover:to-[#333333] disabled:opacity-60 dark:from-[#FFFFFF] dark:to-[#D9D9D9] dark:text-[#0B0B0B] active:scale-95"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  <span>
-                    {apkUpdateState.state === 'downloading'
-                      ? `در حال دانلود (${apkUpdateState.progress}%)`
-                      : 'دانلود و نصب مستقیم'}
-                  </span>
-                </button>
-              ) : (
-                <a
-                  href={resolveAndroidDownloadUrl(androidRelease.downloadPath)}
-                  download={androidRelease.fileName || 'planerjo.apk'}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-[#0B0B0B] to-[#333333] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:from-[#1A1A1A] hover:to-[#333333] dark:from-[#FFFFFF] dark:to-[#D9D9D9] dark:text-[#0B0B0B] active:scale-95"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  <span>دانلود و نصب اندروید (.apk)</span>
-                </a>
+              {androidRelease.releaseNotes && (
+                <p className="rounded-xl bg-white/80 px-3 py-2 text-[11px] leading-relaxed text-[#333333] dark:bg-[#1A1A1A]/70 dark:text-[#D9D9D9]">
+                  {androidRelease.releaseNotes}
+                </p>
+              )}
+
+              {apkUpdateState.state === 'downloading' && (
+                <div className="space-y-1">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-[#D9D9D9] dark:bg-white/10">
+                    <div
+                      className="h-full rounded-full bg-[#0B0B0B] transition-all duration-200 dark:bg-white"
+                      style={{ width: `${Math.max(5, apkUpdateState.progress)}%` }}
+                    />
+                  </div>
+                  <p className="text-[11px] font-medium text-[#333333] dark:text-[#D9D9D9]">
+                    در حال دریافت فایل نصبی از سرور... ({apkUpdateState.progress}%)
+                  </p>
+                </div>
+              )}
+
+              {apkUpdateState.state === 'installing' && (
+                <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                  فایل آماده شد؛ پنجرهٔ نصب اندروید در حال باز شدن است.
+                </p>
+              )}
+
+              {apkUpdateState.state === 'permission_required' && (
+                <p className="text-[11px] font-semibold text-[#0B0B0B] dark:text-[#FFFFFF]">
+                  لطفاً در صفحهٔ بازشده اجازهٔ «نصب از منابع نامشخص / Install unknown apps» را برای پلنرجو فعال کنید و دوباره دکمهٔ «دانلود و نصب مستقیم» را بزنید.
+                </p>
+              )}
+
+              {apkUpdateState.state === 'error' && apkUpdateState.message && (
+                <p className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">
+                  {apkUpdateState.message}
+                </p>
               )}
             </div>
-
-            {androidRelease.releaseNotes && (
-              <p className="rounded-xl bg-white/80 px-3 py-2 text-[11px] leading-relaxed text-[#333333] dark:bg-[#1A1A1A]/70 dark:text-[#D9D9D9]">
-                {androidRelease.releaseNotes}
-              </p>
-            )}
-
-            {apkUpdateState.state === 'downloading' && (
-              <div className="space-y-1">
-                <div className="h-2 w-full overflow-hidden rounded-full bg-[#D9D9D9] dark:bg-white/10">
-                  <div
-                    className="h-full rounded-full bg-[#0B0B0B] transition-all duration-200 dark:bg-white"
-                    style={{ width: `${Math.max(5, apkUpdateState.progress)}%` }}
-                  />
-                </div>
-                <p className="text-[11px] font-medium text-[#333333] dark:text-[#D9D9D9]">
-                  در حال دریافت فایل نصبی از سرور... ({apkUpdateState.progress}%)
-                </p>
-              </div>
-            )}
-
-            {apkUpdateState.state === 'installing' && (
-              <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
-                فایل آماده شد؛ پنجرهٔ نصب اندروید در حال باز شدن است.
-              </p>
-            )}
-
-            {apkUpdateState.state === 'permission_required' && (
-              <p className="text-[11px] font-semibold text-[#0B0B0B] dark:text-[#FFFFFF]">
-                لطفاً در صفحهٔ بازشده اجازهٔ «نصب از منابع نامشخص / Install unknown apps» را برای پلنرجو فعال کنید و دوباره دکمهٔ «دانلود و نصب مستقیم» را بزنید.
-              </p>
-            )}
-
-            {apkUpdateState.state === 'error' && apkUpdateState.message && (
-              <p className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">
-                {apkUpdateState.message}
-              </p>
-            )}
-          </div>
-        ) : (
-          <div className="mt-3 rounded-2xl border border-dashed border-[#D9D9D9] px-3.5 py-3 text-xs text-[#6B6B6B] dark:border-white/[0.08] dark:text-[#D9D9D9]">
-            هنوز فایل نصبی جدیدی روی سرور منتشر نشده است. به محض انتشار از پنل مدیریت، لینک دانلود و نصب مستقیم همین‌جا ظاهر می‌شود.
-          </div>
-        )}
+          ) : (
+            <div className="rounded-2xl border border-dashed border-[#D9D9D9] px-3.5 py-3 text-xs text-[#6B6B6B] dark:border-white/[0.08] dark:text-[#D9D9D9]">
+              نسخه فعلی برنامه: <strong>{installedAndroid ? installedAndroid.versionName : '1.1'}</strong> — هنوز فایل نصبی جدیدی روی سرور منتشر نشده است؛ به محض انتشار از پنل مدیریت، لینک دانلود و نصب مستقیم همین‌جا ظاهر می‌شود.
+            </div>
+          )}
+        </div>
       </section>
 
       {/* Support Section (Reserved Placeholder - Untouched) */}
