@@ -27,7 +27,7 @@ import type {
   StudentGender,
   StudentUser,
 } from '../../types/auth';
-import { apiRequest, resolveApiUrl } from '../../utils/api';
+import { type ApiResult, apiRequest, resolveApiUrl } from '../../utils/api';
 import { AVATAR_COLORS, DEGREE_OPTIONS } from '../../constants/student';
 import { PlanerjoLogo } from '../common/PlanerjoLogo';
 import { LanguagePill, ThemeRocker, runThemeViewTransition } from '../common/HeaderToggles';
@@ -56,6 +56,7 @@ type OAuthCallbackPayload =
     }
   | { status: 'error'; error: string };
 
+const oauthTicketRequests = new Map<string, Promise<ApiResult<OAuthCallbackPayload>>>();
 const REMEMBER_ID_KEY = 'planerjo-remembered-id';
 
 const DEGREE_EN: Record<DegreeLevel, string> = {
@@ -451,16 +452,27 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     const ticket = params.get('oauth_ticket');
     if (!ticket) return;
 
-    params.delete('oauth_ticket');
-    const cleanQuery = params.toString();
-    const cleanUrl = `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ''}${window.location.hash}`;
-    window.history.replaceState({}, '', cleanUrl);
-
+    let active = true;
     setOauthLoadingProvider('google');
-    apiRequest<OAuthCallbackPayload>('/api/auth/oauth/ticket', {
-      method: 'POST',
-      body: JSON.stringify({ ticket }),
-    }).then((res) => {
+
+    let req = oauthTicketRequests.get(ticket);
+    if (!req) {
+      req = apiRequest<OAuthCallbackPayload>('/api/auth/oauth/ticket', {
+        method: 'POST',
+        body: JSON.stringify({ ticket }),
+      });
+      oauthTicketRequests.set(ticket, req);
+    }
+
+    req.then((res) => {
+      if (!active) return;
+
+      const cleanParams = new URLSearchParams(window.location.search);
+      cleanParams.delete('oauth_ticket');
+      const cleanQuery = cleanParams.toString();
+      const cleanUrl = `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ''}${window.location.hash}`;
+      window.history.replaceState({}, '', cleanUrl);
+
       if (!res.ok || !res.data) {
         setOauthLoadingProvider(null);
         setError(res.error || t.oauthErrPopup);
@@ -468,6 +480,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       }
       applyOAuthResult(res.data);
     });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -723,26 +739,24 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     setOauthLoadingProvider(provider);
     clearOAuthPopupTimer();
 
-    const startUrl = resolveApiUrl(
-      `/api/auth/oauth/${provider}/start?returnOrigin=${encodeURIComponent(window.location.origin)}`,
-    );
-    const popup = window.open(
-      startUrl,
-      'planerjo_oauth',
-      'width=520,height=660,menubar=no,toolbar=no,status=no',
+    if ('serviceWorker' in navigator) {
+      void navigator.serviceWorker
+        .getRegistration()
+        .then((reg) => reg?.update())
+        .catch(() => {});
+    }
+
+    const startRes = await apiRequest<{ url: string }>(
+      `/api/auth/oauth/${provider}/start?format=json&returnOrigin=${encodeURIComponent(window.location.origin)}`,
     );
 
-    if (!popup) {
-      window.location.assign(startUrl);
+    if (!startRes.ok || !startRes.data?.url) {
+      setOauthLoadingProvider(null);
+      setError(startRes.error || t.oauthErrPopup);
       return;
     }
 
-    oauthPopupTimerRef.current = window.setInterval(() => {
-      if (popup.closed) {
-        clearOAuthPopupTimer();
-        setOauthLoadingProvider((prev) => (prev === provider ? null : prev));
-      }
-    }, 500);
+    window.location.assign(startRes.data.url);
   };
 
   const cancelOAuthOnboarding = () => {

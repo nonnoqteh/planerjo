@@ -422,6 +422,8 @@ app.get('/api/auth/oauth/:provider/start', (req, res) => {
   const serverOrigin = resolveRequestOrigin(req);
   const returnOrigin = normalizeClientReturnOrigin(req.query.returnOrigin, serverOrigin);
   const redirectUri = `${serverOrigin}/api/auth/oauth/${provider}/callback`;
+  const wantsJson = String(req.query.format || '') === 'json';
+  const usePopup = String(req.query.popup || '') === '1';
 
   const state = jwt.sign(
     {
@@ -430,27 +432,32 @@ app.get('/api/auth/oauth/:provider/start', (req, res) => {
       nonce: crypto.randomBytes(12).toString('hex'),
       returnOrigin,
       serverOrigin,
+      popup: usePopup,
     },
     JWT_SECRET,
     { expiresIn: '10m' }
   );
 
+  let authUrl;
   if (provider === 'google') {
-    const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+    authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
     authUrl.searchParams.set('client_id', cfg.clientId);
     authUrl.searchParams.set('redirect_uri', redirectUri);
     authUrl.searchParams.set('response_type', 'code');
     authUrl.searchParams.set('scope', 'openid email profile');
     authUrl.searchParams.set('state', state);
     authUrl.searchParams.set('prompt', 'select_account');
-    return res.redirect(authUrl.toString());
+  } else {
+    authUrl = new URL('https://github.com/login/oauth/authorize');
+    authUrl.searchParams.set('client_id', cfg.clientId);
+    authUrl.searchParams.set('redirect_uri', redirectUri);
+    authUrl.searchParams.set('scope', 'read:user user:email');
+    authUrl.searchParams.set('state', state);
   }
 
-  const authUrl = new URL('https://github.com/login/oauth/authorize');
-  authUrl.searchParams.set('client_id', cfg.clientId);
-  authUrl.searchParams.set('redirect_uri', redirectUri);
-  authUrl.searchParams.set('scope', 'read:user user:email');
-  authUrl.searchParams.set('state', state);
+  if (wantsJson) {
+    return res.json({ url: authUrl.toString() });
+  }
   return res.redirect(authUrl.toString());
 });
 
@@ -458,9 +465,13 @@ app.get('/api/auth/oauth/:provider/callback', async (req, res) => {
   const provider = String(req.params.provider || '').toLowerCase();
   const cfg = getOAuthConfig(provider);
   const fallbackOrigin = resolveRequestOrigin(req);
+  let usePopup = false;
 
   const sendResult = (payload, returnOrigin = fallbackOrigin) => {
     const ticket = storeOAuthTicket(payload);
+    if (!usePopup) {
+      return res.redirect(`${returnOrigin}/?oauth_ticket=${encodeURIComponent(ticket)}`);
+    }
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     return res.send(renderOAuthCallbackHtml({ payload, targetOrigin: returnOrigin, ticket }));
   };
@@ -486,6 +497,8 @@ app.get('/api/auth/oauth/:provider/callback', async (req, res) => {
   } catch {
     return sendResult({ status: 'error', error: 'توکن امنیتی نشست نامعتبر یا منقضی است.' });
   }
+
+  usePopup = Boolean(decodedState.popup);
 
   const serverOrigin = decodedState.serverOrigin || fallbackOrigin;
   const returnOrigin = normalizeClientReturnOrigin(decodedState.returnOrigin, serverOrigin);

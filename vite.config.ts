@@ -18,6 +18,7 @@ export default defineConfig(({ mode }) => ({
       includeAssets: ['icon.svg', 'push-sw.js'],
       workbox: {
         importScripts: ['/push-sw.js'],
+        navigateFallbackDenylist: [/^\/api\//],
       },
       manifest: {
         name: 'پلنرجو | planerjo — برنامه‌ریز هوشمند دانشجویی',
