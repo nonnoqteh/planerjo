@@ -1,11 +1,10 @@
 # راهنمای کامل راه‌اندازی پلنرجو (planerjo) روی سرور `109.70.78.126`
 
 ## ۱. تنظیم DNS دامنه
-در پنل دامنه (یا کلودفلر / ابر آروان)، دو رکورد زیر را ثبت کنید:
-- **Type:** `A` | **Name:** `@` | **Value:** `109.70.78.126`
-- **Type:** `A` | **Name:** `www` | **Value:** `109.70.78.126`
+در پنل دامنه (یا کلودفلر / ابر آروان)، رکورد زیر را ثبت کنید:
+- **Type:** `A` | **Name:** `planerjo` *(یا `@` برای دامنه اصلی)* | **Value:** `109.70.78.126`
 
-*(اگر پسوند دامنه شما `.com` یا چیز دیگری غیر از `.ir` است، در فایل `deploy/nginx-planerjo.conf` مقدار `planerjo.ir` را به دامنه دقیق خودتان تغییر دهید.)*
+*(دامنه پیش‌فرض داخل `deploy/nginx-planerjo.conf` و `.env.android` روی `planerjo.nonnoqteh.ir` تنظیم شده است.)*
 
 ---
 
@@ -28,10 +27,19 @@ npm install -g pm2
 cd /var/www/planerjo
 npm install
 
-# ساخت کلید امن JWT
-echo "PORT=3000" > .env
+# ساخت کلید امن JWT و تنظیمات پایه
+echo "NODE_ENV=production" > .env
+echo "PORT=3000" >> .env
 echo "DB_PATH=./data/planerjo.db" >> .env
 echo "JWT_SECRET=$(openssl rand -hex 32)" >> .env
+echo "ADMIN_USERNAME=root" >> .env
+echo "ADMIN_PASSWORD=CHANGE_THIS_ADMIN_PASSWORD" >> .env
+echo "OAUTH_PUBLIC_URL=https://planerjo.nonnoqteh.ir" >> .env
+# برای فعال‌سازی ورود سریع Google و GitHub، کلیدهای دریافتی را نیز در .env قرار دهید:
+# GOOGLE_CLIENT_ID=...
+# GOOGLE_CLIENT_SECRET=...
+# GITHUB_CLIENT_ID=...
+# GITHUB_CLIENT_SECRET=...
 
 # بیلد فرانت‌اند PWA
 npm run build
@@ -73,7 +81,7 @@ ufw allow 'Nginx Full'
 ufw allow OpenSSH
 
 # صدور SSL رایگان Let's Encrypt
-certbot --nginx -d planerjo.ir -d www.planerjo.ir
+certbot --nginx -d planerjo.nonnoqteh.ir
 ```
 
 ---
