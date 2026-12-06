@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { Capacitor } from '@capacitor/core';
 import {
   Mail,
   User,
@@ -746,14 +747,31 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         .catch(() => {});
     }
 
+    const isNativeAndroid =
+      Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
+    const returnOrigin = isNativeAndroid
+      ? 'ir.nonnoqteh.planerjo://oauth'
+      : window.location.origin;
+
     const startRes = await apiRequest<{ url: string }>(
-      `/api/auth/oauth/${provider}/start?format=json&returnOrigin=${encodeURIComponent(window.location.origin)}`,
+      `/api/auth/oauth/${provider}/start?format=json&returnOrigin=${encodeURIComponent(returnOrigin)}`,
     );
 
     if (!startRes.ok || !startRes.data?.url) {
       setOauthLoadingProvider(null);
       setError(startRes.error || t.oauthErrPopup);
       return;
+    }
+
+    if (isNativeAndroid) {
+      const bridge = (
+        window as Window & { PlanerjoNative?: { openExternal?: (url: string) => void } }
+      ).PlanerjoNative;
+      if (bridge?.openExternal) {
+        setOauthLoadingProvider(null);
+        bridge.openExternal(startRes.data.url);
+        return;
+      }
     }
 
     window.location.assign(startRes.data.url);

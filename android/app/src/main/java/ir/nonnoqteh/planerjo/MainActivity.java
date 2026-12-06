@@ -1,6 +1,8 @@
 package ir.nonnoqteh.planerjo;
 
+import android.content.Intent;
 import android.content.res.Configuration;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.webkit.JavascriptInterface;
@@ -68,6 +70,30 @@ public class MainActivity extends BridgeActivity {
                 }
             }
         });
+
+        handleOAuthDeepLink(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleOAuthDeepLink(intent);
+    }
+
+    private void handleOAuthDeepLink(Intent intent) {
+        if (intent == null || intent.getData() == null) return;
+        Uri data = intent.getData();
+        if (!"ir.nonnoqteh.planerjo".equals(data.getScheme()) || !"oauth".equals(data.getHost())) {
+            return;
+        }
+        String ticket = data.getQueryParameter("oauth_ticket");
+        if (ticket == null || ticket.isEmpty()) return;
+        intent.setData(null);
+        if (this.bridge != null && this.bridge.getWebView() != null) {
+            String target = "https://localhost/?oauth_ticket=" + Uri.encode(ticket);
+            this.bridge.getWebView().post(() -> this.bridge.getWebView().loadUrl(target));
+        }
     }
 
     private void applySystemBarTheme(boolean isDark) {
@@ -85,6 +111,21 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public void setTheme(boolean isDark) {
             runOnUiThread(() -> applySystemBarTheme(isDark));
+        }
+
+        @JavascriptInterface
+        public void openExternal(String url) {
+            if (url == null || (!url.startsWith("https://") && !url.startsWith("http://"))) {
+                return;
+            }
+            runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(intent);
+                } catch (Exception ignored) {
+                }
+            });
         }
     }
 }

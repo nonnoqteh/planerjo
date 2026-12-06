@@ -326,10 +326,24 @@ function normalizeClientReturnOrigin(rawOrigin, fallbackOrigin) {
     if (['http:', 'https:', 'capacitor:'].includes(parsed.protocol)) {
       return parsed.origin;
     }
+    if (parsed.protocol === 'ir.nonnoqteh.planerjo:' && parsed.hostname === 'oauth') {
+      return 'ir.nonnoqteh.planerjo://oauth';
+    }
   } catch {
     // ignore invalid origin
   }
   return fallbackOrigin;
+}
+
+function buildOAuthTicketRedirectUrl(returnOrigin, ticket) {
+  try {
+    const url = new URL(returnOrigin);
+    url.searchParams.set('oauth_ticket', ticket);
+    return url.toString();
+  } catch {
+    const sep = returnOrigin.includes('?') ? '&' : '?';
+    return `${returnOrigin}${sep}oauth_ticket=${encodeURIComponent(ticket)}`;
+  }
 }
 
 function splitDisplayName(fullName, fallbackHandle = '') {
@@ -470,7 +484,7 @@ app.get('/api/auth/oauth/:provider/callback', async (req, res) => {
   const sendResult = (payload, returnOrigin = fallbackOrigin) => {
     const ticket = storeOAuthTicket(payload);
     if (!usePopup) {
-      return res.redirect(`${returnOrigin}/?oauth_ticket=${encodeURIComponent(ticket)}`);
+      return res.redirect(buildOAuthTicketRedirectUrl(returnOrigin, ticket));
     }
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     return res.send(renderOAuthCallbackHtml({ payload, targetOrigin: returnOrigin, ticket }));
