@@ -28,8 +28,8 @@ export default defineConfig(({ mode }) => ({
         navigateFallbackDenylist: [/^\/api\//],
       },
       manifest: {
-        name: 'پلنرجو | planerjo — برنامه‌ریز هوشمند دانشجویی',
-        short_name: 'پلنرجو',
+        name: 'پلنرجو | PlanerJo — برنامه‌ریز هوشمند دانشجویی',
+        short_name: 'PlanerJo',
         description: 'اپلیکیشن برنامه‌ریزی درسی، تایم‌تیبل هفتگی و مدیریت کارها ویژه دانشجویان',
         theme_color: '#0B0B0B',
         background_color: '#0B0B0B',

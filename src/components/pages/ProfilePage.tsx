@@ -1162,7 +1162,7 @@ export const ProfilePage: React.FC = () => {
           </div>
 
           <p className="text-xs leading-relaxed text-[#1A1A1A] dark:text-[#D9D9D9]">
-            <strong className="font-bold text-[#0B0B0B] dark:text-white">پلنرجو (Planerjo)</strong>{' '}
+            <strong className="font-bold text-[#0B0B0B] dark:text-white">پلنرجو (PlanerJo)</strong>{' '}
             یک دستیار و برنامه‌ریز هوشمند ویژه دانشجویان است که مدیریت تایم‌تیبل هفتگی و تقویم شمسی، اتصال مستقیم کارها به کلاس‌ها، تایمر تمرکز پومودورو، شمارنده غیبت، شبیه‌ساز معدل، اشتراک‌گذاری یک‌کلیکی برنامه با هم‌کلاسی‌ها و ورود سریع با گوگل و گیت‌هاب را با همگام‌سازی ابری بین وب، PWA و اپلیکیشن اندروید فراهم می‌کند.
           </p>
 

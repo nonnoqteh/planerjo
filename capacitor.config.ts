@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'ir.nonnoqteh.planerjo',
-  appName: 'پلنرجو | Planerjo',
+  appName: 'PlanerJo',
   webDir: 'dist',
   server: {
     androidScheme: 'https',

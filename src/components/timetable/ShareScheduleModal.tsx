@@ -129,7 +129,7 @@ export const ShareScheduleModal: React.FC<ShareScheduleModalProps> = ({
     }
     try {
       await navigator.share({
-        title: 'برنامه درسی ترم در پلنرجو (planerjo)',
+        title: 'برنامه درسی ترم در پلنرجو (PlanerJo)',
         text: `برنامه کلاس‌ها و امتحانات ${user?.major ?? 'ترم'} رو با یک کلیک توی پلنرجو وارد کن:`,
         url: shareUrl,
       });

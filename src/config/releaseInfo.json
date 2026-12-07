@@ -1,9 +1,19 @@
 {
-  "versionCode": 6,
-  "versionName": "1.5",
+  "versionCode": 7,
+  "versionName": "1.6",
   "releasedAt": "2026-12-07",
-  "summary": "یکدست‌سازی کامل برندینگ و لوگوی فارسی در اپلیکیشن اندروید",
+  "summary": "یکدست‌سازی نام نمایشی برنامه به PlanerJo در وب و اندروید",
   "history": [
+    {
+      "versionCode": 7,
+      "versionName": "1.6",
+      "date": "1405/09/16",
+      "summary": "یکدست‌سازی نام نمایشی برنامه به PlanerJo در وب و اندروید",
+      "changes": [
+        "تغییر نام لانچر اپلیکیشن اندروید به PlanerJo",
+        "به‌روزرسانی عنوان سایت، مانیفست PWA، بج هدر، صفحه ورود و بخش در مورد برنامه به PlanerJo"
+      ]
+    },
     {
       "versionCode": 6,
       "versionName": "1.5",

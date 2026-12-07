@@ -179,7 +179,7 @@ const COPY = {
     closeModalLabel: 'بستن',
   },
   en: {
-    brandLabel: 'Planerjo',
+    brandLabel: 'PlanerJo',
     signIn: 'Sign In',
     signUp: 'Sign Up',
     welcome: 'Welcome back',
@@ -241,7 +241,7 @@ const COPY = {
     oauthConnecting: 'Connecting...',
     oauthCompleteTitle: 'Finish Sign Up',
     oauthCompleteHero:
-      'Account verified! Complete your academic profile below to enter Planerjo.',
+      'Account verified! Complete your academic profile below to enter PlanerJo.',
     oauthVerifiedVia: 'Verified with',
     oauthEmailFallback: 'Your GitHub email is private; please enter an email.',
     oauthCancel: 'Change',
@@ -257,9 +257,9 @@ const COPY = {
     telegram: 'Telegram',
     instagram: 'Instagram',
     x: 'X',
-    termsTitle: 'About Planerjo',
+    termsTitle: 'About PlanerJo',
     termsNote:
-      'Planerjo is a student planner for weekly timetables, class-linked tasks, absence tracking, GPA calculation, and focus timers synced securely with the server.',
+      'PlanerJo is a student planner for weekly timetables, class-linked tasks, absence tracking, GPA calculation, and focus timers synced securely with the server.',
     forgotTitle: 'Reset your password',
     forgotNote:
       'Password recovery email isn’t configured here yet. You can use Guest Demo mode or contact support.',

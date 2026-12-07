@@ -64,7 +64,7 @@ export const READY_SCHEDULE_TEMPLATES: ReadyScheduleTemplate[] = [
     subtitle: 'ریاضی ۲، معادلات دیفرانسیل، زبان تخصصی',
     payload: {
       v: 1,
-      author: 'قالب استاندارد پلنرجو (planerjo)',
+      author: 'قالب استاندارد پلنرجو (PlanerJo)',
       major: 'فنی و مهندسی',
       semester: 2,
       courses: [

@@ -228,7 +228,7 @@ export const TasksProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
           playReminderChime();
           void sendSystemNotification(
-            'یادآوری کار پلنرجو (planerjo)',
+            'یادآوری کار پلنرجو (PlanerJo)',
             `${task.title} (ساعت ${timeLabel})`
           );
         }

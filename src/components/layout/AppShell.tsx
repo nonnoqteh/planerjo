@@ -240,10 +240,10 @@ export const AppShell: React.FC<AppShellProps> = ({
               <div className="leading-tight">
                 <div className="flex items-center gap-1.5">
                   <span className="text-sm font-bold tracking-tight text-[#0B0B0B] sm:text-base dark:text-white">
-                    {isFa ? 'پلنرجو' : 'Planerjo'}
+                    {isFa ? 'پلنرجو' : 'PlanerJo'}
                   </span>
                   <span className="hidden rounded-md border border-[#0B0B0B]/15 bg-[#0B0B0B]/[0.07] px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-[#0B0B0B] sm:inline-block dark:border-[#333333] dark:bg-white/[0.1] dark:text-[#FFFFFF]">
-                    planerjo
+                    PlanerJo
                   </span>
                 </div>
                 <p className="hidden text-[11px] font-medium text-[#6B6B6B] min-[400px]:block dark:text-[#6B6B6B]">
