@@ -1,9 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M12,3L1,9l4,2.18v6L12,21l7,-3.82v-6l2,-1.09V17h2V9L12,3zM18.82,9L12,12.72L5.18,9L12,5.28L18.82,9zM17,15.99l-5,2.73l-5,-2.73v-3.72L12,15l5,-2.73V15.99z" />
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <group
+        android:translateX="0"
+        android:translateY="-10">
+        <!-- Persian Peh (پ) Bowl -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M394,98 L442,128 C448,218 422,276 368,300 C328,318 202,318 156,300 C102,276 78,220 84,132 L134,106 C130,188 144,230 182,248 C216,262 296,262 330,248 C368,230 396,188 394,98 Z" />
+        <!-- Checkmark Wing -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M180,174 C170,184 170,200 180,210 L226,256 C236,266 252,265 261,255 L356,142 C365,131 364,115 353,106 C342,97 326,98 317,109 L240,201 L216,174 C206,164 190,164 180,174 Z" />
+        <!-- Three Precision Diamond Noqteh Dots -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M214,328 L244,358 L214,388 L184,358 Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M298,328 L328,358 L298,388 L268,358 Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M256,376 L286,406 L256,436 L226,406 Z" />
+    </group>
 </vector>
