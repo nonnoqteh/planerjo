@@ -26,6 +26,7 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
 
@@ -101,8 +102,21 @@ public class MainActivity extends BridgeActivity {
         if (ticket == null || ticket.isEmpty()) return;
         intent.setData(null);
         if (this.bridge != null && this.bridge.getWebView() != null) {
+            WebView webView = this.bridge.getWebView();
+            String quoted = JSONObject.quote(ticket);
             String target = "https://localhost/?oauth_ticket=" + Uri.encode(ticket);
-            this.bridge.getWebView().post(() -> this.bridge.getWebView().loadUrl(target));
+            String js = "(function(){"
+                + "window.__planerjoPendingOAuthTicket=" + quoted + ";"
+                + "if(typeof window.__planerjoReceiveOAuthTicket==='function'){"
+                + "window.__planerjoReceiveOAuthTicket(" + quoted + ");return 'handled';"
+                + "}"
+                + "return 'reload';"
+                + "})()";
+            webView.post(() -> webView.evaluateJavascript(js, result -> {
+                if (!"\"handled\"".equals(result)) {
+                    webView.loadUrl(target);
+                }
+            }));
         }
     }
 

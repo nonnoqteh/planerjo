@@ -454,48 +454,84 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     };
 
     window.addEventListener('message', onMessage);
+
+    let bc: BroadcastChannel | null = null;
+    if (typeof BroadcastChannel !== 'undefined') {
+      try {
+        bc = new BroadcastChannel('planerjo-oauth');
+        bc.onmessage = (ev: MessageEvent) => {
+          const data = ev.data as { source?: string; payload?: OAuthCallbackPayload } | null;
+          if (!data || data.source !== 'planerjo-oauth' || !data.payload) return;
+          applyOAuthResult(data.payload);
+        };
+      } catch {
+        bc = null;
+      }
+    }
+
     return () => {
       window.removeEventListener('message', onMessage);
+      bc?.close();
       clearOAuthPopupTimer();
     };
   }, []);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const ticket = params.get('oauth_ticket');
-    if (!ticket) return;
-
     let active = true;
-    setOauthLoadingProvider('google');
 
-    let req = oauthTicketRequests.get(ticket);
-    if (!req) {
-      req = apiRequest<OAuthCallbackPayload>('/api/auth/oauth/ticket', {
-        method: 'POST',
-        body: JSON.stringify({ ticket }),
-      });
-      oauthTicketRequests.set(ticket, req);
-    }
+    const consumeTicket = (ticket: string) => {
+      if (!ticket) return;
+      setOauthLoadingProvider((prev) => prev || 'google');
 
-    req.then((res) => {
-      if (!active) return;
-
-      const cleanParams = new URLSearchParams(window.location.search);
-      cleanParams.delete('oauth_ticket');
-      const cleanQuery = cleanParams.toString();
-      const cleanUrl = `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ''}${window.location.hash}`;
-      window.history.replaceState({}, '', cleanUrl);
-
-      if (!res.ok || !res.data) {
-        setOauthLoadingProvider(null);
-        setError(res.error || t.oauthErrPopup);
-        return;
+      let req = oauthTicketRequests.get(ticket);
+      if (!req) {
+        req = apiRequest<OAuthCallbackPayload>('/api/auth/oauth/ticket', {
+          method: 'POST',
+          body: JSON.stringify({ ticket }),
+        });
+        oauthTicketRequests.set(ticket, req);
       }
-      applyOAuthResult(res.data);
-    });
+
+      req.then((res) => {
+        if (!active) return;
+
+        const cleanParams = new URLSearchParams(window.location.search);
+        if (cleanParams.has('oauth_ticket')) {
+          cleanParams.delete('oauth_ticket');
+          const cleanQuery = cleanParams.toString();
+          const cleanUrl = `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ''}${window.location.hash}`;
+          window.history.replaceState({}, '', cleanUrl);
+        }
+
+        if (!res.ok || !res.data) {
+          setOauthLoadingProvider(null);
+          setError(res.error || t.oauthErrPopup);
+          return;
+        }
+        applyOAuthResult(res.data);
+      });
+    };
+
+    const win = window as Window & {
+      __planerjoPendingOAuthTicket?: string;
+      __planerjoReceiveOAuthTicket?: (ticket: string) => void;
+    };
+
+    win.__planerjoReceiveOAuthTicket = (incomingTicket: string) => {
+      win.__planerjoPendingOAuthTicket = undefined;
+      consumeTicket(incomingTicket);
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const ticket = params.get('oauth_ticket') || win.__planerjoPendingOAuthTicket;
+    if (ticket) {
+      win.__planerjoPendingOAuthTicket = undefined;
+      consumeTicket(ticket);
+    }
 
     return () => {
       active = false;
+      delete win.__planerjoReceiveOAuthTicket;
     };
   }, []);
 

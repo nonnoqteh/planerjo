@@ -314,8 +314,16 @@ function getOAuthConfig(provider) {
 function resolveRequestOrigin(req) {
   const configured = (process.env.OAUTH_PUBLIC_URL || '').trim().replace(/\/+$/, '');
   if (configured) return configured;
-  const protoHeader = String(req.headers['x-forwarded-proto'] || req.protocol || 'http').split(',')[0].trim();
+  let protoHeader = String(req.headers['x-forwarded-proto'] || req.protocol || 'http').split(',')[0].trim();
+  const cfVisitor = String(req.headers['cf-visitor'] || '');
+  if (cfVisitor.includes('"https"')) {
+    protoHeader = 'https';
+  }
   const hostHeader = String(req.headers['x-forwarded-host'] || req.get('host') || `localhost:${PORT}`).split(',')[0].trim();
+  const isLocalHost = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(hostHeader);
+  if (!isLocalHost && protoHeader === 'http') {
+    protoHeader = 'https';
+  }
   return `${protoHeader}://${hostHeader}`;
 }
 
@@ -371,16 +379,126 @@ function storeOAuthTicket(payload) {
   return ticket;
 }
 
-function renderOAuthCallbackHtml({ payload, targetOrigin, ticket }) {
-  const serializedPayload = JSON.stringify({ source: 'planerjo-oauth', payload }).replace(/</g, '\\u003c');
-  const serializedOrigin = JSON.stringify(targetOrigin);
-  const redirectUrl = JSON.stringify(`${targetOrigin}/?oauth_ticket=${encodeURIComponent(ticket)}`);
+function buildAndroidIntentRedirectUrl(ticket) {
+  return `intent://oauth?oauth_ticket=${encodeURIComponent(ticket)}#Intent;scheme=ir.nonnoqteh.planerjo;package=ir.nonnoqteh.planerjo;end`;
+}
+
+function renderAndroidOAuthReturnHtml({ ticket, isError = false, errorMessage = '' }) {
+  const schemeUrl = buildOAuthTicketRedirectUrl('ir.nonnoqteh.planerjo://oauth', ticket);
+  const intentUrl = buildAndroidIntentRedirectUrl(ticket);
+  const safeError = String(errorMessage || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
   return `<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>Planerjo OAuth</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بازگشت به PlanerJo</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0B0B0B;
+    color: #FFFFFF;
+    font-family: Tahoma, system-ui, -apple-system, sans-serif;
+    padding: 20px;
+  }
+  .card {
+    width: 100%;
+    max-width: 390px;
+    background: #1A1A1A;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 24px;
+    padding: 28px 22px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  }
+  .badge {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 14px;
+    border-radius: 16px;
+    background: #0B0B0B;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    display: grid;
+    place-items: center;
+    font-size: 26px;
+    font-weight: 800;
+  }
+  h1 { margin: 0 0 8px; font-size: 17px; color: #FFFFFF; }
+  p { margin: 0 0 20px; font-size: 13px; line-height: 1.7; color: #D9D9D9; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 13px 18px;
+    border-radius: 14px;
+    background: #FFFFFF;
+    color: #0B0B0B;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 10px 16px;
+    border-radius: 12px;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #D9D9D9;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">پ</div>
+    <h1>${isError ? 'خطا در احراز هویت' : 'ورود تایید شد'}</h1>
+    <p>${isError ? safeError : 'برای تکمیل ثبت‌نام و ورود به حساب، به اپلیکیشن PlanerJo برگردید.'}</p>
+    <a id="open-intent" class="btn" href="${intentUrl}">بازگشت به اپلیکیشن PlanerJo</a>
+    <a id="open-scheme" class="btn-secondary" href="${schemeUrl}">باز کردن با لینک مستقیم</a>
+  </div>
+  <script>
+  (function () {
+    var schemeUrl = ${JSON.stringify(schemeUrl)};
+    var intentUrl = ${JSON.stringify(intentUrl)};
+    try {
+      window.location.href = schemeUrl;
+    } catch (e) {}
+    setTimeout(function () {
+      try {
+        if (document.visibilityState === 'visible') {
+          window.location.href = intentUrl;
+        }
+      } catch (e) {}
+    }, 350);
+  })();
+  </script>
+</body>
+</html>`;
+}
+
+function renderOAuthCallbackHtml({ payload, targetOrigin, ticket }) {
+  const serializedPayload = JSON.stringify({ source: 'planerjo-oauth', payload }).replace(/</g, '\\u003c');
+  const serializedOrigin = JSON.stringify(targetOrigin);
+  const redirectUrl = JSON.stringify(buildOAuthTicketRedirectUrl(targetOrigin, ticket));
+
+  return `<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>PlanerJo OAuth</title>
 <style>
   body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0B0B0B; color: #FFFFFF; font-family: Tahoma, system-ui, sans-serif; text-align: center; padding: 24px; }
   p { color: #D9D9D9; font-size: 14px; }
@@ -388,13 +506,20 @@ function renderOAuthCallbackHtml({ payload, targetOrigin, ticket }) {
 </head>
 <body>
 <div>
-  <p>در حال انتقال به پلنرجو...</p>
+  <p>در حال انتقال به PlanerJo...</p>
 </div>
 <script>
 (function () {
   var message = ${serializedPayload};
   var targetOrigin = ${serializedOrigin};
   var fallbackUrl = ${redirectUrl};
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      var bc = new BroadcastChannel('planerjo-oauth');
+      bc.postMessage(message);
+      bc.close();
+    }
+  } catch (e) {}
   try {
     if (window.opener && !window.opener.closed) {
       window.opener.postMessage(message, targetOrigin);
@@ -480,9 +605,36 @@ app.get('/api/auth/oauth/:provider/callback', async (req, res) => {
   const cfg = getOAuthConfig(provider);
   const fallbackOrigin = resolveRequestOrigin(req);
   let usePopup = false;
+  let stateOrigin = fallbackOrigin;
 
-  const sendResult = (payload, returnOrigin = fallbackOrigin) => {
+  const { code, state, error: oauthErr } = req.query;
+  let decodedState = null;
+  if (state) {
+    try {
+      const verified = jwt.verify(String(state), JWT_SECRET);
+      if (verified?.purpose === 'oauth-state' && verified?.provider === provider) {
+        decodedState = verified;
+        usePopup = Boolean(verified.popup);
+        const sOrigin = verified.serverOrigin || fallbackOrigin;
+        stateOrigin = normalizeClientReturnOrigin(verified.returnOrigin, sOrigin);
+      }
+    } catch {
+      decodedState = null;
+    }
+  }
+
+  const sendResult = (payload, returnOrigin = stateOrigin) => {
     const ticket = storeOAuthTicket(payload);
+    if (String(returnOrigin).startsWith('ir.nonnoqteh.planerjo://')) {
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      return res.send(
+        renderAndroidOAuthReturnHtml({
+          ticket,
+          isError: payload?.status === 'error',
+          errorMessage: payload?.error,
+        })
+      );
+    }
     if (!usePopup) {
       return res.redirect(buildOAuthTicketRedirectUrl(returnOrigin, ticket));
     }
@@ -494,25 +646,15 @@ app.get('/api/auth/oauth/:provider/callback', async (req, res) => {
     return sendResult({ status: 'error', error: 'پیکربندی ورود خارجی کامل نیست.' });
   }
 
-  const { code, state, error: oauthErr } = req.query;
   if (oauthErr) {
     return sendResult({ status: 'error', error: 'ورود توسط کاربر لغو شد یا با خطا مواجه گردید.' });
   }
   if (!code || !state) {
     return sendResult({ status: 'error', error: 'پارامترهای بازگشت احراز هویت ناقص هستند.' });
   }
-
-  let decodedState;
-  try {
-    decodedState = jwt.verify(String(state), JWT_SECRET);
-    if (decodedState?.purpose !== 'oauth-state' || decodedState?.provider !== provider) {
-      throw new Error('invalid state');
-    }
-  } catch {
+  if (!decodedState) {
     return sendResult({ status: 'error', error: 'توکن امنیتی نشست نامعتبر یا منقضی است.' });
   }
-
-  usePopup = Boolean(decodedState.popup);
 
   const serverOrigin = decodedState.serverOrigin || fallbackOrigin;
   const returnOrigin = normalizeClientReturnOrigin(decodedState.returnOrigin, serverOrigin);
