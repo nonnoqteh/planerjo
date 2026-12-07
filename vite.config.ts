@@ -15,7 +15,14 @@ export default defineConfig(({ mode }) => ({
     VitePWA({
       disable: mode === 'android',
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'push-sw.js'],
+      includeAssets: [
+        'icon.svg',
+        'icon-192.png',
+        'icon-512.png',
+        'planerjo-logo-fa.svg',
+        'planerjo-logo-fa.png',
+        'push-sw.js',
+      ],
       workbox: {
         importScripts: ['/push-sw.js'],
         navigateFallbackDenylist: [/^\/api\//],
@@ -36,6 +43,18 @@ export default defineConfig(({ mode }) => ({
             src: 'icon.svg',
             sizes: 'any',
             type: 'image/svg+xml',
+            purpose: 'any maskable'
+          },
+          {
+            src: 'icon-192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any maskable'
+          },
+          {
+            src: 'icon-512.png',
+            sizes: '512x512',
+            type: 'image/png',
             purpose: 'any maskable'
           }
         ]

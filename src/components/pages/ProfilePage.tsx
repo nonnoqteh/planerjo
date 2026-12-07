@@ -1135,6 +1135,32 @@ export const ProfilePage: React.FC = () => {
 
         {/* Project Description, Author & Special Thanks */}
         <div className="mt-4 space-y-3 rounded-2xl border border-[#D9D9D9] bg-[#f4f4f4] p-4 dark:border-white/[0.07] dark:bg-[#262626]/60">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D9D9D9] bg-[#141414] p-3 dark:border-white/[0.08]">
+            <img
+              src="/planerjo-logo-fa.svg"
+              alt="لوگوی رسمی فارسی پلنرجو"
+              className="h-14 w-auto rounded-xl object-contain sm:h-16"
+            />
+            <div className="flex flex-wrap items-center gap-1.5">
+              <a
+                href="/planerjo-logo-fa.svg"
+                download="planerjo-logo-fa.svg"
+                className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/10 px-2.5 py-1.5 text-[10px] font-bold text-white transition hover:bg-white/20"
+              >
+                <Download className="h-3 w-3" />
+                <span>SVG</span>
+              </a>
+              <a
+                href="/planerjo-logo-fa.png"
+                download="planerjo-logo-fa.png"
+                className="inline-flex items-center gap-1 rounded-xl bg-white px-2.5 py-1.5 text-[10px] font-bold text-[#0B0B0B] transition hover:bg-[#D9D9D9]"
+              >
+                <Download className="h-3 w-3" />
+                <span>PNG</span>
+              </a>
+            </div>
+          </div>
+
           <p className="text-xs leading-relaxed text-[#1A1A1A] dark:text-[#D9D9D9]">
             <strong className="font-bold text-[#0B0B0B] dark:text-white">پلنرجو (Planerjo)</strong>{' '}
             یک دستیار و برنامه‌ریز هوشمند ویژه دانشجویان است که مدیریت تایم‌تیبل هفتگی و تقویم شمسی، اتصال مستقیم کارها به کلاس‌ها، تایمر تمرکز پومودورو، شمارنده غیبت، شبیه‌ساز معدل، اشتراک‌گذاری یک‌کلیکی برنامه با هم‌کلاسی‌ها و ورود سریع با گوگل و گیت‌هاب را با همگام‌سازی ابری بین وب، PWA و اپلیکیشن اندروید فراهم می‌کند.
