@@ -1194,6 +1194,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 className={`pj-hero-copy ${mode === 'signin' ? 'active' : ''}`}
                 aria-hidden={mode !== 'signin'}
               >
+                <PlanerjoLogo
+                  variant="wordmark"
+                  className="mx-auto mb-2.5 h-12 w-auto text-white/95"
+                />
                 <h1>{t.welcome}</h1>
                 <p>{t.welcomeText}</p>
                 <button
@@ -1209,6 +1213,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 className={`pj-hero-copy ${mode === 'signup' ? 'active' : ''}`}
                 aria-hidden={mode !== 'signup'}
               >
+                <PlanerjoLogo
+                  variant="wordmark"
+                  className="mx-auto mb-2.5 h-12 w-auto text-white/95"
+                />
                 <h1>
                   {oauthPending
                     ? t.oauthCompleteTitle
