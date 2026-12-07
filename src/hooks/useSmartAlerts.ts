@@ -91,17 +91,25 @@ export function useSmartAlerts() {
         if (!exam.examDate) return;
         const [y, m, d] = exam.examDate.split('-').map(Number);
         const [hh, mm] = (exam.examTime || '09:00').split(':').map(Number);
-        const examMs = new Date(
+        const nowObj = new Date(nowMs);
+        const examDateObj = new Date(
           y,
           (m || 1) - 1,
           d || 1,
           Number.isFinite(hh) ? hh : 9,
           Number.isFinite(mm) ? mm : 0,
           0
-        ).getTime();
+        );
+        const examMs = examDateObj.getTime();
         const diffMinutes = (examMs - nowMs) / 60_000;
 
-        if (diffMinutes < -10) return;
+        if (!Number.isFinite(diffMinutes) || diffMinutes < -10) return;
+
+        const isSameDay =
+          nowObj.getFullYear() === examDateObj.getFullYear() &&
+          nowObj.getMonth() === examDateObj.getMonth() &&
+          nowObj.getDate() === examDateObj.getDate();
+        const dayWord = isSameDay ? 'امروز' : 'فردا';
 
         const stages: {
           key: '1day' | '1hour' | '15min';
@@ -113,7 +121,7 @@ export function useSmartAlerts() {
             key: '1day',
             minBefore: 60,
             maxBefore: 24 * 60,
-            text: `فردا امتحان «${exam.title}» ساعت ${exam.examTime || '09:00'} داری! مرور یادت نره 📚`,
+            text: `${dayWord} امتحان «${exam.title}» ساعت ${exam.examTime || '09:00'} داری! مرور یادت نره 📚`,
           },
           {
             key: '1hour',

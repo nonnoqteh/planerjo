@@ -15,6 +15,7 @@ export const QuickAddBar: React.FC<QuickAddBarProps> = ({
   const { courses } = useTimetable();
   const { addTask } = useTasks();
   const [text, setText] = useState('');
+  const [justAddedTitle, setJustAddedTitle] = useState<string | null>(null);
 
   const parsed = useMemo(() => {
     if (!text.trim()) return null;
@@ -25,8 +26,9 @@ export const QuickAddBar: React.FC<QuickAddBarProps> = ({
     e.preventDefault();
     if (!parsed || !parsed.title.trim()) return;
 
+    const addedTitle = parsed.title.trim();
     addTask({
-      title: parsed.title,
+      title: addedTitle,
       dueDate: parsed.dueDate,
       dueTime: parsed.dueTime,
       priority: parsed.priority,
@@ -35,6 +37,10 @@ export const QuickAddBar: React.FC<QuickAddBarProps> = ({
       reminderMinutesBefore: 10,
     });
     setText('');
+    setJustAddedTitle(addedTitle);
+    window.setTimeout(() => {
+      setJustAddedTitle((prev) => (prev === addedTitle ? null : prev));
+    }, 2800);
   };
 
   return (
@@ -90,6 +96,17 @@ export const QuickAddBar: React.FC<QuickAddBarProps> = ({
               اولویت زیاد
             </span>
           )}
+        </div>
+      )}
+
+      {!parsed && justAddedTitle && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="mt-2.5 flex items-center gap-1.5 border-t border-[#D9D9D9]/70 pt-2 text-[11px] font-bold text-[#0B0B0B] dark:border-white/[0.07] dark:text-[#FFFFFF]"
+        >
+          <span>✓</span>
+          <span>کار «{justAddedTitle}» اضافه شد</span>
         </div>
       )}
     </form>

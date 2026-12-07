@@ -36,6 +36,27 @@ const ADMIN_PASSWORD = rawAdminPassword || 'dev-admin-password-change-me';
 const CORS_ORIGIN = process.env.CORS_ORIGIN || '*';
 const CAPACITOR_ORIGINS = ['capacitor://localhost', 'https://localhost', 'http://localhost'];
 
+function normalizeDigits(value) {
+  return String(value ?? '')
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776))
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632));
+}
+
+function parseSafeSemester(value, fallback = 1) {
+  const num = Number(normalizeDigits(value));
+  if (!Number.isFinite(num)) return fallback;
+  return Math.max(1, Math.min(20, Math.trunc(num)));
+}
+
+function safeParseJsonArray(raw) {
+  try {
+    const parsed = JSON.parse(raw || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 app.use(
   cors({
     origin:
@@ -103,7 +124,11 @@ app.post('/api/auth/signup', async (req, res) => {
     }
 
     const normalizedEmail = String(email).trim().toLowerCase();
-    const normalizedPhone = String(phone).trim();
+    const normalizedPhone = normalizeDigits(phone).trim();
+
+    if (!normalizedPhone) {
+      return res.status(400).json({ error: 'شماره موبایل الزامی است.' });
+    }
 
     const existing = db
       .prepare('SELECT id FROM users WHERE lower(email) = ? OR phone = ?')
@@ -137,7 +162,7 @@ app.post('/api/auth/signup', async (req, res) => {
       String(university || 'دانشگاه').trim(),
       String(major || 'نامشخص').trim(),
       String(degree || 'کارشناسی'),
-      Number(semester || 1),
+      parseSafeSemester(semester, 1),
       String(avatarColor || 'indigo'),
       cleanGender,
       createdAt
@@ -160,9 +185,10 @@ app.post('/api/auth/signin', async (req, res) => {
     }
 
     const clean = String(identifier).trim();
+    const normalizedPhoneLookup = normalizeDigits(clean);
     const row = db
       .prepare('SELECT * FROM users WHERE lower(email) = ? OR phone = ?')
-      .get(clean.toLowerCase(), clean);
+      .get(clean.toLowerCase(), normalizedPhoneLookup);
 
     if (!row) {
       return res.status(401).json({ error: 'حساب کاربری با این مشخصات یافت نشد.' });
@@ -214,7 +240,8 @@ app.put('/api/auth/profile', authMiddleware, (req, res) => {
       firstName !== undefined ? String(firstName).trim() : existing.first_name;
     const cleanLastName =
       lastName !== undefined ? String(lastName).trim() : existing.last_name;
-    const cleanPhone = phone !== undefined ? String(phone).trim() : existing.phone;
+    const cleanPhone =
+      phone !== undefined ? normalizeDigits(phone).trim() : existing.phone;
 
     if (!cleanFirstName || !cleanLastName) {
       return res.status(400).json({ error: 'نام و نام خانوادگی الزامی است.' });
@@ -252,9 +279,9 @@ app.put('/api/auth/profile', authMiddleware, (req, res) => {
       studentId !== undefined ? (studentId ? String(studentId).trim() : null) : existing.student_id,
       university !== undefined ? String(university).trim() : existing.university,
       major !== undefined ? String(major).trim() : existing.major,
-      degree !== undefined ? String(degree || 'کارشناسی') : existing.degree,
-      semester !== undefined ? Number(semester || 1) : existing.semester,
-      avatarColor !== undefined ? String(avatarColor || 'indigo') : existing.avatar_color,
+      String(degree !== undefined ? String(degree || 'کارشناسی') : existing.degree),
+      semester !== undefined ? parseSafeSemester(semester, existing.semester) : existing.semester,
+      String(avatarColor !== undefined ? String(avatarColor || 'indigo') : existing.avatar_color),
       nextGender,
       bio !== undefined ? (bio ? String(bio).trim() : null) : existing.bio,
       req.userId
@@ -327,15 +354,39 @@ function resolveRequestOrigin(req) {
   return `${protoHeader}://${hostHeader}`;
 }
 
+function isAllowedWebReturnOrigin(candidateOrigin, fallbackOrigin) {
+  if (candidateOrigin === fallbackOrigin) return true;
+  if (CAPACITOR_ORIGINS.includes(candidateOrigin)) return true;
+  try {
+    const parsed = new URL(candidateOrigin);
+    if (/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(parsed.hostname)) {
+      return true;
+    }
+    const configuredPublic = (process.env.OAUTH_PUBLIC_URL || '').trim().replace(/\/+$/, '');
+    if (configuredPublic && candidateOrigin === configuredPublic) return true;
+    if (CORS_ORIGIN && CORS_ORIGIN !== '*') {
+      const allowed = CORS_ORIGIN.split(',').map((s) => s.trim().replace(/\/+$/, ''));
+      if (allowed.includes(candidateOrigin)) return true;
+    }
+    const fallbackUrl = new URL(fallbackOrigin);
+    if (parsed.hostname === fallbackUrl.hostname) return true;
+  } catch {
+    return false;
+  }
+  return false;
+}
+
 function normalizeClientReturnOrigin(rawOrigin, fallbackOrigin) {
   if (!rawOrigin) return fallbackOrigin;
   try {
     const parsed = new URL(String(rawOrigin));
-    if (['http:', 'https:', 'capacitor:'].includes(parsed.protocol)) {
-      return parsed.origin;
-    }
     if (parsed.protocol === 'ir.nonnoqteh.planerjo:' && parsed.hostname === 'oauth') {
       return 'ir.nonnoqteh.planerjo://oauth';
+    }
+    if (['http:', 'https:', 'capacitor:'].includes(parsed.protocol)) {
+      if (isAllowedWebReturnOrigin(parsed.origin, fallbackOrigin)) {
+        return parsed.origin;
+      }
     }
   } catch {
     // ignore invalid origin
@@ -697,10 +748,35 @@ app.get('/api/auth/oauth/:provider/callback', async (req, res) => {
         );
       }
       providerId = String(profile.sub);
+      const emailVerified = profile.email_verified !== false;
       email = String(profile.email).trim().toLowerCase();
       const split = splitDisplayName(profile.name, email.split('@')[0]);
       firstName = String(profile.given_name || split.firstName || '').trim();
       lastName = String(profile.family_name || split.lastName || '').trim();
+
+      let existing = db
+        .prepare('SELECT * FROM users WHERE oauth_provider = ? AND oauth_id = ?')
+        .get(provider, providerId);
+
+      if (!existing && email && emailVerified) {
+        existing = db.prepare('SELECT * FROM users WHERE lower(email) = ?').get(email);
+        if (existing && (!existing.oauth_provider || existing.oauth_provider === provider)) {
+          db.prepare('UPDATE users SET oauth_provider = ?, oauth_id = ? WHERE id = ?').run(
+            provider,
+            providerId,
+            existing.id
+          );
+          existing = db.prepare('SELECT * FROM users WHERE id = ?').get(existing.id);
+        }
+      }
+
+      if (existing) {
+        const token = signToken(existing.id);
+        return sendResult(
+          { status: 'authenticated', token, user: mapUserRow(existing) },
+          returnOrigin
+        );
+      }
     } else {
       const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
         method: 'POST',
@@ -738,51 +814,54 @@ app.get('/api/auth/oauth/:provider/callback', async (req, res) => {
       }
 
       providerId = String(ghUser.id);
-      email = ghUser.email ? String(ghUser.email).trim().toLowerCase() : '';
-      if (!email) {
-        const emailsRes = await fetch('https://api.github.com/user/emails', { headers: ghHeaders });
-        if (emailsRes.ok) {
-          const emailsList = await emailsRes.json();
-          if (Array.isArray(emailsList)) {
-            const preferred =
-              emailsList.find((e) => e.primary && e.verified) ||
-              emailsList.find((e) => e.verified) ||
-              emailsList[0];
-            if (preferred?.email) {
-              email = String(preferred.email).trim().toLowerCase();
-            }
+      let emailVerified = false;
+      email = '';
+      const emailsRes = await fetch('https://api.github.com/user/emails', { headers: ghHeaders });
+      if (emailsRes.ok) {
+        const emailsList = await emailsRes.json();
+        if (Array.isArray(emailsList)) {
+          const verifiedPreferred =
+            emailsList.find((e) => e.primary && e.verified) ||
+            emailsList.find((e) => e.verified);
+          if (verifiedPreferred?.email) {
+            email = String(verifiedPreferred.email).trim().toLowerCase();
+            emailVerified = true;
+          } else if (emailsList[0]?.email) {
+            email = String(emailsList[0].email).trim().toLowerCase();
           }
         }
+      }
+      if (!email && ghUser.email) {
+        email = String(ghUser.email).trim().toLowerCase();
       }
 
       const split = splitDisplayName(ghUser.name, ghUser.login);
       firstName = split.firstName;
       lastName = split.lastName;
-    }
 
-    // Look up existing user by OAuth identity or verified email
-    let existing = db
-      .prepare('SELECT * FROM users WHERE oauth_provider = ? AND oauth_id = ?')
-      .get(provider, providerId);
+      let existing = db
+        .prepare('SELECT * FROM users WHERE oauth_provider = ? AND oauth_id = ?')
+        .get(provider, providerId);
 
-    if (!existing && email) {
-      existing = db.prepare('SELECT * FROM users WHERE lower(email) = ?').get(email);
-      if (existing) {
-        db.prepare('UPDATE users SET oauth_provider = ?, oauth_id = ? WHERE id = ?').run(
-          provider,
-          providerId,
-          existing.id
-        );
-        existing = db.prepare('SELECT * FROM users WHERE id = ?').get(existing.id);
+      if (!existing && email && emailVerified) {
+        existing = db.prepare('SELECT * FROM users WHERE lower(email) = ?').get(email);
+        if (existing && (!existing.oauth_provider || existing.oauth_provider === provider)) {
+          db.prepare('UPDATE users SET oauth_provider = ?, oauth_id = ? WHERE id = ?').run(
+            provider,
+            providerId,
+            existing.id
+          );
+          existing = db.prepare('SELECT * FROM users WHERE id = ?').get(existing.id);
+        }
       }
-    }
 
-    if (existing) {
-      const token = signToken(existing.id);
-      return sendResult(
-        { status: 'authenticated', token, user: mapUserRow(existing) },
-        returnOrigin
-      );
+      if (existing) {
+        const token = signToken(existing.id);
+        return sendResult(
+          { status: 'authenticated', token, user: mapUserRow(existing) },
+          returnOrigin
+        );
+      }
     }
 
     // New user -> generate short-lived onboarding token so user completes student registration
@@ -867,7 +946,7 @@ app.post('/api/auth/oauth/complete', async (req, res) => {
     const cleanEmail = String(decoded.email || submittedEmail || '')
       .trim()
       .toLowerCase();
-    const cleanPhone = String(phone || '').trim();
+    const cleanPhone = normalizeDigits(phone).trim();
 
     if (!cleanFirstName || !cleanLastName || !cleanEmail || !cleanPhone) {
       return res.status(400).json({ error: 'نام، نام خانوادگی، ایمیل و شماره موبایل الزامی هستند.' });
@@ -914,7 +993,7 @@ app.post('/api/auth/oauth/complete', async (req, res) => {
       String(university || 'دانشگاه').trim(),
       String(major || 'نامشخص').trim(),
       String(degree || 'کارشناسی'),
-      Number(semester || 1),
+      parseSafeSemester(semester, 1),
       String(avatarColor || 'indigo'),
       cleanGender,
       decoded.provider,
@@ -978,6 +1057,7 @@ app.get('/api/sync', authMiddleware, (req, res) => {
       location: r.location || undefined,
       notes: r.notes || undefined,
       reminderEnabled: r.reminder_enabled !== 0,
+      isRecurringWeekly: r.is_recurring_weekly !== 0,
     }));
 
   const tasks = db
@@ -1028,10 +1108,29 @@ app.get('/api/sync', authMiddleware, (req, res) => {
 });
 
 function replaceUserRows(table, userId, items, insertFn) {
+  const seen = new Set();
+  const deduped = [];
+  for (const item of items) {
+    if (!item || typeof item !== 'object') {
+      const err = new Error('INVALID_SYNC_ITEM');
+      err.statusCode = 400;
+      throw err;
+    }
+    const id = String(item.id || '').trim();
+    if (!id) {
+      const err = new Error('MISSING_SYNC_ID');
+      err.statusCode = 400;
+      throw err;
+    }
+    if (seen.has(id)) continue;
+    seen.add(id);
+    deduped.push({ ...item, id });
+  }
+
   db.exec('BEGIN');
   try {
     db.prepare(`DELETE FROM ${table} WHERE user_id = ?`).run(userId);
-    for (const item of items) {
+    for (const item of deduped) {
       insertFn(item);
     }
     db.exec('COMMIT');
@@ -1049,6 +1148,9 @@ function handleSyncPut(req, res, fn) {
     fn(req.body.items);
     return res.json({ ok: true });
   } catch (err) {
+    if (err?.statusCode === 400) {
+      return res.status(400).json({ error: 'برخی آیتم‌های همگام‌سازی ساختار معتبر ندارند.' });
+    }
     console.error('sync error:', err);
     return res.status(500).json({ error: 'خطا در همگام‌سازی داده‌ها.' });
   }
@@ -1063,16 +1165,21 @@ app.put('/api/sync/courses', authMiddleware, (req, res) =>
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     );
     replaceUserRows('courses', req.userId, items, (c) => {
+      if (!String(c.name || '').trim()) {
+        const err = new Error('INVALID_COURSE');
+        err.statusCode = 400;
+        throw err;
+      }
       stmt.run(
         c.id,
         req.userId,
-        c.name,
+        String(c.name).trim(),
         c.professor ?? null,
         c.location ?? null,
         c.units ?? null,
-        c.color,
-        c.absences ?? 0,
-        c.maxAbsences ?? 3,
+        String(c.color || 'slate'),
+        Number.isFinite(Number(c.absences)) ? Number(c.absences) : 0,
+        Number.isFinite(Number(c.maxAbsences)) ? Number(c.maxAbsences) : 3,
         c.targetGrade ?? null,
         c.notes ?? null,
         c.link ?? null
@@ -1086,23 +1193,37 @@ app.put('/api/sync/blocks', authMiddleware, (req, res) =>
     const stmt = db.prepare(
       `INSERT INTO timetable_blocks (
         id, user_id, day, start_minutes, end_minutes, title,
-        category, course_id, task_id, location, notes, reminder_enabled
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        category, course_id, task_id, location, notes, reminder_enabled, is_recurring_weekly
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     );
     replaceUserRows('timetable_blocks', req.userId, items, (b) => {
+      const startMins = Number.isFinite(Number(b.startMinutes)) ? Number(b.startMinutes) : 480;
+      const endMins = Number.isFinite(Number(b.endMinutes)) ? Number(b.endMinutes) : 540;
+      if (
+        !String(b.day || '').trim() ||
+        !String(b.title || '').trim() ||
+        startMins < 0 ||
+        endMins > 1440 ||
+        startMins >= endMins
+      ) {
+        const err = new Error('INVALID_BLOCK');
+        err.statusCode = 400;
+        throw err;
+      }
       stmt.run(
         b.id,
         req.userId,
-        b.day,
-        b.startMinutes,
-        b.endMinutes,
-        b.title,
-        b.category,
+        String(b.day),
+        startMins,
+        endMins,
+        String(b.title).trim(),
+        String(b.category || 'class'),
         b.courseId ?? null,
         b.taskId ?? null,
         b.location ?? null,
         b.notes ?? null,
-        b.reminderEnabled === false ? 0 : 1
+        b.reminderEnabled === false ? 0 : 1,
+        b.isRecurringWeekly === false ? 0 : 1
       );
     });
   })
@@ -1118,17 +1239,22 @@ app.put('/api/sync/tasks', authMiddleware, (req, res) =>
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     );
     replaceUserRows('tasks', req.userId, items, (t) => {
+      if (!String(t.title || '').trim()) {
+        const err = new Error('INVALID_TASK');
+        err.statusCode = 400;
+        throw err;
+      }
       stmt.run(
         t.id,
         req.userId,
-        t.title,
+        String(t.title).trim(),
         t.description ?? null,
         t.courseId ?? null,
         t.priority || 'medium',
         t.dueDate ?? '',
         t.dueTime ?? null,
         t.reminderEnabled ? 1 : 0,
-        t.reminderMinutesBefore ?? 10,
+        Number.isFinite(Number(t.reminderMinutesBefore)) ? Number(t.reminderMinutesBefore) : 10,
         t.reminderFired ? 1 : 0,
         t.recurrence ?? 'none',
         t.subtasks ? JSON.stringify(t.subtasks) : null,
@@ -1148,12 +1274,17 @@ app.put('/api/sync/exams', authMiddleware, (req, res) =>
       ) VALUES (?, ?, ?, ?, ?, ?, ?)`
     );
     replaceUserRows('exams', req.userId, items, (e) => {
+      if (!String(e.title || '').trim() || !String(e.examDate || '').trim()) {
+        const err = new Error('INVALID_EXAM');
+        err.statusCode = 400;
+        throw err;
+      }
       stmt.run(
         e.id,
         req.userId,
-        e.title,
+        String(e.title).trim(),
         e.courseId ?? null,
-        e.examDate,
+        String(e.examDate),
         e.examTime ?? null,
         e.location ?? null
       );
@@ -1169,13 +1300,19 @@ app.put('/api/sync/sessions', authMiddleware, (req, res) =>
       ) VALUES (?, ?, ?, ?, ?, ?)`
     );
     replaceUserRows('study_sessions', req.userId, items, (s) => {
+      const dur = Number(s.durationMinutes);
+      if (!Number.isFinite(dur) || dur <= 0 || !String(s.completedAt || '').trim()) {
+        const err = new Error('INVALID_SESSION');
+        err.statusCode = 400;
+        throw err;
+      }
       stmt.run(
         s.id,
         req.userId,
-        s.durationMinutes,
+        Math.trunc(dur),
         s.courseId ?? null,
         s.taskId ?? null,
-        s.completedAt
+        String(s.completedAt)
       );
     });
   })
@@ -1258,7 +1395,7 @@ function adminMiddleware(req, res, next) {
         name: row.name,
         username: row.username,
         role: 'admin',
-        permissions: JSON.parse(row.permissions_json || '[]'),
+        permissions: safeParseJsonArray(row.permissions_json),
       };
       return next();
     }
@@ -1334,7 +1471,7 @@ app.post('/api/admin/login', async (req, res) => {
       name: row.name,
       username: row.username,
       role: 'admin',
-      permissions: JSON.parse(row.permissions_json || '[]'),
+      permissions: safeParseJsonArray(row.permissions_json),
     };
     const token = jwt.sign({ role: 'admin', adminId: row.id }, JWT_SECRET, {
       expiresIn: '12h',
@@ -1435,7 +1572,7 @@ app.put('/api/admin/users/:id', adminMiddleware, requirePermission('manage_users
     const { firstName, lastName, phone, university, major, degree, semester } = req.body || {};
     const resolvedFirstName = String(firstName ?? existing.first_name).trim();
     const resolvedLastName = String(lastName ?? existing.last_name).trim();
-    const resolvedPhone = String(phone ?? existing.phone).trim();
+    const resolvedPhone = normalizeDigits(phone ?? existing.phone).trim();
 
     if (!resolvedFirstName || !resolvedLastName || !resolvedPhone) {
       return res.status(400).json({ error: 'نام، نام خانوادگی و شماره موبایل الزامی است.' });
@@ -1457,7 +1594,7 @@ app.put('/api/admin/users/:id', adminMiddleware, requirePermission('manage_users
       String(university ?? existing.university).trim(),
       String(major ?? existing.major).trim(),
       String(degree ?? existing.degree),
-      Number(semester ?? existing.semester),
+      parseSafeSemester(semester ?? existing.semester, existing.semester),
       req.params.id
     );
 
@@ -1562,7 +1699,7 @@ app.get('/api/admin/admins', adminMiddleware, requireSuperAdmin, (_req, res) => 
       name: r.name,
       username: r.username,
       role: r.role,
-      permissions: JSON.parse(r.permissions_json || '[]'),
+      permissions: safeParseJsonArray(r.permissions_json),
       isActive: Boolean(r.is_active),
       createdAt: r.created_at,
     })),
@@ -1619,7 +1756,7 @@ app.put('/api/admin/admins/:id', adminMiddleware, requireSuperAdmin, async (req,
 
     const perms = Array.isArray(permissions)
       ? permissions.filter((p) => ALL_ADMIN_PERMISSIONS.includes(p))
-      : JSON.parse(row.permissions_json || '[]');
+      : safeParseJsonArray(row.permissions_json);
     const nextActive = typeof isActive === 'boolean' ? (isActive ? 1 : 0) : row.is_active;
 
     db.prepare(
@@ -1678,6 +1815,7 @@ const BACKUP_TABLES = [
   'announcements',
   'audit_logs',
   'push_subscriptions',
+  'push_sent_log',
 ];
 
 app.get('/api/admin/backup', adminMiddleware, requireSuperAdmin, (_req, res) => {
@@ -1710,7 +1848,7 @@ app.post('/api/admin/restore', adminMiddleware, requireSuperAdmin, (req, res) =>
     }
 
     const counts = {};
-    db.exec('PRAGMA foreign_keys = OFF; BEGIN;');
+    db.exec('PRAGMA foreign_keys = ON; BEGIN;');
     try {
       if (mode === 'replace') {
         for (const table of [...BACKUP_TABLES].reverse()) {
@@ -1738,14 +1876,22 @@ app.post('/api/admin/restore', adminMiddleware, requireSuperAdmin, (req, res) =>
         for (const row of rows) {
           if (!row || typeof row !== 'object') continue;
           const values = tableCols.map((col) => (row[col] === undefined ? null : row[col]));
-          const info = stmt.run(...values);
-          if (info.changes > 0) counts[table] += 1;
+          try {
+            const info = stmt.run(...values);
+            if (info.changes > 0) counts[table] += 1;
+          } catch (rowErr) {
+            if (mode === 'merge') {
+              // Skip orphaned foreign-key rows safely during merge
+              continue;
+            }
+            throw rowErr;
+          }
         }
       }
 
-      db.exec('COMMIT; PRAGMA foreign_keys = ON;');
+      db.exec('COMMIT;');
     } catch (innerErr) {
-      db.exec('ROLLBACK; PRAGMA foreign_keys = ON;');
+      db.exec('ROLLBACK;');
       throw innerErr;
     }
 
@@ -1821,10 +1967,11 @@ function readAndroidReleaseMeta() {
       return null;
     }
     const raw = JSON.parse(fs.readFileSync(ANDROID_RELEASE_META_PATH, 'utf8'));
-    if (!raw || !raw.versionCode || !raw.versionName) return null;
+    const code = Number(raw?.versionCode);
+    if (!raw || !Number.isInteger(code) || code < 1 || !raw.versionName) return null;
     const stat = fs.statSync(ANDROID_RELEASE_APK_PATH);
     return {
-      versionCode: Number(raw.versionCode),
+      versionCode: code,
       versionName: String(raw.versionName),
       releaseNotes: String(raw.releaseNotes || ''),
       fileName: String(raw.fileName || `planerjo-v${raw.versionName}.apk`),

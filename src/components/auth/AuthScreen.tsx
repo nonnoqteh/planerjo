@@ -543,6 +543,18 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
+  // Close modal dialog on Escape key
+  useEffect(() => {
+    if (!activeDialog) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveDialog(null);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [activeDialog]);
+
   // Keep native `inert` synchronized on panels (matching template line 970)
   useEffect(() => {
     if (signinPanelRef.current) {
@@ -722,16 +734,20 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       return;
     }
 
+    const cleanIdentifier = identifier.includes('@')
+      ? identifier.trim()
+      : normalizeDigits(identifier).trim();
+
     try {
       if (rememberMe) {
-        window.localStorage.setItem(REMEMBER_ID_KEY, identifier.trim());
+        window.localStorage.setItem(REMEMBER_ID_KEY, cleanIdentifier);
       } else {
         window.localStorage.removeItem(REMEMBER_ID_KEY);
       }
     } catch {}
 
     setIsSubmitting(true);
-    const res = await signIn(identifier, loginPassword);
+    const res = await signIn(cleanIdentifier, loginPassword);
     setIsSubmitting(false);
     if (!res.ok) {
       setError(res.error ?? t.errLoginFailed);
@@ -1538,7 +1554,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     <>
                       {renderGenderToggle()}
 
-                      <div className="grid grid-cols-2 gap-2.5">
+                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                         <div>
                           <label className="mb-1 block text-xs font-semibold">{t.firstName}</label>
                           <div className="pj-input-box">
@@ -1565,7 +1581,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-2.5">
+                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                         <div>
                           <label className="mb-1 block text-xs font-semibold">{t.emailLabel}</label>
                           <div className="pj-input-box">
@@ -1609,7 +1625,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       {renderOAuthButtons('mt-0')}
                       {renderGenderToggle()}
 
-                      <div className="grid grid-cols-2 gap-2.5">
+                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                         <div>
                           <label className="mb-1 block text-xs font-semibold">{t.firstName}</label>
                           <div className="pj-input-box">
@@ -1636,7 +1652,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-2.5">
+                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                         <div>
                           <label className="mb-1 block text-xs font-semibold">{t.emailLabel}</label>
                           <div className="pj-input-box">
@@ -1668,7 +1684,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-2.5">
+                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                         <div>
                           <label className="mb-1 block text-xs font-semibold">
                             {t.passwordLabel}

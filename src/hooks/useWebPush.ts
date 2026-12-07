@@ -58,8 +58,16 @@ export function useWebPush() {
       try {
         const reg = await navigator.serviceWorker.ready;
         const existing = await reg.pushManager.getSubscription();
+        if (!existing) {
+          if (!cancelled) {
+            setIsSubscribed(false);
+            setPermission(Notification.permission);
+          }
+          return;
+        }
+        const statusRes = await apiRequest<{ subscribed?: boolean }>('/api/push/status');
         if (!cancelled) {
-          setIsSubscribed(Boolean(existing));
+          setIsSubscribed(Boolean(statusRes.ok && statusRes.data?.subscribed));
           setPermission(Notification.permission);
         }
       } catch {
@@ -70,7 +78,7 @@ export function useWebPush() {
     return () => {
       cancelled = true;
     };
-  }, [supported, isGuest]);
+  }, [supported, isGuest, user?.id]);
 
   const subscribe = useCallback(async () => {
     setMessage(null);

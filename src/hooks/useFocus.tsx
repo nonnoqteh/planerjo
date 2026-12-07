@@ -108,27 +108,59 @@ export const FocusProvider: React.FC<{ children: React.ReactNode }> = ({
   const [isRunning, setIsRunning] = useState(false);
   const [selectedCourseId, setSelectedCourseId] = useState('');
   const [selectedTaskId, setSelectedTaskId] = useState('');
-  const skipNextSyncRef = useRef(true);
   const activeExamsKeyRef = useRef(examsKey);
   const activeSessionsKeyRef = useRef(sessionsKey);
+  const lastExamsSnapshotRef = useRef(JSON.stringify(exams));
+  const lastSessionsSnapshotRef = useRef(JSON.stringify(sessions));
+  const awaitingSyncRef = useRef(Boolean(user && !user.isGuest));
+  const dirtyBeforeSyncRef = useRef({ exams: false, sessions: false });
   const targetEndTimeRef = useRef<number | null>(null);
   const completedGuardRef = useRef(false);
   const secondsLeftRef = useRef(secondsLeft);
   secondsLeftRef.current = secondsLeft;
 
   useEffect(() => {
+    try {
+      const saved = Number(window.localStorage.getItem(focusDurKey));
+      const nextMinutes = Number.isFinite(saved) && saved >= 5 && saved <= 180 ? saved : 25;
+      setFocusMinutesState(nextMinutes);
+      if (!isRunning && mode === 'focus') {
+        setSecondsLeft(nextMinutes * 60);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [focusDurKey]);
+
+  useEffect(() => {
     let cancelled = false;
-    skipNextSyncRef.current = true;
-    setExams(readList<ExamItem>(examsKey));
-    setSessions(readList<StudySession>(sessionsKey));
+    const localExams = readList<ExamItem>(examsKey);
+    const localSessions = readList<StudySession>(sessionsKey);
+    lastExamsSnapshotRef.current = JSON.stringify(localExams);
+    lastSessionsSnapshotRef.current = JSON.stringify(localSessions);
+    dirtyBeforeSyncRef.current = { exams: false, sessions: false };
+    awaitingSyncRef.current = Boolean(user && !user.isGuest);
+    setExams(localExams);
+    setSessions(localSessions);
 
     if (user && !user.isGuest) {
       void apiRequest<{ exams: ExamItem[]; sessions: StudySession[] }>('/api/sync').then(
         (res) => {
-          if (!cancelled && res.ok && res.data) {
-            skipNextSyncRef.current = true;
-            setExams(res.data.exams);
-            setSessions(res.data.sessions);
+          if (cancelled) return;
+          awaitingSyncRef.current = false;
+          if (res.ok && res.data) {
+            if (!dirtyBeforeSyncRef.current.exams) {
+              lastExamsSnapshotRef.current = JSON.stringify(res.data.exams);
+              setExams(res.data.exams);
+            } else {
+              void syncResourceToServer('exams', readList<ExamItem>(examsKey));
+            }
+            if (!dirtyBeforeSyncRef.current.sessions) {
+              lastSessionsSnapshotRef.current = JSON.stringify(res.data.sessions);
+              setSessions(res.data.sessions);
+            } else {
+              void syncResourceToServer('sessions', readList<StudySession>(sessionsKey));
+            }
           }
         }
       );
@@ -144,13 +176,19 @@ export const FocusProvider: React.FC<{ children: React.ReactNode }> = ({
       activeExamsKeyRef.current = examsKey;
       return;
     }
+    const serialized = JSON.stringify(exams);
     try {
-      window.localStorage.setItem(examsKey, JSON.stringify(exams));
+      window.localStorage.setItem(examsKey, serialized);
     } catch {
       // Ignore storage errors
     }
-    if (skipNextSyncRef.current) return;
+    if (serialized === lastExamsSnapshotRef.current) return;
+    lastExamsSnapshotRef.current = serialized;
     if (user && !user.isGuest) {
+      if (awaitingSyncRef.current) {
+        dirtyBeforeSyncRef.current.exams = true;
+        return;
+      }
       void syncResourceToServer('exams', exams);
     }
   }, [exams, examsKey, user?.id, user?.isGuest]);
@@ -160,16 +198,19 @@ export const FocusProvider: React.FC<{ children: React.ReactNode }> = ({
       activeSessionsKeyRef.current = sessionsKey;
       return;
     }
+    const serialized = JSON.stringify(sessions);
     try {
-      window.localStorage.setItem(sessionsKey, JSON.stringify(sessions));
+      window.localStorage.setItem(sessionsKey, serialized);
     } catch {
       // Ignore storage errors
     }
-    if (skipNextSyncRef.current) {
-      skipNextSyncRef.current = false;
-      return;
-    }
+    if (serialized === lastSessionsSnapshotRef.current) return;
+    lastSessionsSnapshotRef.current = serialized;
     if (user && !user.isGuest) {
+      if (awaitingSyncRef.current) {
+        dirtyBeforeSyncRef.current.sessions = true;
+        return;
+      }
       void syncResourceToServer('sessions', sessions);
     }
   }, [sessions, sessionsKey, user?.id, user?.isGuest]);
@@ -335,8 +376,11 @@ export function useFocus(): FocusContextValue {
 }
 
 export function getDaysUntil(dateStr: string): number {
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return 0;
   const [y, m, d] = dateStr.split('-').map(Number);
-  const target = new Date(y, (m || 1) - 1, d || 1);
+  if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)) return 0;
+  const target = new Date(y, m - 1, d);
+  if (Number.isNaN(target.getTime())) return 0;
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   return Math.round((target.getTime() - today.getTime()) / (24 * 3600_000));

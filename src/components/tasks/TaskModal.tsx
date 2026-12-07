@@ -78,6 +78,15 @@ export const TaskModal: React.FC<TaskModalProps> = ({
     }
   }, [isOpen, editingTask]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleToggleReminder = async () => {
@@ -155,6 +164,9 @@ export const TaskModal: React.FC<TaskModalProps> = ({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={editingTask ? 'ویرایش کار' : 'تعریف کار جدید'}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -373,8 +385,8 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                 <span
                   className={`block h-5 w-5 rounded-full shadow transition-transform ${
                     reminderEnabled
-                      ? '-translate-x-5.5 bg-white dark:bg-[#0B0B0B]'
-                      : '-translate-x-0.5 bg-white'
+                      ? 'rtl:-translate-x-5.5 ltr:translate-x-5.5 bg-white dark:bg-[#0B0B0B]'
+                      : 'rtl:-translate-x-0.5 ltr:translate-x-0.5 bg-white'
                   }`}
                 />
               </button>

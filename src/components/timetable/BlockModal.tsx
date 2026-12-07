@@ -136,6 +136,15 @@ export const BlockModal: React.FC<BlockModalProps> = ({
     }
   }, [isOpen, editingBlock, initialTask, initialDay, initialStartMinutes]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleCourseSelect = (nextCourseId: string) => {
@@ -194,6 +203,9 @@ export const BlockModal: React.FC<BlockModalProps> = ({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={editingBlock ? 'ویرایش برنامه زمانی' : 'افزودن برنامه جدید'}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

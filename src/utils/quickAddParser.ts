@@ -37,14 +37,19 @@ function addDaysToDateStr(baseDateStr: string, days: number): string {
 
 const PERSIAN_WEEKDAY_MAP: { keyword: string; jsDay: number }[] = [
   { keyword: 'یک‌شنبه', jsDay: 0 },
+  { keyword: 'یک شنبه', jsDay: 0 },
   { keyword: 'یکشنبه', jsDay: 0 },
   { keyword: 'دو‌شنبه', jsDay: 1 },
+  { keyword: 'دو شنبه', jsDay: 1 },
   { keyword: 'دوشنبه', jsDay: 1 },
   { keyword: 'سه‌شنبه', jsDay: 2 },
   { keyword: 'سه شنبه', jsDay: 2 },
+  { keyword: 'سهشنبه', jsDay: 2 },
   { keyword: 'چهار‌شنبه', jsDay: 3 },
+  { keyword: 'چهار شنبه', jsDay: 3 },
   { keyword: 'چهارشنبه', jsDay: 3 },
   { keyword: 'پنج‌شنبه', jsDay: 4 },
+  { keyword: 'پنج شنبه', jsDay: 4 },
   { keyword: 'پنجشنبه', jsDay: 4 },
   { keyword: 'جمعه', jsDay: 5 },
   { keyword: 'شنبه', jsDay: 6 },
@@ -63,10 +68,10 @@ export function parseQuickAddText(
   let dueTime: string | undefined;
   let priority: TaskPriority = 'medium';
 
-  // 1. Detect priority keywords
-  if (/(?:^|\s)(خیلی مهم|فوری|مهم)(?=\s|$)/.test(text)) {
+  // 1. Detect priority keywords (with or without leading `!`)
+  if (/(?:^|\s)!?(خیلی مهم|فوری|مهم)(?=\s|$)/.test(text)) {
     priority = 'high';
-    text = text.replace(/(?:^|\s)(خیلی مهم|فوری|مهم)(?=\s|$)/g, ' ').trim();
+    text = text.replace(/(?:^|\s)!?(خیلی مهم|فوری|مهم)(?=\s|$)/g, ' ').trim();
   }
 
   // 2. Detect relative dates, Persian month dates (e.g. "20 آذر"), or weekdays
@@ -145,9 +150,10 @@ export function parseQuickAddText(
   const cleanTitle = text.replace(/\s+/g, ' ').trim();
 
   // 5. Match course name if mentioned in the text
-  const matchedCourse = courses.find((c) =>
-    cleanTitle.toLowerCase().includes(toEnglishDigits(c.name).toLowerCase())
-  );
+  const normalizePersian = (s: string) =>
+    toEnglishDigits(s).replace(/ي/g, 'ی').replace(/ك/g, 'ک').toLowerCase();
+  const lowerTitle = cleanTitle.toLowerCase();
+  const matchedCourse = courses.find((c) => lowerTitle.includes(normalizePersian(c.name)));
 
   return {
     title: cleanTitle,

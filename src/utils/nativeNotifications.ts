@@ -202,7 +202,9 @@ async function runNativeAndroidSync(
           });
         }
       } else {
-        const leadMs = Math.max(1, task.reminderMinutesBefore || 15) * 60 * 1000;
+        const rawLead = task.reminderMinutesBefore;
+        const leadMinutes = typeof rawLead === 'number' && Number.isFinite(rawLead) ? Math.max(0, rawLead) : 15;
+        const leadMs = leadMinutes * 60 * 1000;
         const fireAtMs = target.getTime() - leadMs;
         if (fireAtMs > nowMs + 5000) {
           notifications.push({

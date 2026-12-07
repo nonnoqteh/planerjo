@@ -215,13 +215,13 @@ async function runScheduledPushCheck() {
         ) {
           const key = `exam:${exam.id}:${exam.exam_date}:${exam.exam_time || ''}:${st.key}`;
           if (alreadySent(userId, key)) continue;
-          markSent(userId, key);
-          await sendPayloadToUser(userId, {
+          const sent = await sendPayloadToUser(userId, {
             title: `یادآور امتحان (${st.label}) 🎓`,
             body: `${exam.title}${exam.location ? ` • مکان: ${exam.location}` : ''}`,
             tag: key,
             url: '/',
           });
+          if (sent > 0) markSent(userId, key);
         }
       }
     }
@@ -249,27 +249,28 @@ async function runScheduledPushCheck() {
           ) {
             const key = `task:${task.id}:${task.due_date}:${task.due_time || ''}:${st.key}`;
             if (alreadySent(userId, key)) continue;
-            markSent(userId, key);
-            await sendPayloadToUser(userId, {
+            const sent = await sendPayloadToUser(userId, {
               title: `یادآور کار (${st.label}) 📝`,
               body: task.title,
               tag: key,
               url: '/',
             });
+            if (sent > 0) markSent(userId, key);
           }
         }
       } else {
-        const lead = Math.max(1, Number(task.reminder_minutes_before || 15));
-        if (diffMinutes <= lead && diffMinutes >= Math.max(0, lead - 5)) {
+        const rawLead = Number(task.reminder_minutes_before);
+        const lead = Number.isFinite(rawLead) ? Math.max(0, rawLead) : 15;
+        if (diffMinutes <= lead && diffMinutes >= Math.max(-1, lead - 5)) {
           const key = `task:${task.id}:${task.due_date}:${task.due_time || ''}:${lead}m`;
           if (alreadySent(userId, key)) continue;
-          markSent(userId, key);
-          await sendPayloadToUser(userId, {
+          const sent = await sendPayloadToUser(userId, {
             title: 'یادآور انجام کار ⏰',
             body: task.title,
             tag: key,
             url: '/',
           });
+          if (sent > 0) markSent(userId, key);
         }
       }
     }
@@ -294,13 +295,13 @@ async function runScheduledPushCheck() {
         ) {
           const key = `block:${blk.id}:${dateStr}:${st.key}`;
           if (alreadySent(userId, key)) continue;
-          markSent(userId, key);
-          await sendPayloadToUser(userId, {
+          const sent = await sendPayloadToUser(userId, {
             title: `شروع برنامه (${st.label}) 📅`,
             body: `${blk.title}${blk.location ? ` • ${blk.location}` : ''}`,
             tag: key,
             url: '/',
           });
+          if (sent > 0) markSent(userId, key);
         }
       }
     }

@@ -94,7 +94,7 @@ export const JalaliDatePicker: React.FC<JalaliDatePickerProps> = ({
       </button>
 
       {open && (
-        <div className="animate-modal-pop absolute right-0 top-full z-50 mt-1.5 w-72 rounded-2xl border border-[#D9D9D9] bg-[#FFFFFF] p-3.5 shadow-[0_12px_36px_-8px_rgba(11,11,11,0.16)] dark:border-white/[0.07] dark:bg-[#1A1A1A] dark:shadow-[0_16px_40px_-8px_rgba(0,0,0,0.65)]">
+        <div className="animate-modal-pop absolute start-0 top-full z-50 mt-1.5 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-[#D9D9D9] bg-[#FFFFFF] p-3.5 shadow-[0_12px_36px_-8px_rgba(11,11,11,0.16)] dark:border-white/[0.07] dark:bg-[#1A1A1A] dark:shadow-[0_16px_40px_-8px_rgba(0,0,0,0.65)]">
           {/* Header */}
           <div className="mb-2.5 flex items-center justify-between">
             <button

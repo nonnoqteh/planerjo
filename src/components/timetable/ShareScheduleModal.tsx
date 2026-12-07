@@ -54,6 +54,7 @@ export const ShareScheduleModal: React.FC<ShareScheduleModalProps> = ({
     if (!isOpen) return;
     setCopiedType(null);
     setImportResult(null);
+    setSelectedShareCourseId('all');
     if (initialImportCode) {
       setTab('import');
       setImportInput(initialImportCode);
@@ -61,7 +62,12 @@ export const ShareScheduleModal: React.FC<ShareScheduleModalProps> = ({
       setTab(initialTab);
       setImportInput('');
     }
-  }, [isOpen, initialImportCode, initialTab]);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, initialImportCode, initialTab, onClose]);
 
   const shareCourses = useMemo(
     () =>
@@ -165,6 +171,9 @@ export const ShareScheduleModal: React.FC<ShareScheduleModalProps> = ({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="اشتراک‌گذاری برنامه با هم‌کلاسی‌ها"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -308,7 +317,7 @@ export const ShareScheduleModal: React.FC<ShareScheduleModalProps> = ({
                 >
                   {copiedType === 'link' ? (
                     <>
-                      <Check className="h-4 w-4 text-[#0B0B0B]" />
+                      <Check className="h-4 w-4 text-[#0B0B0B] dark:text-white" />
                       <span>لینک کپی شد!</span>
                     </>
                   ) : (
@@ -326,7 +335,7 @@ export const ShareScheduleModal: React.FC<ShareScheduleModalProps> = ({
                 >
                   {copiedType === 'code' ? (
                     <>
-                      <Check className="h-4 w-4 text-[#0B0B0B]" />
+                      <Check className="h-4 w-4 text-[#0B0B0B] dark:text-white" />
                       <span>کپی شد!</span>
                     </>
                   ) : (

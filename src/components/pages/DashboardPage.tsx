@@ -39,6 +39,7 @@ import { BlockModal } from '../timetable/BlockModal';
 
 interface DashboardPageProps {
   onNavigate: (tab: TabId) => void;
+  onOpenShareTemplates?: () => void;
 }
 
 function getGreetingByHour(hour: number): string {
@@ -63,7 +64,10 @@ function formatTimerClock(totalSeconds: number): string {
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
-export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
+export const DashboardPage: React.FC<DashboardPageProps> = ({
+  onNavigate,
+  onOpenShareTemplates,
+}) => {
   const { user } = useAuth();
   const { courses, getBlocksForDay } = useTimetable();
   const { tasks, toggleTask } = useTasks();
@@ -337,7 +341,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
 
             <button
               type="button"
-              onClick={() => onNavigate('timetable')}
+              onClick={() =>
+                onOpenShareTemplates ? onOpenShareTemplates() : onNavigate('timetable')
+              }
               className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-[#D9D9D9] bg-[#f4f4f4] px-3.5 py-2 text-xs font-bold text-[#333333] transition hover:border-[#D9D9D9] hover:bg-[#f4f4f4] hover:text-[#0B0B0B] active:scale-95 dark:border-white/[0.07] dark:bg-[#262626] dark:text-[#D9D9D9] dark:hover:border-[#6B6B6B] dark:hover:bg-white/[0.1] dark:hover:text-[#D9D9D9]"
             >
               <Sparkles className="h-3.5 w-3.5 text-[#1A1A1A] dark:text-[#FFFFFF]" />
@@ -718,9 +724,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                 const days = getDaysUntil(exam.examDate);
                 const badgeClass =
                   days === 0
-                    ? 'bg-[#0B0B0B] dark:bg-[#FFFFFF]/15 text-[#0B0B0B] dark:text-[#FFFFFF]'
+                    ? 'bg-[#0B0B0B] dark:bg-[#FFFFFF]/15 text-white dark:text-[#FFFFFF]'
                     : days <= 2
-                    ? 'bg-[#333333]/12 text-[#333333] dark:text-[#FFFFFF]'
+                    ? 'bg-[#333333]/12 text-[#0B0B0B] dark:bg-white/[0.14] dark:text-[#FFFFFF]'
                     : 'bg-[#0B0B0B]/[0.07] text-[#0B0B0B] dark:bg-white/[0.1] dark:text-[#FFFFFF]';
                 return (
                   <button

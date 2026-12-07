@@ -145,6 +145,15 @@ export const CoursesModal: React.FC<CoursesModalProps> = ({ isOpen, onClose }) =
 
   const gpaStats = useMemo(() => calculateTermGPA(courses), [courses]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleAdd = (e: React.FormEvent) => {
@@ -185,6 +194,9 @@ export const CoursesModal: React.FC<CoursesModalProps> = ({ isOpen, onClose }) =
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="مدیریت درس‌های ترم"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -299,23 +311,32 @@ export const CoursesModal: React.FC<CoursesModalProps> = ({ isOpen, onClose }) =
           </div>
 
           <div>
-            <label className="mb-1.5 block text-[11px] font-semibold text-[#6B6B6B] dark:text-[#6B6B6B]">
-              رنگ درس در برنامه
-            </label>
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="mb-1.5 flex items-center justify-between">
+              <label className="block text-[11px] font-semibold text-[#6B6B6B] dark:text-[#D9D9D9]">
+                طیف کارت درس در برنامه
+              </label>
+              <span className="text-[11px] font-bold text-[#333333] dark:text-[#FFFFFF]">
+                {COURSE_COLORS.find((x) => x.id === color)?.label ?? ''}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
               {COURSE_COLORS.map((c) => (
                 <button
                   key={c.id}
                   type="button"
                   onClick={() => setColor(c.id)}
                   aria-label={c.label}
-                  className={`flex h-8 w-8 items-center justify-center rounded-full ${c.dot} text-white transition ${
+                  title={c.label}
+                  aria-pressed={color === c.id}
+                  className={`flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-bold transition ${c.bg} ${c.border} ${c.text} ${
                     color === c.id
-                      ? 'ring-2 ring-[#0B0B0B] ring-offset-2 dark:ring-white dark:ring-offset-[#262626]'
-                      : 'opacity-75 hover:opacity-100'
+                      ? 'ring-2 ring-[#0B0B0B] ring-offset-1 dark:ring-white dark:ring-offset-[#262626]'
+                      : 'opacity-80 hover:opacity-100'
                   }`}
                 >
-                  {color === c.id && <Check className="h-4 w-4" />}
+                  <span className={`h-3 w-3 shrink-0 rounded-full ${c.dot} ring-1 ring-black/15 dark:ring-white/25`} />
+                  <span>{c.label}</span>
+                  {color === c.id && <Check className="h-3.5 w-3.5 shrink-0" />}
                 </button>
               ))}
             </div>

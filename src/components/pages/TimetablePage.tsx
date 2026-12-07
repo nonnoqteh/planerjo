@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Plus,
   BookOpen,
@@ -30,7 +30,15 @@ import { ShareScheduleModal } from '../timetable/ShareScheduleModal';
 const HOUR_HEIGHT_PX = 60;
 const TOTAL_TIMETABLE_MINUTES = 16 * 60; // 08:00 to 24:00 = 960 mins
 
-export const TimetablePage: React.FC = () => {
+interface TimetablePageProps {
+  autoOpenShare?: boolean;
+  onAutoOpenShareHandled?: () => void;
+}
+
+export const TimetablePage: React.FC<TimetablePageProps> = ({
+  autoOpenShare = false,
+  onAutoOpenShareHandled,
+}) => {
   const { courses, blocks, getBlocksForDay } = useTimetable();
   const { tasks } = useTasks();
   const todayId = useMemo(() => getTodayDayOfWeek(), []);
@@ -42,8 +50,17 @@ export const TimetablePage: React.FC = () => {
   const [modalInitialStart, setModalInitialStart] = useState<number>(8 * 60);
   const [editingBlock, setEditingBlock] = useState<TimetableBlock | null>(null);
   const [isCoursesOpen, setIsCoursesOpen] = useState(false);
-  const [isShareOpen, setIsShareOpen] = useState(false);
-  const [shareInitialTab, setShareInitialTab] = useState<'export' | 'import'>('export');
+  const [isShareOpen, setIsShareOpen] = useState(autoOpenShare);
+  const [shareInitialTab, setShareInitialTab] = useState<'export' | 'import'>(
+    autoOpenShare ? 'import' : 'export',
+  );
+
+  useEffect(() => {
+    if (!autoOpenShare) return;
+    setShareInitialTab('import');
+    setIsShareOpen(true);
+    onAutoOpenShareHandled?.();
+  }, [autoOpenShare, onAutoOpenShareHandled]);
 
   const dayBlocks = getBlocksForDay(selectedDay);
 
@@ -179,12 +196,12 @@ export const TimetablePage: React.FC = () => {
                     className={`mt-1 h-1.5 w-1.5 rounded-full ${
                       count > 0
                         ? isSelected
-                          ? 'bg-[#FFFFFF]'
+                          ? 'bg-white dark:bg-[#0B0B0B]'
                           : 'bg-[#0B0B0B] dark:bg-white'
                         : isToday
                         ? isSelected
-                          ? 'bg-[#D9D9D9]'
-                          : 'bg-[#0B0B0B] dark:bg-[#FFFFFF] dark:text-[#0B0B0B]'
+                          ? 'bg-[#D9D9D9] dark:bg-[#333333]'
+                          : 'bg-[#0B0B0B] dark:bg-white'
                         : 'bg-transparent'
                     }`}
                   />
@@ -209,7 +226,7 @@ export const TimetablePage: React.FC = () => {
           </div>
 
           {/* 08:00 to 24:00 Vertical Timeline */}
-          <div className="relative overflow-hidden rounded-3xl border border-[#D9D9D9] bg-[#FFFFFF] pt-3 shadow-[0_2px_10px_-3px_rgba(11,11,11,0.06)] dark:border-white/[0.07] dark:bg-[#1A1A1A] dark:shadow-none">
+          <div className="relative overflow-hidden rounded-3xl border border-[#D9D9D9] bg-[#FFFFFF] pt-4 pb-2 shadow-[0_2px_10px_-3px_rgba(11,11,11,0.06)] dark:border-white/[0.07] dark:bg-[#1A1A1A] dark:shadow-none">
             <div
               className="relative"
               style={{ height: `${16 * HOUR_HEIGHT_PX + 24}px` }}
@@ -229,7 +246,7 @@ export const TimetablePage: React.FC = () => {
                   >
                     <div
                       dir="ltr"
-                      className="w-14 shrink-0 -mt-2 text-center text-[11px] font-semibold tabular-nums text-[#6B6B6B] dark:text-[#6B6B6B]"
+                      className="w-14 shrink-0 -mt-2 text-center text-[11px] font-semibold tabular-nums text-[#6B6B6B] dark:text-[#D9D9D9]/80"
                     >
                       {String(hour).padStart(2, '0')}:00
                     </div>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Building2,
   BookOpen,
@@ -97,6 +97,13 @@ export const ProfilePage: React.FC = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const editFormRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    if (isEditing) {
+      editFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [isEditing]);
 
   // Guest upgrade form fields
   const [upgradeEmail, setUpgradeEmail] = useState('');
@@ -365,7 +372,7 @@ export const ProfilePage: React.FC = () => {
                 <Edit3 className="h-4 w-4" />
                 <span>ویرایش اطلاعات و آواتار</span>
               </button>
-              {!user.isGuest && (
+              {!user.isGuest && !user.oauthProvider && (
                 <button
                   type="button"
                   onClick={() => {
@@ -476,9 +483,10 @@ export const ProfilePage: React.FC = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <input
                   type="text"
+                  aria-label="دانشگاه"
                   value={upgradeUniversity}
                   onChange={(e) => setUpgradeUniversity(e.target.value)}
                   placeholder="دانشگاه"
@@ -486,6 +494,7 @@ export const ProfilePage: React.FC = () => {
                 />
                 <input
                   type="text"
+                  aria-label="رشته تحصیلی"
                   value={upgradeMajor}
                   onChange={(e) => setUpgradeMajor(e.target.value)}
                   placeholder="رشته تحصیلی"
@@ -496,6 +505,7 @@ export const ProfilePage: React.FC = () => {
               <input
                 type="password"
                 dir="ltr"
+                aria-label="رمز عبور جدید"
                 value={upgradePassword}
                 onChange={(e) => setUpgradePassword(e.target.value)}
                 placeholder="رمز عبور (حداقل ۶ کاراکتر)"
@@ -513,9 +523,7 @@ export const ProfilePage: React.FC = () => {
                     onClick={() => setUpgradeGender(g.id)}
                     className={`rounded-xl border py-2 text-xs font-bold transition ${
                       upgradeGender === g.id
-                        ? g.id === 'female'
-                          ? 'border-[#0B0B0B] bg-[#0B0B0B] dark:bg-[#FFFFFF]/10 text-[#1A1A1A] dark:border-[#333333] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/15 dark:text-[#FFFFFF]'
-                          : 'border-[#0B0B0B] bg-[#0B0B0B]/[0.07] text-[#0B0B0B] dark:border-white dark:bg-white/[0.12] dark:text-[#FFFFFF]'
+                        ? 'border-[#0B0B0B] bg-[#0B0B0B]/[0.07] text-[#0B0B0B] dark:border-white dark:bg-white/[0.12] dark:text-[#FFFFFF]'
                         : 'border-[#D9D9D9] bg-[#f4f4f4] text-[#6B6B6B] dark:border-white/[0.07] dark:bg-[#262626]/70 dark:text-[#D9D9D9]'
                     }`}
                   >
@@ -536,6 +544,7 @@ export const ProfilePage: React.FC = () => {
       {/* Edit Profile Form */}
       {isEditing && (
         <form
+          ref={editFormRef}
           onSubmit={handleSaveProfile}
           className="space-y-3.5 rounded-3xl border border-[#D9D9D9] bg-[#FFFFFF] p-5 shadow-[0_2px_10px_-3px_rgba(11,11,11,0.06)] dark:border-white/[0.07] dark:bg-[#1A1A1A] dark:shadow-none"
         >
@@ -1061,13 +1070,23 @@ export const ProfilePage: React.FC = () => {
                     );
 
                     if (user && !user.isGuest) {
-                      await Promise.all([
+                      const syncResults = await Promise.all([
                         syncResourceToServer('courses', nextCourses),
                         syncResourceToServer('blocks', nextBlocks),
                         syncResourceToServer('tasks', nextTasks),
                         syncResourceToServer('exams', nextExams),
                         syncResourceToServer('sessions', nextSessions),
                       ]);
+                      const failedSync = syncResults.find((r) => !r.ok);
+                      if (failedSync) {
+                        setBackupStatus({
+                          type: 'err',
+                          text:
+                            failedSync.error ||
+                            'ذخیره محلی انجام شد اما همگام‌سازی بکاپ با سرور ناموفق بود. دوباره تلاش کنید.',
+                        });
+                        return;
+                      }
                     }
 
                     setBackupStatus({
@@ -1126,7 +1145,7 @@ export const ProfilePage: React.FC = () => {
             onClick={refreshAndroidRelease}
             disabled={loadingRelease}
             aria-label="بررسی نسخه جدید اندروید"
-            className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[#D9D9D9] bg-[#f4f4f4] px-3 py-1.5 text-[11px] font-bold text-[#333333] transition hover:bg-[#ebebeb] disabled:opacity-50 dark:border-white/[0.08] dark:bg-[#262626] dark:text-[#D9D9D9]"
+            className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[#D9D9D9] bg-[#FFFFFF] px-3 py-1.5 text-[11px] font-bold text-[#0B0B0B] shadow-2xs transition hover:bg-[#f4f4f4] disabled:opacity-60 dark:border-white/[0.12] dark:bg-[#262626] dark:text-[#FFFFFF] dark:hover:bg-[#333333]"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loadingRelease ? 'animate-spin' : ''}`} />
             <span>بررسی نسخه</span>

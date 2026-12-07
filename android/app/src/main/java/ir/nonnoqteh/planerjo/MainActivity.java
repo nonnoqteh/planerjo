@@ -26,9 +26,11 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
+    private final AtomicBoolean isDownloadingApk = new AtomicBoolean(false);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -136,7 +138,11 @@ public class MainActivity extends BridgeActivity {
         String safeState = state.replace("'", "");
         String safeMsg = message == null
             ? ""
-            : message.replace("\\", "\\\\").replace("'", "\\'").replace("\n", " ");
+            : message
+                .replace("\\", "\\\\")
+                .replace("'", "\\'")
+                .replace("\r", "")
+                .replace("\n", " ");
         String js = "window.dispatchEvent(new CustomEvent('planerjo-apk-update',{detail:{state:'"
             + safeState
             + "',progress:"
@@ -161,6 +167,10 @@ public class MainActivity extends BridgeActivity {
                 } catch (Exception ignored) {
                 }
             });
+            return;
+        }
+
+        if (!isDownloadingApk.compareAndSet(false, true)) {
             return;
         }
 
@@ -220,6 +230,12 @@ public class MainActivity extends BridgeActivity {
                                 lastPct = pct;
                                 emitApkUpdateEvent("downloading", pct, "");
                             }
+                        } else {
+                            int approx = (int) Math.min(90, 5 + (downloaded / 102400L));
+                            if (approx != lastPct) {
+                                lastPct = approx;
+                                emitApkUpdateEvent("downloading", approx, "");
+                            }
                         }
                     }
                     out.flush();
@@ -265,6 +281,7 @@ public class MainActivity extends BridgeActivity {
                 emitApkUpdateEvent("error", 0, "دریافت نسخه جدید ناموفق بود");
             } finally {
                 if (conn != null) conn.disconnect();
+                isDownloadingApk.set(false);
             }
         }).start();
     }

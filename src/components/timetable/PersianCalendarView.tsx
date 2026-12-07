@@ -106,7 +106,7 @@ export const PersianCalendarView: React.FC = () => {
             onClick={goToday}
             className="rounded-xl bg-[#0B0B0B]/[0.07] px-3 py-1.5 text-xs font-bold text-[#0B0B0B] transition hover:bg-[#0B0B0B]/[0.1] active:scale-95 dark:bg-white/[0.1] dark:text-[#FFFFFF] dark:hover:bg-white/[0.16]"
           >
-            امروز
+            برو به امروز
           </button>
         </div>
 
@@ -270,7 +270,7 @@ export const PersianCalendarView: React.FC = () => {
                 {task.dueTime}
               </span>
             ) : (
-              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#0B0B0B]" />
+              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#0B0B0B] dark:text-white" />
             )}
           </button>
         ))}

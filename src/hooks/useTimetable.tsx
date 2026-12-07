@@ -78,25 +78,43 @@ export const TimetableProvider: React.FC<{ children: React.ReactNode }> = ({
   const [blocks, setBlocks] = useState<TimetableBlock[]>(() =>
     readList<TimetableBlock>(blocksKey)
   );
-  const skipNextSyncRef = useRef(true);
   const activeCoursesKeyRef = useRef(coursesKey);
   const activeBlocksKeyRef = useRef(blocksKey);
+  const lastCoursesSnapshotRef = useRef(JSON.stringify(courses));
+  const lastBlocksSnapshotRef = useRef(JSON.stringify(blocks));
+  const awaitingSyncRef = useRef(Boolean(user && !user.isGuest));
+  const dirtyBeforeSyncRef = useRef({ courses: false, blocks: false });
 
   // Reload when user changes & hydrate from server if authenticated
   useEffect(() => {
     let cancelled = false;
-    skipNextSyncRef.current = true;
-    setCourses(readList<Course>(coursesKey));
-    setBlocks(readList<TimetableBlock>(blocksKey));
+    const localCourses = readList<Course>(coursesKey);
+    const localBlocks = readList<TimetableBlock>(blocksKey);
+    lastCoursesSnapshotRef.current = JSON.stringify(localCourses);
+    lastBlocksSnapshotRef.current = JSON.stringify(localBlocks);
+    dirtyBeforeSyncRef.current = { courses: false, blocks: false };
+    awaitingSyncRef.current = Boolean(user && !user.isGuest);
+    setCourses(localCourses);
+    setBlocks(localBlocks);
 
     if (user && !user.isGuest) {
       void apiRequest<{ courses: Course[]; blocks: TimetableBlock[] }>('/api/sync').then(
         (res) => {
           if (cancelled) return;
+          awaitingSyncRef.current = false;
           if (res.ok && res.data) {
-            skipNextSyncRef.current = true;
-            setCourses(res.data.courses);
-            setBlocks(res.data.blocks);
+            if (!dirtyBeforeSyncRef.current.courses) {
+              lastCoursesSnapshotRef.current = JSON.stringify(res.data.courses);
+              setCourses(res.data.courses);
+            } else {
+              void syncResourceToServer('courses', readList<Course>(coursesKey));
+            }
+            if (!dirtyBeforeSyncRef.current.blocks) {
+              lastBlocksSnapshotRef.current = JSON.stringify(res.data.blocks);
+              setBlocks(res.data.blocks);
+            } else {
+              void syncResourceToServer('blocks', readList<TimetableBlock>(blocksKey));
+            }
           }
         }
       );
@@ -112,13 +130,19 @@ export const TimetableProvider: React.FC<{ children: React.ReactNode }> = ({
       activeCoursesKeyRef.current = coursesKey;
       return;
     }
+    const serialized = JSON.stringify(courses);
     try {
-      window.localStorage.setItem(coursesKey, JSON.stringify(courses));
+      window.localStorage.setItem(coursesKey, serialized);
     } catch {
       // Ignore storage errors
     }
-    if (skipNextSyncRef.current) return;
+    if (serialized === lastCoursesSnapshotRef.current) return;
+    lastCoursesSnapshotRef.current = serialized;
     if (user && !user.isGuest) {
+      if (awaitingSyncRef.current) {
+        dirtyBeforeSyncRef.current.courses = true;
+        return;
+      }
       void syncResourceToServer('courses', courses);
     }
   }, [courses, coursesKey, user?.id, user?.isGuest]);
@@ -128,16 +152,19 @@ export const TimetableProvider: React.FC<{ children: React.ReactNode }> = ({
       activeBlocksKeyRef.current = blocksKey;
       return;
     }
+    const serialized = JSON.stringify(blocks);
     try {
-      window.localStorage.setItem(blocksKey, JSON.stringify(blocks));
+      window.localStorage.setItem(blocksKey, serialized);
     } catch {
       // Ignore storage errors
     }
-    if (skipNextSyncRef.current) {
-      skipNextSyncRef.current = false;
-      return;
-    }
+    if (serialized === lastBlocksSnapshotRef.current) return;
+    lastBlocksSnapshotRef.current = serialized;
     if (user && !user.isGuest) {
+      if (awaitingSyncRef.current) {
+        dirtyBeforeSyncRef.current.blocks = true;
+        return;
+      }
       void syncResourceToServer('blocks', blocks);
     }
   }, [blocks, blocksKey, user?.id, user?.isGuest]);

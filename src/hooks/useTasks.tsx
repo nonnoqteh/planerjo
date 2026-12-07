@@ -97,20 +97,33 @@ export const TasksProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [notificationPermission, setNotificationPermission] = useState<
     NotificationPermission | 'unsupported'
   >(getPermissionState);
-  const skipNextSyncRef = useRef(true);
   const activeTasksKeyRef = useRef(tasksKey);
+  const lastTasksSnapshotRef = useRef(JSON.stringify(tasks));
+  const awaitingSyncRef = useRef(Boolean(user && !user.isGuest));
+  const dirtyBeforeSyncRef = useRef(false);
+  const tasksRef = useRef(tasks);
+  tasksRef.current = tasks;
 
   useEffect(() => {
     let cancelled = false;
-    skipNextSyncRef.current = true;
+    const localTasks = readTasks(tasksKey);
+    lastTasksSnapshotRef.current = JSON.stringify(localTasks);
+    dirtyBeforeSyncRef.current = false;
+    awaitingSyncRef.current = Boolean(user && !user.isGuest);
     setActiveReminders([]);
-    setTasks(readTasks(tasksKey));
+    setTasks(localTasks);
 
     if (user && !user.isGuest) {
       void apiRequest<{ tasks: StudentTask[] }>('/api/sync').then((res) => {
-        if (!cancelled && res.ok && res.data) {
-          skipNextSyncRef.current = true;
-          setTasks(res.data.tasks);
+        if (cancelled) return;
+        awaitingSyncRef.current = false;
+        if (res.ok && res.data) {
+          if (!dirtyBeforeSyncRef.current) {
+            lastTasksSnapshotRef.current = JSON.stringify(res.data.tasks);
+            setTasks(res.data.tasks);
+          } else {
+            void syncResourceToServer('tasks', readTasks(tasksKey));
+          }
         }
       });
     }
@@ -125,16 +138,19 @@ export const TasksProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       activeTasksKeyRef.current = tasksKey;
       return;
     }
+    const serialized = JSON.stringify(tasks);
     try {
-      window.localStorage.setItem(tasksKey, JSON.stringify(tasks));
+      window.localStorage.setItem(tasksKey, serialized);
     } catch {
       // Ignore storage errors
     }
-    if (skipNextSyncRef.current) {
-      skipNextSyncRef.current = false;
-      return;
-    }
+    if (serialized === lastTasksSnapshotRef.current) return;
+    lastTasksSnapshotRef.current = serialized;
     if (user && !user.isGuest) {
+      if (awaitingSyncRef.current) {
+        dirtyBeforeSyncRef.current = true;
+        return;
+      }
       void syncResourceToServer('tasks', tasks);
     }
   }, [tasks, tasksKey, user?.id, user?.isGuest]);
@@ -166,21 +182,28 @@ export const TasksProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const firedStages = readFired();
       let stagesChanged = false;
 
-      tasks.forEach((task) => {
+      tasksRef.current.forEach((task) => {
         if (task.completed || !task.reminderEnabled || !task.dueDate || !task.dueTime) {
           return;
         }
 
         const [y, m, d] = task.dueDate.split('-').map(Number);
         const [hh, mm] = task.dueTime.split(':').map(Number);
-        const dueMs = new Date(y, (m || 1) - 1, d || 1, hh || 0, mm || 0, 0).getTime();
+        const dueDateObj = new Date(y, (m || 1) - 1, d || 1, hh || 0, mm || 0, 0);
+        const dueMs = dueDateObj.getTime();
         const diffMinutes = (dueMs - nowMs) / 60_000;
 
         if (task.reminderMinutesBefore === -1) {
           // Multi-stage smart reminder: 1 day (1440m), 1 hour (60m), 15 min (15m)
           if (diffMinutes < -10) return;
+          const nowDateObj = new Date(nowMs);
+          const isSameDay =
+            nowDateObj.getFullYear() === dueDateObj.getFullYear() &&
+            nowDateObj.getMonth() === dueDateObj.getMonth() &&
+            nowDateObj.getDate() === dueDateObj.getDate();
+          const dayWord = isSameDay ? 'امروز' : 'فردا';
           const stages = [
-            { key: '1day', min: 60, max: 1440, label: `فردا ساعت ${task.dueTime}` },
+            { key: '1day', min: 60, max: 1440, label: `${dayWord} ساعت ${task.dueTime}` },
             { key: '1hour', min: 15, max: 60, label: `۱ ساعت تا ساعت ${task.dueTime}` },
             { key: '15min', min: 0, max: 15, label: `فقط ۱۵ دقیقه تا ${task.dueTime}` },
           ];
@@ -254,7 +277,7 @@ export const TasksProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     checkReminders();
     const timer = window.setInterval(checkReminders, 15_000);
     return () => window.clearInterval(timer);
-  }, [tasks, userId]);
+  }, [userId]);
 
   const addTask = (payload: TaskPayload) => {
     const newTask: StudentTask = {

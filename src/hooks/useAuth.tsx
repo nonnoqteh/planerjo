@@ -6,6 +6,7 @@ import type {
   StudentUser,
 } from '../types/auth';
 import { migrateGuestData, seedGuestDemoData } from '../utils/guestDemo';
+import { syncNativeAndroidAlerts } from '../utils/nativeNotifications';
 import {
   apiRequest,
   getAuthToken,
@@ -256,29 +257,67 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const newUser = res.data.user;
     setAuthToken(res.data.token);
+
+    const coursesData = readLocalList(`student-planner-courses-${GUEST_USER_ID}`);
+    const blocksData = readLocalList(`student-planner-blocks-${GUEST_USER_ID}`);
+    const tasksData = readLocalList(`student-planner-tasks-${GUEST_USER_ID}`);
+    const examsData = readLocalList(`student-planner-exams-${GUEST_USER_ID}`);
+    const sessionsData = readLocalList(`student-planner-sessions-${GUEST_USER_ID}`);
+
     migrateGuestData(GUEST_USER_ID, newUser.id);
 
-    // Push migrated guest data to server
+    // Ensure local copies remain populated even if partial server sync fails
     const syncResults = await Promise.all([
-      syncResourceToServer('courses', readLocalList(`student-planner-courses-${newUser.id}`)),
-      syncResourceToServer('blocks', readLocalList(`student-planner-blocks-${newUser.id}`)),
-      syncResourceToServer('tasks', readLocalList(`student-planner-tasks-${newUser.id}`)),
-      syncResourceToServer('exams', readLocalList(`student-planner-exams-${newUser.id}`)),
-      syncResourceToServer('sessions', readLocalList(`student-planner-sessions-${newUser.id}`)),
+      syncResourceToServer('courses', coursesData),
+      syncResourceToServer('blocks', blocksData),
+      syncResourceToServer('tasks', tasksData),
+      syncResourceToServer('exams', examsData),
+      syncResourceToServer('sessions', sessionsData),
     ]);
 
-    setUser(newUser);
     const failedSync = syncResults.find((r) => !r.ok);
     if (failedSync) {
-      return {
-        ok: false,
-        error: failedSync.error ?? 'حساب کاربری ساخته شد اما همگام‌سازی برخی داده‌ها با خطا مواجه شد.',
-      };
+      // Retry once sequentially in case of transient proxy hiccup
+      const retryResults = await Promise.all([
+        syncResourceToServer('courses', coursesData),
+        syncResourceToServer('blocks', blocksData),
+        syncResourceToServer('tasks', tasksData),
+        syncResourceToServer('exams', examsData),
+        syncResourceToServer('sessions', sessionsData),
+      ]);
+      const retryFailed = retryResults.find((r) => !r.ok);
+      setUser(newUser);
+      if (retryFailed) {
+        return {
+          ok: false,
+          error:
+            retryFailed.error ??
+            'حساب کاربری ساخته شد اما همگام‌سازی برخی داده‌ها با خطا مواجه شد.',
+        };
+      }
+      return { ok: true };
     }
+
+    setUser(newUser);
     return { ok: true };
   };
 
   const signOut = () => {
+    void syncNativeAndroidAlerts([], []);
+    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator && getAuthToken()) {
+      void navigator.serviceWorker.ready
+        .then(async (reg) => {
+          const sub = await reg.pushManager.getSubscription();
+          if (sub) {
+            await apiRequest('/api/push/unsubscribe', {
+              method: 'DELETE',
+              body: JSON.stringify({ endpoint: sub.endpoint }),
+            });
+            await sub.unsubscribe().catch(() => {});
+          }
+        })
+        .catch(() => {});
+    }
     setAuthToken(null);
     setUser(null);
   };

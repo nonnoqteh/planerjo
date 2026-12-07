@@ -65,6 +65,7 @@ export const UniversityPage: React.FC<UniversityPageProps> = ({ onBack }) => {
 
   // Research milestones (for Master's & PhD)
   const researchKey = `planerjo-research-${user?.id ?? 'guest'}`;
+  const lastResearchKeyRef = useRef(researchKey);
   const [milestones, setMilestones] = useState<ResearchMilestone[]>(() => {
     try {
       const raw = window.localStorage.getItem(researchKey);
@@ -78,6 +79,7 @@ export const UniversityPage: React.FC<UniversityPageProps> = ({ onBack }) => {
   const [resDate, setResDate] = useState(getTodayDateInput());
 
   useEffect(() => {
+    lastResearchKeyRef.current = researchKey;
     try {
       const raw = window.localStorage.getItem(researchKey);
       setMilestones(raw ? JSON.parse(raw) : []);
@@ -87,6 +89,7 @@ export const UniversityPage: React.FC<UniversityPageProps> = ({ onBack }) => {
   }, [researchKey]);
 
   useEffect(() => {
+    if (lastResearchKeyRef.current !== researchKey) return;
     try {
       window.localStorage.setItem(researchKey, JSON.stringify(milestones));
     } catch {
@@ -554,7 +557,7 @@ export const UniversityPage: React.FC<UniversityPageProps> = ({ onBack }) => {
                       className="w-16 rounded-xl border border-[#D9D9D9] bg-white px-2 py-1.5 text-center text-base font-bold tabular-nums text-[#0B0B0B] shadow-[inset_0_1px_2px_rgba(11,11,11,0.03)] outline-none transition focus:border-[#333333] focus:ring-2 focus:ring-[#0B0B0B]/12 dark:border-white/[0.07] dark:bg-[#1A1A1A] dark:text-white dark:focus:border-[#D9D9D9] sm:text-xs"
                     />
                   </div>
-                  {gpaDetails.requiredAvgForRemaining !== null && (
+                  {gpaDetails.requiredAvgForRemaining !== null ? (
                     <span className="text-[11px] font-bold tabular-nums text-[#0B0B0B] dark:text-[#FFFFFF]">
                       {gpaDetails.requiredAvgForRemaining > 20
                         ? `نیاز به ${gpaDetails.requiredAvgForRemaining.toFixed(1)} (بالاتر از ۲۰)`
@@ -562,7 +565,14 @@ export const UniversityPage: React.FC<UniversityPageProps> = ({ onBack }) => {
                         ? 'معدل هدف از الان تضمین شده! 🎉'
                         : `میانگین لازم در ${gpaDetails.ungradedUnits} واحد مانده: ${gpaDetails.requiredAvgForRemaining.toFixed(2)}`}
                     </span>
-                  )}
+                  ) : desiredGpaInput.trim() !== '' &&
+                    (!Number.isFinite(Number(desiredGpaInput)) ||
+                      Number(desiredGpaInput) < 0 ||
+                      Number(desiredGpaInput) > 20) ? (
+                    <span className="text-[11px] font-bold text-[#333333] dark:text-[#D9D9D9]">
+                      معدل هدف باید بین ۰ تا ۲۰ باشد.
+                    </span>
+                  ) : null}
                 </div>
               )}
 
@@ -851,7 +861,7 @@ export const UniversityPage: React.FC<UniversityPageProps> = ({ onBack }) => {
                         >
                           {isEditing ? (
                             <>
-                              <Check className="h-3 w-3 text-[#0B0B0B]" />
+                              <Check className="h-3 w-3 text-[#0B0B0B] dark:text-white" />
                               <span>ذخیره</span>
                             </>
                           ) : (
@@ -934,7 +944,7 @@ export const UniversityPage: React.FC<UniversityPageProps> = ({ onBack }) => {
                               className="inline-flex h-7 w-7 items-center justify-center rounded-xl border border-[#D9D9D9] bg-white text-[#6B6B6B] transition hover:bg-[#f4f4f4] dark:border-white/[0.07] dark:bg-[#1A1A1A] dark:text-[#D9D9D9]"
                             >
                               {copiedLinkId === course.id ? (
-                                <Check className="h-3.5 w-3.5 text-[#0B0B0B]" />
+                                <Check className="h-3.5 w-3.5 text-[#0B0B0B] dark:text-white" />
                               ) : (
                                 <Copy className="h-3.5 w-3.5" />
                               )}
@@ -967,7 +977,7 @@ export const UniversityPage: React.FC<UniversityPageProps> = ({ onBack }) => {
                         >
                           {isEditing ? (
                             <>
-                              <Check className="h-3 w-3 text-[#0B0B0B]" />
+                              <Check className="h-3 w-3 text-[#0B0B0B] dark:text-white" />
                               <span>ذخیره</span>
                             </>
                           ) : course.link ? (
@@ -1039,7 +1049,7 @@ export const UniversityPage: React.FC<UniversityPageProps> = ({ onBack }) => {
                   className="rounded-xl border border-[#D9D9D9] bg-white px-2.5 py-2 text-base shadow-[inset_0_1px_2px_rgba(11,11,11,0.03)] outline-none focus:border-[#333333] dark:border-white/[0.07] dark:bg-[#1A1A1A] dark:text-white sm:text-xs"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <select
                   value={examCourseId}
                   onChange={(e) => setExamCourseId(e.target.value)}
@@ -1139,7 +1149,7 @@ export const UniversityPage: React.FC<UniversityPageProps> = ({ onBack }) => {
                           days < 0
                             ? 'bg-[#D9D9D9] text-[#6B6B6B] dark:bg-[#1A1A1A] dark:text-[#6B6B6B]'
                             : days <= 2
-                            ? 'bg-[#0B0B0B] dark:bg-[#FFFFFF]/15 text-[#1A1A1A] dark:text-[#FFFFFF]'
+                            ? 'bg-[#0B0B0B] text-white dark:bg-[#FFFFFF]/15 dark:text-[#FFFFFF]'
                             : 'bg-[#333333]/12 text-[#333333] dark:text-[#FFFFFF]'
                         }`}
                       >

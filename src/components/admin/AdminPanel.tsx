@@ -204,6 +204,7 @@ export const AdminPanel: React.FC = () => {
   const [resetTarget, setResetTarget] = useState<AdminUserRow | null>(null);
   const [newUserPassword, setNewUserPassword] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<AdminUserRow | null>(null);
+  const [modalError, setModalError] = useState<string | null>(null);
 
   // Announcement form
   const [annTitle, setAnnTitle] = useState('');
@@ -222,6 +223,28 @@ export const AdminPanel: React.FC = () => {
 
   const hasPerm = (perm: AdminPermission) =>
     adminInfo?.role === 'super_admin' || Boolean(adminInfo?.permissions?.includes(perm));
+
+  const hasOpenModal = Boolean(
+    detailsTarget || editTarget || resetTarget || deleteTarget || editingSubAdmin,
+  );
+
+  useEffect(() => {
+    setModalError(null);
+  }, [editTarget?.id, resetTarget?.id, deleteTarget?.id, editingSubAdmin?.id]);
+
+  useEffect(() => {
+    if (!hasOpenModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (deleteTarget) setDeleteTarget(null);
+      else if (resetTarget) setResetTarget(null);
+      else if (editingSubAdmin) setEditingSubAdmin(null);
+      else if (editTarget) setEditTarget(null);
+      else if (detailsTarget) setDetailsTarget(null);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [hasOpenModal, detailsTarget, editTarget, resetTarget, deleteTarget, editingSubAdmin]);
 
   const fetchAllData = async (activeToken: string) => {
     setIsLoading(true);
@@ -361,7 +384,7 @@ export const AdminPanel: React.FC = () => {
   const handleViewDetails = async (userId: string) => {
     if (!token) return;
     try {
-      const res = await fetch(`/api/admin/users/${userId}/details`, {
+      const res = await fetch(resolveApiUrl(`/api/admin/users/${userId}/details`), {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) {
@@ -379,8 +402,9 @@ export const AdminPanel: React.FC = () => {
   const handleSaveUserEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!token || !editTarget) return;
+    setModalError(null);
     try {
-      const res = await fetch(`/api/admin/users/${editTarget.id}`, {
+      const res = await fetch(resolveApiUrl(`/api/admin/users/${editTarget.id}`), {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -390,28 +414,35 @@ export const AdminPanel: React.FC = () => {
       });
       if (!res.ok) {
         const json = await res.json().catch(() => ({}));
-        setFeedback({ type: 'error', message: json.error || 'خطا در ویرایش اطلاعات کاربر.' });
+        const msg = json.error || 'خطا در ویرایش اطلاعات کاربر.';
+        setModalError(msg);
+        setFeedback({ type: 'error', message: msg });
         return;
       }
       setFeedback({ type: 'success', message: 'اطلاعات کاربر بروزرسانی شد.' });
       setEditTarget(null);
       await fetchAllData(token);
     } catch {
-      setFeedback({ type: 'error', message: 'خطا در ارتباط با سرور.' });
+      const msg = 'خطا در ارتباط با سرور.';
+      setModalError(msg);
+      setFeedback({ type: 'error', message: msg });
     }
   };
 
   const handleDeleteUser = async (user: AdminUserRow) => {
     if (!token) return;
     setFeedback(null);
+    setModalError(null);
     try {
-      const res = await fetch(`/api/admin/users/${user.id}`, {
+      const res = await fetch(resolveApiUrl(`/api/admin/users/${user.id}`), {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) {
         const json = await res.json().catch(() => ({}));
-        setFeedback({ type: 'error', message: json.error || 'خطا در حذف کاربر.' });
+        const msg = json.error || 'خطا در حذف کاربر.';
+        setModalError(msg);
+        setFeedback({ type: 'error', message: msg });
         return;
       }
       setDeleteTarget(null);
@@ -421,7 +452,9 @@ export const AdminPanel: React.FC = () => {
       });
       await fetchAllData(token);
     } catch {
-      setFeedback({ type: 'error', message: 'خطا در ارتباط با سرور.' });
+      const msg = 'خطا در ارتباط با سرور.';
+      setModalError(msg);
+      setFeedback({ type: 'error', message: msg });
     }
   };
 
@@ -429,8 +462,9 @@ export const AdminPanel: React.FC = () => {
     e.preventDefault();
     if (!token || !resetTarget) return;
     setFeedback(null);
+    setModalError(null);
     try {
-      const res = await fetch(`/api/admin/users/${resetTarget.id}/reset-password`, {
+      const res = await fetch(resolveApiUrl(`/api/admin/users/${resetTarget.id}/reset-password`), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -440,7 +474,9 @@ export const AdminPanel: React.FC = () => {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setFeedback({ type: 'error', message: json.error || 'خطا در تغییر رمز.' });
+        const msg = json.error || 'خطا در تغییر رمز.';
+        setModalError(msg);
+        setFeedback({ type: 'error', message: msg });
         return;
       }
       setFeedback({
@@ -450,7 +486,9 @@ export const AdminPanel: React.FC = () => {
       setResetTarget(null);
       setNewUserPassword('');
     } catch {
-      setFeedback({ type: 'error', message: 'خطا در ارتباط با سرور.' });
+      const msg = 'خطا در ارتباط با سرور.';
+      setModalError(msg);
+      setFeedback({ type: 'error', message: msg });
     }
   };
 
@@ -459,7 +497,7 @@ export const AdminPanel: React.FC = () => {
     if (!token) return;
     setFeedback(null);
     try {
-      const res = await fetch('/api/admin/announcements', {
+      const res = await fetch(resolveApiUrl('/api/admin/announcements'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -484,7 +522,7 @@ export const AdminPanel: React.FC = () => {
   const handleToggleAnnouncement = async (id: string) => {
     if (!token) return;
     try {
-      const res = await fetch(`/api/admin/announcements/${id}`, {
+      const res = await fetch(resolveApiUrl(`/api/admin/announcements/${id}`), {
         method: 'PATCH',
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -502,7 +540,7 @@ export const AdminPanel: React.FC = () => {
   const handleDeleteAnnouncement = async (id: string) => {
     if (!token) return;
     try {
-      const res = await fetch(`/api/admin/announcements/${id}`, {
+      const res = await fetch(resolveApiUrl(`/api/admin/announcements/${id}`), {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -522,7 +560,7 @@ export const AdminPanel: React.FC = () => {
     if (!token) return;
     setFeedback(null);
     try {
-      const res = await fetch('/api/admin/admins', {
+      const res = await fetch(resolveApiUrl('/api/admin/admins'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -555,8 +593,9 @@ export const AdminPanel: React.FC = () => {
     patch: { permissions?: AdminPermission[]; isActive?: boolean; newPassword?: string }
   ) => {
     if (!token) return;
+    setModalError(null);
     try {
-      const res = await fetch(`/api/admin/admins/${adm.id}`, {
+      const res = await fetch(resolveApiUrl(`/api/admin/admins/${adm.id}`), {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -566,21 +605,25 @@ export const AdminPanel: React.FC = () => {
       });
       if (!res.ok) {
         const json = await res.json().catch(() => ({}));
-        setFeedback({ type: 'error', message: json.error || 'خطا در بروزرسانی ادمین.' });
+        const msg = json.error || 'خطا در بروزرسانی ادمین.';
+        setModalError(msg);
+        setFeedback({ type: 'error', message: msg });
         return;
       }
       setFeedback({ type: 'success', message: `وضعیت/دسترسی ${adm.name} بروزرسانی شد.` });
       setEditingSubAdmin(null);
       await fetchAllData(token);
     } catch {
-      setFeedback({ type: 'error', message: 'خطا در ارتباط با سرور.' });
+      const msg = 'خطا در ارتباط با سرور.';
+      setModalError(msg);
+      setFeedback({ type: 'error', message: msg });
     }
   };
 
   const handleDismissSubAdmin = async (adm: SubAdminRow) => {
     if (!token) return;
     try {
-      const res = await fetch(`/api/admin/admins/${adm.id}`, {
+      const res = await fetch(resolveApiUrl(`/api/admin/admins/${adm.id}`), {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -711,9 +754,9 @@ export const AdminPanel: React.FC = () => {
         <div className="pointer-events-none absolute -bottom-28 -left-24 h-80 w-80 rounded-full bg-[#6B6B6B]/10 blur-3xl animate-pulse dark:bg-white/[0.06]" />
 
         <div className="animate-fade-up relative w-full max-w-md overflow-hidden rounded-3xl border border-[#D9D9D9] bg-[#FFFFFF] p-7 shadow-[0_24px_60px_-15px_rgba(11,11,11,0.16)] backdrop-blur-xl dark:border-[#333333] dark:bg-[#1A1A1A] dark:shadow-[0_24px_60px_-15px_rgba(0,0,0,0.75)]">
-          <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-l from-[#0B0B0B] via-[#333333] to-[#6B6B6B] dark:from-[#FFFFFF] dark:via-[#D9D9D9] dark:to-[#6B6B6B]" />
+          <div className="pointer-events-none h-1.5 -mx-7 -mt-7 mb-5 rounded-t-3xl bg-gradient-to-l from-[#0B0B0B] via-[#333333] to-[#6B6B6B] dark:from-[#FFFFFF] dark:via-[#D9D9D9] dark:to-[#6B6B6B]" />
 
-          <div className="flex items-center justify-between border-b border-[#D9D9D9]/70 pb-4 pt-1 dark:border-[#333333]/80">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#D9D9D9]/70 pb-4 dark:border-[#333333]/80">
             <div className="flex items-center gap-3">
               <PlanerjoLogo className="animate-float h-11 w-11 rounded-2xl shadow-md shadow-[#1A1A1A]/20" />
               <div>
@@ -895,7 +938,7 @@ export const AdminPanel: React.FC = () => {
                       <span
                         className={`rounded-lg px-2 py-0.5 text-[10px] font-bold ${
                           active
-                            ? 'bg-white/20 text-white'
+                            ? 'bg-white/20 text-white dark:bg-[#0B0B0B]/15 dark:text-[#0B0B0B]'
                             : 'bg-[#ebebeb] text-[#6B6B6B] dark:bg-[#333333] dark:text-[#D9D9D9]'
                         }`}
                       >
@@ -945,29 +988,29 @@ export const AdminPanel: React.FC = () => {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Bar */}
         <header className="sticky top-0 z-20 border-b border-[#D9D9D9] bg-white/85 px-4 py-3 backdrop-blur-xl dark:border-[#333333]/80 dark:bg-[#0B0B0B]/85 md:px-6">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <PlanerjoLogo className="h-9 w-9 rounded-xl md:hidden" />
-              <div>
-                <h2 className="text-sm font-bold text-[#0B0B0B] dark:text-white">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <PlanerjoLogo className="h-9 w-9 shrink-0 rounded-xl md:hidden" />
+              <div className="min-w-0">
+                <h2 className="truncate text-sm font-bold text-[#0B0B0B] dark:text-white">
                   {navItems.find((n) => n.id === activeTab)?.emoji}{' '}
                   {navItems.find((n) => n.id === activeTab)?.label}
                 </h2>
-                <p className="text-[11px] text-[#6B6B6B] dark:text-[#6B6B6B] md:hidden">
+                <p className="truncate text-[11px] text-[#6B6B6B] dark:text-[#6B6B6B] md:hidden">
                   {adminInfo?.name}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <button
                 type="button"
                 onClick={() => void fetchAllData(token)}
                 disabled={isLoading}
-                className="flex items-center gap-1.5 rounded-xl border border-[#D9D9D9] bg-white px-3 py-1.5 text-xs font-bold text-[#333333] shadow-2xs transition hover:bg-[#f4f4f4] active:scale-95 dark:border-[#333333] dark:bg-[#333333] dark:text-[#D9D9D9]"
+                className="flex items-center gap-1.5 rounded-xl border border-[#D9D9D9] bg-white px-2.5 py-1.5 text-xs font-bold text-[#333333] shadow-2xs transition hover:bg-[#f4f4f4] active:scale-95 dark:border-[#333333] dark:bg-[#333333] dark:text-[#D9D9D9] sm:px-3"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-                <span>بروزرسانی</span>
+                <span className="hidden min-[380px]:inline">بروزرسانی</span>
               </button>
 
               <button
@@ -1111,7 +1154,7 @@ export const AdminPanel: React.FC = () => {
                     label: 'جلسات پومودورو',
                     value: overview.stats.sessionsCount,
                     emoji: '⏱️',
-                    badgeBg: 'bg-[#f4f4f4] dark:bg-[#f4f4f4]0/15',
+                    badgeBg: 'bg-[#f4f4f4] dark:bg-white/[0.12]',
                   },
                 ].map((item) => (
                   <div
@@ -1712,7 +1755,7 @@ export const AdminPanel: React.FC = () => {
                     if (!token) return;
                     setBackupBusy(true);
                     try {
-                      const res = await fetch('/api/admin/backup', {
+                      const res = await fetch(resolveApiUrl('/api/admin/backup'), {
                         headers: { Authorization: `Bearer ${token}` },
                       });
                       const data = await res.json();
@@ -1829,7 +1872,7 @@ export const AdminPanel: React.FC = () => {
                           if (!token || !backupFileJson) return;
                           setBackupBusy(true);
                           try {
-                            const res = await fetch('/api/admin/restore', {
+                            const res = await fetch(resolveApiUrl('/api/admin/restore'), {
                               method: 'POST',
                               headers: {
                                 'Content-Type': 'application/json',
@@ -1868,7 +1911,7 @@ export const AdminPanel: React.FC = () => {
                           }
                           setBackupBusy(true);
                           try {
-                            const res = await fetch('/api/admin/restore', {
+                            const res = await fetch(resolveApiUrl('/api/admin/restore'), {
                               method: 'POST',
                               headers: {
                                 'Content-Type': 'application/json',
@@ -2057,6 +2100,9 @@ export const AdminPanel: React.FC = () => {
       {/* USER DETAILS MODAL */}
       {detailsTarget && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`پرونده ${detailsTarget.user.firstName} ${detailsTarget.user.lastName}`}
           onClick={(e) => {
             if (e.target === e.currentTarget) setDetailsTarget(null);
           }}
@@ -2120,6 +2166,9 @@ export const AdminPanel: React.FC = () => {
       {/* EDIT USER MODAL */}
       {editTarget && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`ویرایش اطلاعات ${editTarget.firstName} ${editTarget.lastName}`}
           onClick={(e) => {
             if (e.target === e.currentTarget) setEditTarget(null);
           }}
@@ -2132,6 +2181,11 @@ export const AdminPanel: React.FC = () => {
             <h3 className="text-sm font-bold text-[#0B0B0B] dark:text-white">
               ✏️ ویرایش اطلاعات {editTarget.firstName} {editTarget.lastName}
             </h3>
+            {modalError && (
+              <p className="rounded-xl border border-[#333333]/50 bg-[#f4f4f4] px-3 py-2 text-xs font-semibold text-[#0B0B0B] dark:border-[#6B6B6B] dark:bg-white/[0.1] dark:text-white">
+                {modalError}
+              </p>
+            )}
             <div className="grid grid-cols-2 gap-2">
               <input
                 type="text"
@@ -2184,6 +2238,9 @@ export const AdminPanel: React.FC = () => {
       {/* EDIT SUB-ADMIN PERMISSIONS MODAL */}
       {editingSubAdmin && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`دسترسی‌های ${editingSubAdmin.name}`}
           onClick={(e) => {
             if (e.target === e.currentTarget) setEditingSubAdmin(null);
           }}
@@ -2193,6 +2250,11 @@ export const AdminPanel: React.FC = () => {
             <h3 className="text-sm font-bold text-[#0B0B0B] dark:text-white">
               🔑 دسترسی‌های {editingSubAdmin.name}
             </h3>
+            {modalError && (
+              <p className="rounded-xl border border-[#333333]/50 bg-[#f4f4f4] px-3 py-2 text-xs font-semibold text-[#0B0B0B] dark:border-[#6B6B6B] dark:bg-white/[0.1] dark:text-white">
+                {modalError}
+              </p>
+            )}
             <div className="space-y-1.5">
               {PERMISSION_META.map((p) => {
                 const checked = editingSubAdmin.permissions.includes(p.id);
@@ -2246,6 +2308,9 @@ export const AdminPanel: React.FC = () => {
       {/* RESET PASSWORD MODAL */}
       {resetTarget && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`بازنشانی رمز عبور ${resetTarget.firstName} ${resetTarget.lastName}`}
           onClick={(e) => {
             if (e.target === e.currentTarget) setResetTarget(null);
           }}
@@ -2258,6 +2323,11 @@ export const AdminPanel: React.FC = () => {
             <h3 className="text-sm font-bold text-[#0B0B0B] dark:text-white">
               🔐 بازنشانی رمز عبور {resetTarget.firstName} {resetTarget.lastName}
             </h3>
+            {modalError && (
+              <p className="rounded-xl border border-[#333333]/50 bg-[#f4f4f4] px-3 py-2 text-xs font-semibold text-[#0B0B0B] dark:border-[#6B6B6B] dark:bg-white/[0.1] dark:text-white">
+                {modalError}
+              </p>
+            )}
             <input
               type="password"
               dir="ltr"
@@ -2288,6 +2358,9 @@ export const AdminPanel: React.FC = () => {
       {/* DELETE USER CONFIRMATION MODAL */}
       {deleteTarget && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="حذف حساب کاربری"
           onClick={(e) => {
             if (e.target === e.currentTarget) setDeleteTarget(null);
           }}
@@ -2297,6 +2370,11 @@ export const AdminPanel: React.FC = () => {
             <h3 className="text-sm font-bold text-[#0B0B0B] dark:text-white">
               ⚠️ حذف حساب کاربری
             </h3>
+            {modalError && (
+              <p className="rounded-xl border border-[#333333]/50 bg-[#f4f4f4] px-3 py-2 text-xs font-semibold text-[#0B0B0B] dark:border-[#6B6B6B] dark:bg-white/[0.1] dark:text-white">
+                {modalError}
+              </p>
+            )}
             <p className="text-xs leading-relaxed text-[#6B6B6B] dark:text-[#D9D9D9]">
               آیا از حذف حساب <strong>{deleteTarget.firstName} {deleteTarget.lastName}</strong> و تمام داده‌هایش مطمئن هستید؟
             </p>

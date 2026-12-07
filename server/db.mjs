@@ -37,6 +37,7 @@ const SYNC_TABLE_SCHEMAS = {
     location TEXT,
     notes TEXT,
     reminder_enabled INTEGER NOT NULL DEFAULT 1,
+    is_recurring_weekly INTEGER NOT NULL DEFAULT 1,
     PRIMARY KEY (user_id, id),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
   `,
@@ -195,6 +196,9 @@ db.exec(`
 const blockCols = db.prepare('PRAGMA table_info(timetable_blocks)').all().map((c) => c.name);
 if (!blockCols.includes('reminder_enabled')) {
   db.exec('ALTER TABLE timetable_blocks ADD COLUMN reminder_enabled INTEGER NOT NULL DEFAULT 1');
+}
+if (!blockCols.includes('is_recurring_weekly')) {
+  db.exec('ALTER TABLE timetable_blocks ADD COLUMN is_recurring_weekly INTEGER NOT NULL DEFAULT 1');
 }
 
 export function mapUserRow(row) {

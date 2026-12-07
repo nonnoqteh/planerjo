@@ -160,37 +160,57 @@ export function decodeScheduleShare(rawInput: string): SharedSchedulePayload | n
       return null;
     }
 
-    const validCourses = parsed.courses.filter(
-      (c): c is SharedCourseDTO =>
-        Boolean(c) &&
+    const validCourses: SharedCourseDTO[] = [];
+    const indexMap = new Map<number, number>();
+    parsed.courses.forEach((c, origIdx) => {
+      if (
+        c &&
         typeof c === 'object' &&
         typeof c.name === 'string' &&
         c.name.trim().length > 0
-    );
-    const validBlocks = parsed.blocks.filter(
-      (b): b is SharedBlockDTO =>
-        Boolean(b) &&
-        typeof b === 'object' &&
-        typeof b.title === 'string' &&
-        b.title.trim().length > 0 &&
-        typeof b.day === 'string' &&
-        typeof b.startMinutes === 'number' &&
-        Number.isFinite(b.startMinutes) &&
-        typeof b.endMinutes === 'number' &&
-        Number.isFinite(b.endMinutes) &&
-        b.startMinutes >= 480 &&
-        b.endMinutes <= 1440 &&
-        b.endMinutes > b.startMinutes
-    );
-    const validExams = parsed.exams.filter(
-      (ex): ex is SharedExamDTO =>
-        Boolean(ex) &&
-        typeof ex === 'object' &&
-        typeof ex.title === 'string' &&
-        ex.title.trim().length > 0 &&
-        typeof ex.examDate === 'string' &&
-        ex.examDate.trim().length > 0
-    );
+      ) {
+        indexMap.set(origIdx, validCourses.length);
+        validCourses.push(c);
+      }
+    });
+
+    const validBlocks = parsed.blocks
+      .filter(
+        (b): b is SharedBlockDTO =>
+          Boolean(b) &&
+          typeof b === 'object' &&
+          typeof b.title === 'string' &&
+          b.title.trim().length > 0 &&
+          typeof b.day === 'string' &&
+          typeof b.startMinutes === 'number' &&
+          Number.isFinite(b.startMinutes) &&
+          typeof b.endMinutes === 'number' &&
+          Number.isFinite(b.endMinutes) &&
+          b.startMinutes >= 480 &&
+          b.endMinutes <= 1440 &&
+          b.endMinutes > b.startMinutes
+      )
+      .map((b) => ({
+        ...b,
+        courseIndex:
+          typeof b.courseIndex === 'number' ? indexMap.get(b.courseIndex) : undefined,
+      }));
+
+    const validExams = parsed.exams
+      .filter(
+        (ex): ex is SharedExamDTO =>
+          Boolean(ex) &&
+          typeof ex === 'object' &&
+          typeof ex.title === 'string' &&
+          ex.title.trim().length > 0 &&
+          typeof ex.examDate === 'string' &&
+          ex.examDate.trim().length > 0
+      )
+      .map((ex) => ({
+        ...ex,
+        courseIndex:
+          typeof ex.courseIndex === 'number' ? indexMap.get(ex.courseIndex) : undefined,
+      }));
 
     return {
       ...parsed,

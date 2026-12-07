@@ -227,7 +227,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   return (
     <div className="flex min-h-dvh w-full flex-col bg-[#f4f4f4] text-[#0B0B0B] dark:bg-[#0B0B0B] dark:text-[#FFFFFF]">
       {/* Unified Sticky Top Header */}
-      <header className="pt-safe sticky top-0 z-40 w-full border-b border-[#D9D9D9] bg-[#FFFFFF]/92 backdrop-blur-xl dark:border-white/[0.07] dark:bg-[#1A1A1A]/92">
+      <header className="pt-safe sticky top-0 z-40 w-full border-b border-[#D9D9D9] bg-[#FFFFFF] dark:border-white/[0.07] dark:bg-[#1A1A1A]">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 md:px-6">
           {/* Brand */}
           <div className="flex min-w-0 items-center gap-2 sm:gap-4">
@@ -280,11 +280,17 @@ export const AppShell: React.FC<AppShellProps> = ({
 
               {/* Alerts Popover */}
               {alertsOpen && (
-                <div
-                  role="dialog"
-                  aria-label={isFa ? 'فهرست یادآورها و هشدارها' : 'Reminders list'}
-                  className="animate-fade-up fixed inset-x-3 top-17 z-50 w-auto overflow-hidden rounded-2xl border border-[#D9D9D9] bg-[#FFFFFF] shadow-xl shadow-black/10 dark:border-white/[0.08] dark:bg-[#1A1A1A] dark:shadow-black/50 sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-2 sm:w-96"
-                >
+                <>
+                  <div
+                    aria-hidden="true"
+                    onClick={() => setAlertsOpen(false)}
+                    className="fixed inset-0 z-[65] bg-black/30 sm:hidden"
+                  />
+                  <div
+                    role="dialog"
+                    aria-label={isFa ? 'فهرست یادآورها و هشدارها' : 'Reminders list'}
+                    className="animate-fade-up fixed inset-x-3 top-[calc(4.35rem+env(safe-area-inset-top,0px))] z-[70] w-auto overflow-hidden rounded-2xl border border-[#D9D9D9] bg-[#FFFFFF] shadow-2xl shadow-black/20 ring-1 ring-black/5 dark:border-white/[0.12] dark:bg-[#1A1A1A] dark:shadow-black/70 dark:ring-white/10 sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-2 sm:w-96"
+                  >
                   <div className="flex items-center justify-between border-b border-[#D9D9D9] px-4 py-3 dark:border-white/[0.07]">
                     <div className="flex items-center gap-2">
                       <BellRing className="h-4 w-4 text-[#1A1A1A] dark:text-[#FFFFFF]" />
@@ -400,6 +406,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                     </button>
                   </div>
                 </div>
+                </>
               )}
             </div>
 
@@ -486,7 +493,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       {/* Spacious Main Workspace */}
       <main
         key={activeTab}
-        className="animate-fade-soft mx-auto w-full max-w-6xl flex-1 px-4 py-5 pb-28 md:px-6 md:py-6 md:pb-28"
+        className="animate-fade-soft mx-auto w-full max-w-6xl flex-1 px-4 py-5 pb-32 md:px-6 md:py-6 md:pb-28"
       >
         {/* Top Banners: Announcements, Android Update, Guest Mode, Smart Alerts & Active Reminders */}
         {(announcements.length > 0 ||
@@ -693,7 +700,9 @@ export const AppShell: React.FC<AppShellProps> = ({
           </div>
         )}
 
-        {children}
+        <div dir="rtl" lang="fa">
+          {children}
+        </div>
       </main>
 
       {/* Unified Expanding-Label Bottom Dock (Label-Dock) */}

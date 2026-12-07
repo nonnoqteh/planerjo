@@ -16,7 +16,15 @@ export function App() {
     typeof window !== 'undefined' && window.location.pathname.startsWith('/admin');
 
   const [activeTab, setActiveTab] = useState<TabId>('dashboard');
+  const [openShareRequested, setOpenShareRequested] = useState(false);
   const { isAuthenticated } = useAuth();
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setActiveTab('dashboard');
+      setOpenShareRequested(false);
+    }
+  }, [isAuthenticated]);
 
   const [pendingShareCode, setPendingShareCode] = useState<string | null>(() => {
     if (typeof window === 'undefined') return null;
@@ -103,7 +111,16 @@ export function App() {
         theme={theme}
         onToggleTheme={toggleTheme}
       >
-        <PlaceholderPages activeTab={activeTab} onNavigate={setActiveTab} />
+        <PlaceholderPages
+          activeTab={activeTab}
+          onNavigate={setActiveTab}
+          openShareRequested={openShareRequested}
+          onOpenShareTemplates={() => {
+            setOpenShareRequested(true);
+            setActiveTab('timetable');
+          }}
+          onOpenShareHandled={() => setOpenShareRequested(false)}
+        />
       </AppShell>
 
       <ShareScheduleModal

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Timer,
   Play,
@@ -54,6 +54,11 @@ export const FocusPage: React.FC = () => {
   const { tasks } = useTasks();
 
   const [subTab, setSubTab] = useState<FocusSubTab>('pomodoro');
+  const [customMinutesDraft, setCustomMinutesDraft] = useState(() => String(focusMinutes));
+
+  useEffect(() => {
+    setCustomMinutesDraft(String(focusMinutes));
+  }, [focusMinutes]);
 
   // Exam form state
   const [showExamForm, setShowExamForm] = useState(false);
@@ -193,7 +198,7 @@ export const FocusPage: React.FC = () => {
               key={tab.id}
               type="button"
               onClick={() => setSubTab(tab.id)}
-              className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-extrabold transition ${
+              className={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-[11px] font-extrabold whitespace-nowrap transition sm:gap-2 sm:text-xs ${
                 active
                   ? 'bg-white text-[#1A1A1A] shadow-sm dark:bg-[#262626] dark:text-[#FFFFFF]'
                   : 'text-[#6B6B6B] hover:text-[#0B0B0B] dark:text-[#6B6B6B] dark:hover:text-[#FFFFFF]'
@@ -214,7 +219,7 @@ export const FocusPage: React.FC = () => {
             <div className="inline-flex rounded-2xl bg-[#f4f4f4] p-1 dark:bg-[#262626]">
               {(
                 [
-                  { id: 'focus', label: 'تمرکز ۲۵د' },
+                  { id: 'focus', label: `تمرکز ${focusMinutes}د` },
                   { id: 'shortBreak', label: 'استراحت ۵د' },
                   { id: 'longBreak', label: 'استراحت ۱۵د' },
                 ] as { id: PomodoroMode; label: string }[]
@@ -264,12 +269,25 @@ export const FocusPage: React.FC = () => {
                     max={180}
                     dir="ltr"
                     disabled={isRunning}
-                    value={focusMinutes}
+                    value={customMinutesDraft}
                     onChange={(e) => {
-                      const val = Number(e.target.value);
+                      const raw = e.target.value;
+                      setCustomMinutesDraft(raw);
+                      if (!raw.trim()) return;
+                      const val = Number(raw);
                       if (Number.isFinite(val) && val >= 5 && val <= 180) {
-                        setFocusDuration(val);
+                        setFocusDuration(Math.round(val));
                       }
+                    }}
+                    onBlur={() => {
+                      const parsed = Number(customMinutesDraft);
+                      if (!Number.isFinite(parsed) || customMinutesDraft.trim() === '') {
+                        setCustomMinutesDraft(String(focusMinutes));
+                        return;
+                      }
+                      const clamped = Math.min(180, Math.max(5, Math.round(parsed)));
+                      setFocusDuration(clamped);
+                      setCustomMinutesDraft(String(clamped));
                     }}
                     className="w-11 bg-transparent text-center text-base font-bold tabular-nums outline-none disabled:opacity-50 sm:text-xs"
                   />
@@ -378,7 +396,7 @@ export const FocusPage: React.FC = () => {
             {/* Today's Focus Summary */}
             <section className="flex items-center justify-between rounded-3xl border border-[#D9D9D9] bg-[#FFFFFF] px-5 py-4 shadow-[0_2px_10px_-3px_rgba(11,11,11,0.06)] dark:border-white/[0.07] dark:bg-[#1A1A1A] dark:shadow-none">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#D9D9D9]/65/90 text-[#333333] dark:bg-[#333333]/12 dark:text-[#D9D9D9]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#D9D9D9]/65 text-[#333333] dark:bg-[#333333]/12 dark:text-[#D9D9D9]">
                   <Flame className="h-5 w-5" />
                 </div>
                 <div>
