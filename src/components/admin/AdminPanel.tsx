@@ -987,7 +987,7 @@ export const AdminPanel: React.FC = () => {
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Bar */}
-        <header className="sticky top-0 z-20 border-b border-[#D9D9D9] bg-white/85 px-4 py-3 backdrop-blur-xl dark:border-[#333333]/80 dark:bg-[#0B0B0B]/85 md:px-6">
+        <header className="pt-safe sticky top-0 z-20 border-b border-[#D9D9D9] bg-white/85 px-4 pb-3 pt-3 backdrop-blur-xl dark:border-[#333333]/80 dark:bg-[#0B0B0B]/85 md:px-6">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5">
             <div className="flex min-w-0 items-center gap-2.5">
               <PlanerjoLogo className="h-9 w-9 shrink-0 rounded-xl md:hidden" />

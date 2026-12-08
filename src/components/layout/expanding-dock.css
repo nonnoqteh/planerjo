@@ -197,6 +197,22 @@
   }
 }
 
+@media (max-width: 767px) {
+  body:has(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):focus, textarea:focus) .pj-dock-wrap {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(18px);
+  }
+}
+
+@media (max-width: 767px) and (max-height: 460px) {
+  .pj-dock-wrap {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(18px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pj-dock-btn,
   .pj-dock-label {
