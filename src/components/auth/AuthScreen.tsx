@@ -790,7 +790,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const handleOAuthStart = async (provider: OAuthProvider) => {
     setError(null);
     let providersState = oauthProviders;
-    if (!providersState) {
+    if (!providersState || !providersState[provider]) {
       providersState = await loadOAuthProviders();
       setOauthProviders(providersState);
     }
@@ -1901,7 +1901,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   </div>
                   <pre
                     dir="ltr"
-                    className="overflow-x-auto rounded-lg border border-[#D9D9D9] bg-[#F5F5F5] p-2.5 text-[11px] text-[#0B0B0B] dark:border-[#333333] dark:bg-[#1A1A1A] dark:text-[#FFFFFF]"
+                    className="whitespace-pre-wrap break-all select-all rounded-lg border border-[#D9D9D9] bg-[#F5F5F5] p-2.5 text-[11px] leading-relaxed text-[#0B0B0B] dark:border-[#333333] dark:bg-[#1A1A1A] dark:text-[#FFFFFF]"
                   >
                     {oauthSetupProvider === 'google'
                       ? 'GOOGLE_CLIENT_ID=...\nGOOGLE_CLIENT_SECRET=...'
@@ -1914,7 +1914,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   </div>
                   <pre
                     dir="ltr"
-                    className="overflow-x-auto rounded-lg border border-[#D9D9D9] bg-[#F5F5F5] p-2.5 text-[11px] text-[#0B0B0B] dark:border-[#333333] dark:bg-[#1A1A1A] dark:text-[#FFFFFF]"
+                    className="whitespace-pre-wrap break-all select-all rounded-lg border border-[#D9D9D9] bg-[#F5F5F5] p-2.5 text-[11px] leading-relaxed text-[#0B0B0B] dark:border-[#333333] dark:bg-[#1A1A1A] dark:text-[#FFFFFF]"
                   >
                     {typeof window !== 'undefined'
                       ? `${window.location.hostname === 'localhost' && window.location.port === '5173' ? 'http://localhost:3000' : window.location.origin}/api/auth/oauth/${oauthSetupProvider}/callback`

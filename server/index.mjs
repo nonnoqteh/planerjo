@@ -2,6 +2,7 @@ import './env.mjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
 import bcrypt from 'bcryptjs';
@@ -1954,8 +1955,10 @@ app.post('/api/push/test', authMiddleware, async (req, res) => {
 
 // ================= ANDROID APP RELEASES =================
 
+const __serverFilename = fileURLToPath(import.meta.url);
+const SERVER_ROOT_DIR = path.resolve(path.dirname(__serverFilename), '..');
 const RELEASES_DIR = path.join(
-  path.dirname(path.resolve(process.env.DB_PATH || './data/planerjo.db')),
+  path.dirname(path.resolve(SERVER_ROOT_DIR, process.env.DB_PATH || './data/planerjo.db')),
   'releases'
 );
 const ANDROID_RELEASE_META_PATH = path.join(RELEASES_DIR, 'android-latest.json');
@@ -2082,7 +2085,7 @@ app.delete('/api/admin/android-release', adminMiddleware, requireSuperAdmin, (re
 
 // ================= SERVE FRONTEND IN PRODUCTION =================
 
-const distDir = path.resolve('dist');
+const distDir = path.join(SERVER_ROOT_DIR, 'dist');
 if (fs.existsSync(distDir)) {
   app.use(
     express.static(distDir, {
