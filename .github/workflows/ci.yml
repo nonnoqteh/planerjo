@@ -24,9 +24,18 @@ jobs:
         run: npm ci
 
       - name: Syntax check server
-        run: node --check server/index.mjs && node --check server/db.mjs && node --check server/push.mjs
+        run: node --check server/index.mjs && node --check server/db.mjs && node --check server/push.mjs && node --check server/env.mjs
 
-      - name: Typecheck & build Web PWA
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build Web PWA
         run: npm run build
 
   android-apk:
