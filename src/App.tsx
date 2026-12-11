@@ -1,12 +1,21 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { AppShell } from './components/layout/AppShell';
 import { PlaceholderPages } from './components/pages/PlaceholderPages';
-import { AuthScreen } from './components/auth/AuthScreen';
-import { ShareScheduleModal } from './components/timetable/ShareScheduleModal';
-import { AdminPanel } from './components/admin/AdminPanel';
 import { useTheme } from './hooks/useTheme';
 import { useAuth } from './hooks/useAuth';
 import type { TabId } from './types/navigation';
+
+const AuthScreen = lazy(() =>
+  import('./components/auth/AuthScreen').then((m) => ({ default: m.AuthScreen }))
+);
+const ShareScheduleModal = lazy(() =>
+  import('./components/timetable/ShareScheduleModal').then((m) => ({
+    default: m.ShareScheduleModal,
+  }))
+);
+const AdminPanel = lazy(() =>
+  import('./components/admin/AdminPanel').then((m) => ({ default: m.AdminPanel }))
+);
 
 const PENDING_SHARE_KEY = 'student-planner-pending-share';
 
@@ -90,16 +99,22 @@ export function App() {
   }, [activeTab, isAdminRoute, isAuthenticated, pendingShareCode]);
 
   if (isAdminRoute) {
-    return <AdminPanel />;
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-neutral-950" />}>
+        <AdminPanel />
+      </Suspense>
+    );
   }
 
   if (!isAuthenticated) {
     return (
-      <AuthScreen
-        theme={theme}
-        onToggleTheme={toggleTheme}
-        hasPendingShare={Boolean(pendingShareCode)}
-      />
+      <Suspense fallback={<div className="min-h-screen bg-neutral-950" />}>
+        <AuthScreen
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          hasPendingShare={Boolean(pendingShareCode)}
+        />
+      </Suspense>
     );
   }
 
@@ -123,11 +138,15 @@ export function App() {
         />
       </AppShell>
 
-      <ShareScheduleModal
-        isOpen={Boolean(pendingShareCode)}
-        onClose={handleCloseShareModal}
-        initialImportCode={pendingShareCode}
-      />
+      {pendingShareCode ? (
+        <Suspense fallback={null}>
+          <ShareScheduleModal
+            isOpen={Boolean(pendingShareCode)}
+            onClose={handleCloseShareModal}
+            initialImportCode={pendingShareCode}
+          />
+        </Suspense>
+      ) : null}
     </>
   );
 }

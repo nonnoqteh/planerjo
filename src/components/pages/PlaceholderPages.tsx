@@ -1,11 +1,24 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import type { TabId } from '../../types/navigation';
-import { DashboardPage } from './DashboardPage';
-import { ProfilePage } from './ProfilePage';
-import { TimetablePage } from './TimetablePage';
-import { TasksPage } from './TasksPage';
-import { FocusPage } from './FocusPage';
-import { UniversityPage } from './UniversityPage';
+
+const DashboardPage = lazy(() =>
+  import('./DashboardPage').then((m) => ({ default: m.DashboardPage }))
+);
+const ProfilePage = lazy(() =>
+  import('./ProfilePage').then((m) => ({ default: m.ProfilePage }))
+);
+const TimetablePage = lazy(() =>
+  import('./TimetablePage').then((m) => ({ default: m.TimetablePage }))
+);
+const TasksPage = lazy(() =>
+  import('./TasksPage').then((m) => ({ default: m.TasksPage }))
+);
+const FocusPage = lazy(() =>
+  import('./FocusPage').then((m) => ({ default: m.FocusPage }))
+);
+const UniversityPage = lazy(() =>
+  import('./UniversityPage').then((m) => ({ default: m.UniversityPage }))
+);
 
 interface PlaceholderPagesProps {
   activeTab: TabId;
@@ -22,25 +35,30 @@ export const PlaceholderPages: React.FC<PlaceholderPagesProps> = ({
   onOpenShareTemplates,
   onOpenShareHandled,
 }) => {
-  if (activeTab === 'profile') return <ProfilePage />;
-  if (activeTab === 'timetable') {
-    return (
+  let page: React.ReactNode;
+  if (activeTab === 'profile') {
+    page = <ProfilePage />;
+  } else if (activeTab === 'timetable') {
+    page = (
       <TimetablePage
         autoOpenShare={openShareRequested}
         onAutoOpenShareHandled={onOpenShareHandled}
       />
     );
-  }
-  if (activeTab === 'tasks') return <TasksPage />;
-  if (activeTab === 'focus') return <FocusPage />;
-  if (activeTab === 'university') {
-    return <UniversityPage onBack={() => onNavigate('dashboard')} />;
+  } else if (activeTab === 'tasks') {
+    page = <TasksPage />;
+  } else if (activeTab === 'focus') {
+    page = <FocusPage />;
+  } else if (activeTab === 'university') {
+    page = <UniversityPage onBack={() => onNavigate('dashboard')} />;
+  } else {
+    page = (
+      <DashboardPage
+        onNavigate={onNavigate}
+        onOpenShareTemplates={onOpenShareTemplates}
+      />
+    );
   }
 
-  return (
-    <DashboardPage
-      onNavigate={onNavigate}
-      onOpenShareTemplates={onOpenShareTemplates}
-    />
-  );
+  return <Suspense fallback={<div className="min-h-[40vh]" />}>{page}</Suspense>;
 };
