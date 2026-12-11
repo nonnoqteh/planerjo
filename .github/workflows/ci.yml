@@ -24,7 +24,7 @@ jobs:
         run: npm ci
 
       - name: Syntax check server
-        run: node --check server/index.mjs && node --check server/db.mjs && node --check server/push.mjs && node --check server/env.mjs
+        run: node --check server/index.mjs && node --check server/db.mjs && node --check server/push.mjs && node --check server/env.mjs && node --check server/security.mjs
 
       - name: Lint
         run: npm run lint

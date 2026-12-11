@@ -9,6 +9,16 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { db, mapUserRow } from './db.mjs';
 import {
+  createRateLimiter,
+  escapeHtml,
+  isAllowedWebReturnOrigin as checkAllowedWebReturnOrigin,
+  signAdminToken,
+  signUserToken,
+  timingSafeStringEqual,
+  verifyAdminToken,
+  verifyUserToken,
+} from './security.mjs';
+import {
   getVapidPublicKey,
   hasUserSubscription,
   removeSubscription,
@@ -76,7 +86,7 @@ app.use(
 app.use(express.json({ limit: '10mb' }));
 
 function signToken(userId) {
-  return jwt.sign({ sub: userId }, JWT_SECRET, { expiresIn: '30d' });
+  return signUserToken(userId, JWT_SECRET);
 }
 
 function authMiddleware(req, res, next) {
@@ -85,13 +95,28 @@ function authMiddleware(req, res, next) {
   if (!token) {
     return res.status(401).json({ error: 'احراز هویت انجام نشده است.' });
   }
-  try {
-    const decoded = jwt.verify(token, JWT_SECRET);
-    req.userId = decoded.sub;
-    return next();
-  } catch {
+  const userId = verifyUserToken(token, JWT_SECRET);
+  if (!userId) {
     return res.status(401).json({ error: 'نشست شما منقضی شده است. لطفاً دوباره وارد شوید.' });
   }
+  req.userId = userId;
+  return next();
+}
+
+const authRateLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 20 });
+const adminRateLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 10 });
+const ticketRateLimiter = createRateLimiter({ windowMs: 5 * 60 * 1000, max: 30 });
+
+function rateLimit(limiter, errorMessage = 'تعداد درخواست‌ها بیش از حد مجاز است. لطفاً کمی بعد دوباره تلاش کنید.') {
+  return (req, res, next) => {
+    const key = req.ip || req.socket?.remoteAddress || 'unknown';
+    const result = limiter.check(key);
+    if (!result.allowed) {
+      res.setHeader('Retry-After', String(result.retryAfterSeconds));
+      return res.status(429).json({ error: errorMessage });
+    }
+    return next();
+  };
 }
 
 app.get('/api/health', (_req, res) => {
@@ -178,7 +203,7 @@ app.post('/api/auth/signup', async (req, res) => {
   }
 });
 
-app.post('/api/auth/signin', async (req, res) => {
+app.post('/api/auth/signin', rateLimit(authRateLimiter), async (req, res) => {
   try {
     const { identifier, password } = req.body || {};
     if (!identifier?.trim() || !password) {
@@ -356,25 +381,12 @@ function resolveRequestOrigin(req) {
 }
 
 function isAllowedWebReturnOrigin(candidateOrigin, fallbackOrigin) {
-  if (candidateOrigin === fallbackOrigin) return true;
-  if (CAPACITOR_ORIGINS.includes(candidateOrigin)) return true;
-  try {
-    const parsed = new URL(candidateOrigin);
-    if (/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(parsed.hostname)) {
-      return true;
-    }
-    const configuredPublic = (process.env.OAUTH_PUBLIC_URL || '').trim().replace(/\/+$/, '');
-    if (configuredPublic && candidateOrigin === configuredPublic) return true;
-    if (CORS_ORIGIN && CORS_ORIGIN !== '*') {
-      const allowed = CORS_ORIGIN.split(',').map((s) => s.trim().replace(/\/+$/, ''));
-      if (allowed.includes(candidateOrigin)) return true;
-    }
-    const fallbackUrl = new URL(fallbackOrigin);
-    if (parsed.hostname === fallbackUrl.hostname) return true;
-  } catch {
-    return false;
-  }
-  return false;
+  return checkAllowedWebReturnOrigin(candidateOrigin, fallbackOrigin, {
+    isProduction,
+    corsOrigin: CORS_ORIGIN,
+    publicUrl: process.env.OAUTH_PUBLIC_URL || '',
+    capacitorOrigins: CAPACITOR_ORIGINS,
+  });
 }
 
 function normalizeClientReturnOrigin(rawOrigin, fallbackOrigin) {
@@ -438,7 +450,7 @@ function buildAndroidIntentRedirectUrl(ticket) {
 function renderAndroidOAuthReturnHtml({ ticket, isError = false, errorMessage = '' }) {
   const schemeUrl = buildOAuthTicketRedirectUrl('ir.nonnoqteh.planerjo://oauth', ticket);
   const intentUrl = buildAndroidIntentRedirectUrl(ticket);
-  const safeError = String(errorMessage || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const safeError = escapeHtml(errorMessage);
 
   return `<!doctype html>
 <html lang="fa" dir="rtl">
@@ -896,7 +908,7 @@ app.get('/api/auth/oauth/:provider/callback', async (req, res) => {
   }
 });
 
-app.post('/api/auth/oauth/ticket', (req, res) => {
+app.post('/api/auth/oauth/ticket', rateLimit(ticketRateLimiter), (req, res) => {
   const ticket = String(req.body?.ticket || '').trim();
   if (!ticket) {
     return res.status(400).json({ error: 'کد انتقال یافت نشد.' });
@@ -1371,40 +1383,39 @@ function adminMiddleware(req, res, next) {
   if (!token) {
     return res.status(401).json({ error: 'احراز هویت مدیر انجام نشده است.' });
   }
-  try {
-    const decoded = jwt.verify(token, JWT_SECRET);
-    if (decoded?.role === 'super_admin') {
-      req.admin = {
-        id: 'super_admin',
-        name: 'ادمین اصلی',
-        username: ADMIN_USERNAME,
-        role: 'super_admin',
-        permissions: ALL_ADMIN_PERMISSIONS,
-      };
-      return next();
-    }
-
-    if (decoded?.role === 'admin' && decoded?.adminId) {
-      const row = db
-        .prepare('SELECT * FROM admins WHERE id = ?')
-        .get(decoded.adminId);
-      if (!row || !row.is_active) {
-        return res.status(403).json({ error: 'حساب مدیریت شما غیرفعال یا برکنار شده است.' });
-      }
-      req.admin = {
-        id: row.id,
-        name: row.name,
-        username: row.username,
-        role: 'admin',
-        permissions: safeParseJsonArray(row.permissions_json),
-      };
-      return next();
-    }
-
-    return res.status(403).json({ error: 'دسترسی غیرمجاز.' });
-  } catch {
+  const decoded = verifyAdminToken(token, JWT_SECRET);
+  if (!decoded) {
     return res.status(401).json({ error: 'نشست مدیر منقضی شده است.' });
   }
+  if (decoded.role === 'super_admin') {
+    req.admin = {
+      id: 'super_admin',
+      name: 'ادمین اصلی',
+      username: ADMIN_USERNAME,
+      role: 'super_admin',
+      permissions: ALL_ADMIN_PERMISSIONS,
+    };
+    return next();
+  }
+
+  if (decoded.role === 'admin' && decoded.adminId) {
+    const row = db
+      .prepare('SELECT * FROM admins WHERE id = ?')
+      .get(decoded.adminId);
+    if (!row || !row.is_active) {
+      return res.status(403).json({ error: 'حساب مدیریت شما غیرفعال یا برکنار شده است.' });
+    }
+    req.admin = {
+      id: row.id,
+      name: row.name,
+      username: row.username,
+      role: 'admin',
+      permissions: safeParseJsonArray(row.permissions_json),
+    };
+    return next();
+  }
+
+  return res.status(403).json({ error: 'دسترسی غیرمجاز.' });
 }
 
 function requirePermission(perm) {
@@ -1426,7 +1437,7 @@ function requireSuperAdmin(req, res, next) {
   return res.status(403).json({ error: 'این بخش فقط مخصوص ادمین اصلی است.' });
 }
 
-app.post('/api/admin/login', async (req, res) => {
+app.post('/api/admin/login', rateLimit(adminRateLimiter), async (req, res) => {
   try {
     const { username, password } = req.body || {};
     const cleanUser = String(username || '').trim().toLowerCase();
@@ -1437,7 +1448,7 @@ app.post('/api/admin/login', async (req, res) => {
 
     // Super Admin login
     if (cleanUser === ADMIN_USERNAME) {
-      if (String(password) !== ADMIN_PASSWORD) {
+      if (!timingSafeStringEqual(String(password), ADMIN_PASSWORD)) {
         return res.status(401).json({ error: 'نام کاربری یا رمز عبور ادمین اصلی اشتباه است.' });
       }
       const adminInfo = {
@@ -1447,7 +1458,7 @@ app.post('/api/admin/login', async (req, res) => {
         role: 'super_admin',
         permissions: ALL_ADMIN_PERMISSIONS,
       };
-      const token = jwt.sign({ role: 'super_admin' }, JWT_SECRET, { expiresIn: '12h' });
+      const token = signAdminToken({ role: 'super_admin' }, JWT_SECRET);
       logAdminAction('ادمین اصلی', 'ورود به پنل مدیریت');
       return res.json({ token, admin: adminInfo });
     }
@@ -1474,9 +1485,7 @@ app.post('/api/admin/login', async (req, res) => {
       role: 'admin',
       permissions: safeParseJsonArray(row.permissions_json),
     };
-    const token = jwt.sign({ role: 'admin', adminId: row.id }, JWT_SECRET, {
-      expiresIn: '12h',
-    });
+    const token = signAdminToken({ role: 'admin', adminId: row.id }, JWT_SECRET);
     logAdminAction(row.name, 'ورود به پنل مدیریت');
     return res.json({ token, admin: adminInfo });
   } catch (err) {
