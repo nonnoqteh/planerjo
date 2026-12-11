@@ -18,6 +18,7 @@ import {
   verifyAdminToken,
   verifyUserToken,
 } from './security.mjs';
+import { replaceUserRows as replaceUserRowsTx } from './sync.mjs';
 import {
   getVapidPublicKey,
   hasUserSubscription,
@@ -1121,36 +1122,7 @@ app.get('/api/sync', authMiddleware, (req, res) => {
 });
 
 function replaceUserRows(table, userId, items, insertFn) {
-  const seen = new Set();
-  const deduped = [];
-  for (const item of items) {
-    if (!item || typeof item !== 'object') {
-      const err = new Error('INVALID_SYNC_ITEM');
-      err.statusCode = 400;
-      throw err;
-    }
-    const id = String(item.id || '').trim();
-    if (!id) {
-      const err = new Error('MISSING_SYNC_ID');
-      err.statusCode = 400;
-      throw err;
-    }
-    if (seen.has(id)) continue;
-    seen.add(id);
-    deduped.push({ ...item, id });
-  }
-
-  db.exec('BEGIN');
-  try {
-    db.prepare(`DELETE FROM ${table} WHERE user_id = ?`).run(userId);
-    for (const item of deduped) {
-      insertFn(item);
-    }
-    db.exec('COMMIT');
-  } catch (err) {
-    db.exec('ROLLBACK');
-    throw err;
-  }
+  return replaceUserRowsTx(db, table, userId, items, insertFn);
 }
 
 function handleSyncPut(req, res, fn) {
