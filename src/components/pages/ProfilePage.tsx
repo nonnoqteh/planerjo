@@ -31,6 +31,7 @@ import {
   formatApkSizeMb,
   getInstalledAndroidInfo,
   isAndroidNativeApp,
+  isNewerAndroidRelease,
   resolveAndroidDownloadUrl,
   triggerNativeApkInstall,
   type AndroidReleaseMeta,
@@ -1240,15 +1241,13 @@ export const ProfilePage: React.FC = () => {
                       {formatApkSizeMb(androidRelease.fileSize)}
                     </span>
                     {installedAndroid &&
-                      androidRelease.versionCode &&
-                      androidRelease.versionCode > installedAndroid.versionCode && (
+                      isNewerAndroidRelease(androidRelease, installedAndroid) && (
                         <span className="rounded-full bg-[#0B0B0B] px-2 py-0.5 text-[10px] font-bold text-white dark:bg-white dark:text-[#0B0B0B]">
                           آپدیت جدید موجود است
                         </span>
                       )}
                     {installedAndroid &&
-                      androidRelease.versionCode &&
-                      androidRelease.versionCode <= installedAndroid.versionCode && (
+                      !isNewerAndroidRelease(androidRelease, installedAndroid) && (
                         <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
                           شما به‌روز هستید
                         </span>

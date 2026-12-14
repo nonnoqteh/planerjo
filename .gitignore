@@ -41,6 +41,7 @@ npm-debug.log*
 Thumbs.db
 
 # Android local / generated files
+android/keystore.properties
 android/.gradle/
 android/build/
 android/app/build/

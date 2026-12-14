@@ -68,6 +68,25 @@ public class MainActivity extends BridgeActivity {
         });
 
         handleOAuthDeepLink(getIntent());
+        cleanupStaleApkFiles();
+    }
+
+    private void cleanupStaleApkFiles() {
+        new Thread(() -> {
+            try {
+                File updatesDir = new File(getFilesDir(), "updates");
+                if (!updatesDir.exists() || !updatesDir.isDirectory()) return;
+                File[] files = updatesDir.listFiles();
+                if (files == null) return;
+                for (File f : files) {
+                    if (f.isFile() && (f.getName().endsWith(".apk") || f.getName().endsWith(".part"))) {
+                        //noinspection ResultOfMethodCallIgnored
+                        f.delete();
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }).start();
     }
 
     @Override
@@ -126,21 +145,15 @@ public class MainActivity extends BridgeActivity {
 
     private void emitApkUpdateEvent(String state, int progress, String message) {
         if (this.bridge == null || this.bridge.getWebView() == null) return;
-        String safeState = state.replace("'", "");
-        String safeMsg = message == null
-            ? ""
-            : message
-                .replace("\\", "\\\\")
-                .replace("'", "\\'")
-                .replace("\r", "")
-                .replace("\n", " ");
-        String js = "window.dispatchEvent(new CustomEvent('planerjo-apk-update',{detail:{state:'"
+        String safeState = JSONObject.quote(state == null ? "" : state);
+        String safeMsg = JSONObject.quote(message == null ? "" : message);
+        String js = "window.dispatchEvent(new CustomEvent('planerjo-apk-update',{detail:{state:"
             + safeState
-            + "',progress:"
+            + ",progress:"
             + progress
-            + ",message:'"
+            + ",message:"
             + safeMsg
-            + "'}}));";
+            + "}}));";
         this.bridge.getWebView().post(() -> this.bridge.getWebView().evaluateJavascript(js, null));
     }
 
@@ -182,6 +195,7 @@ public class MainActivity extends BridgeActivity {
                 while (redirects < 5) {
                     URL url = new URL(currentUrl);
                     conn = (HttpURLConnection) url.openConnection();
+                    conn.setRequestProperty("User-Agent", "PlanerJo-Android");
                     conn.setConnectTimeout(15000);
                     conn.setReadTimeout(30000);
                     conn.setInstanceFollowRedirects(false);

@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -65,7 +66,9 @@ function readDefaultReleaseNotes(versionName) {
 function main() {
   const { versionCode, versionName } = readAndroidVersionFromGradle();
   const { apkPath, fileSize } = findBuiltApk();
-  const releaseNotesArg = process.argv.slice(2).join(' ').trim();
+  const rawArgs = process.argv.slice(2);
+  const publishToGitHub = rawArgs.includes('--github');
+  const releaseNotesArg = rawArgs.filter((a) => a !== '--github').join(' ').trim();
   const releaseNotes =
     releaseNotesArg ||
     readDefaultReleaseNotes(versionName) ||
@@ -99,13 +102,43 @@ function main() {
   fs.writeFileSync(tmpMeta, `${JSON.stringify(meta, null, 2)}\n`, 'utf8');
   fs.renameSync(tmpMeta, TARGET_META_PATH);
 
+  const tagName = `v${cleanVersion}`;
+  const versionedApkPath = path.join(RELEASES_DIR, meta.fileName);
+  fs.copyFileSync(TARGET_APK_PATH, versionedApkPath);
+  const ghBody = `versionCode: ${versionCode}\n${releaseNotes}`;
+  const ghNotesPath = path.join(RELEASES_DIR, `release-notes-${tagName}.txt`);
+  fs.writeFileSync(ghNotesPath, ghBody, 'utf8');
+
+  let githubPublished = false;
+  if (publishToGitHub) {
+    execFileSync(
+      'gh',
+      [
+        'release',
+        'create',
+        tagName,
+        versionedApkPath,
+        '--title',
+        `PlanerJo ${tagName}`,
+        '--notes-file',
+        ghNotesPath,
+      ],
+      { stdio: 'inherit', cwd: ROOT_DIR }
+    );
+    githubPublished = true;
+  }
+
   console.log(
     JSON.stringify(
       {
         published: true,
+        githubPublished,
+        tagName,
         sourceApk: path.relative(ROOT_DIR, apkPath),
         targetApk: path.relative(ROOT_DIR, TARGET_APK_PATH),
+        versionedApk: path.relative(ROOT_DIR, versionedApkPath),
         metaPath: path.relative(ROOT_DIR, TARGET_META_PATH),
+        ghCommand: `gh release create ${tagName} "${path.relative(ROOT_DIR, versionedApkPath)}" --title "PlanerJo ${tagName}" --notes-file "${path.relative(ROOT_DIR, ghNotesPath)}"`,
         ...meta,
       },
       null,

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { parseGitHubReleaseToAndroidMeta } from '../src/utils/androidUpdate';
+import {
+  isNewerAndroidRelease,
+  parseGitHubReleaseToAndroidMeta,
+} from '../src/utils/androidUpdate';
 
 describe('parseGitHubReleaseToAndroidMeta', () => {
   it('parses a valid GitHub release with an APK asset and explicit versionCode', () => {
@@ -68,5 +71,50 @@ describe('parseGitHubReleaseToAndroidMeta', () => {
     ).toEqual({ available: false });
 
     expect(parseGitHubReleaseToAndroidMeta(null)).toEqual({ available: false });
+  });
+});
+
+describe('isNewerAndroidRelease', () => {
+  it('does not treat same semver without explicit versionCode as newer', () => {
+    const meta = parseGitHubReleaseToAndroidMeta({
+      tag_name: 'v1.10.0',
+      body: 'توضیحات نسخه',
+      assets: [
+        {
+          name: 'planerjo-v1.10.apk',
+          size: 7_000_000,
+          browser_download_url: 'https://github.com/nonnoqteh/planerjo/releases/download/v1.10.0/planerjo-v1.10.apk',
+        },
+      ],
+    });
+    expect(isNewerAndroidRelease(meta, { versionCode: 11, versionName: '1.10' })).toBe(false);
+  });
+
+  it('detects newer semver or explicit higher versionCode on same semver', () => {
+    const newerSemver = parseGitHubReleaseToAndroidMeta({
+      tag_name: 'v1.11.0',
+      body: 'نسخه جدید',
+      assets: [
+        {
+          name: 'planerjo-v1.11.apk',
+          size: 7_000_000,
+          browser_download_url: 'https://github.com/nonnoqteh/planerjo/releases/download/v1.11.0/planerjo-v1.11.apk',
+        },
+      ],
+    });
+    expect(isNewerAndroidRelease(newerSemver, { versionCode: 11, versionName: '1.10' })).toBe(true);
+
+    const hotfixSameSemver = parseGitHubReleaseToAndroidMeta({
+      tag_name: 'v1.10.0',
+      body: 'versionCode: 12\nاصلاح باگ',
+      assets: [
+        {
+          name: 'planerjo-v1.10.apk',
+          size: 7_000_000,
+          browser_download_url: 'https://github.com/nonnoqteh/planerjo/releases/download/v1.10.0/planerjo-v1.10.apk',
+        },
+      ],
+    });
+    expect(isNewerAndroidRelease(hotfixSameSemver, { versionCode: 11, versionName: '1.10' })).toBe(true);
   });
 });

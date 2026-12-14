@@ -32,6 +32,7 @@ import {
   fetchLatestAndroidRelease,
   getInstalledAndroidInfo,
   isAndroidNativeApp,
+  isNewerAndroidRelease,
   resolveAndroidDownloadUrl,
   type AndroidReleaseMeta,
 } from '../../utils/androidUpdate';
@@ -107,7 +108,7 @@ export const AppShell: React.FC<AppShellProps> = ({
 
         if (isAndroidNativeApp()) {
           const installed = getInstalledAndroidInfo();
-          if (!installed || meta.versionCode <= installed.versionCode) return;
+          if (!isNewerAndroidRelease(meta, installed)) return;
 
           setAndroidUpdateBanner(meta);
           void notifyNewAndroidUpdateAvailable(

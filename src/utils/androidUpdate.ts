@@ -21,13 +21,57 @@ interface GitHubReleasePayload {
   assets?: GitHubReleaseAsset[];
 }
 
+function parseSemverParts(versionName: string): [number, number, number] | null {
+  const match = String(versionName || '')
+    .trim()
+    .replace(/^v/i, '')
+    .match(/^(\d+)\.(\d+)(?:\.(\d+))?/);
+  if (!match) return null;
+  return [Number(match[1]), Number(match[2]), Number(match[3] || 0)];
+}
+
 function parseSemverToVersionCode(versionName: string): number | undefined {
-  const match = versionName.match(/^(\d+)\.(\d+)(?:\.(\d+))?/);
-  if (!match) return undefined;
-  const major = Number(match[1]);
-  const minor = Number(match[2]);
-  const patch = Number(match[3] || 0);
-  return major * 10000 + minor * 100 + patch;
+  const parts = parseSemverParts(versionName);
+  if (!parts) return undefined;
+  return parts[0] * 10000 + parts[1] * 100 + parts[2];
+}
+
+export function compareSemver(a: string, b: string): number | null {
+  const pa = parseSemverParts(a);
+  const pb = parseSemverParts(b);
+  if (!pa || !pb) return null;
+  for (let i = 0; i < 3; i += 1) {
+    if (pa[i] > pb[i]) return 1;
+    if (pa[i] < pb[i]) return -1;
+  }
+  return 0;
+}
+
+export function isNewerAndroidRelease(
+  release: AndroidReleaseMeta | null | undefined,
+  installed: InstalledAndroidInfo | null | undefined
+): boolean {
+  if (!release?.available || !installed) return false;
+  const semverCmp =
+    release.versionName && installed.versionName
+      ? compareSemver(release.versionName, installed.versionName)
+      : null;
+
+  if (semverCmp !== null) {
+    if (semverCmp > 0) return true;
+    if (semverCmp < 0) return false;
+    // Same semver: only newer if release has an explicit non-derived versionCode > installed.versionCode
+    if (release.versionCode && release.versionName) {
+      const derivedCode = parseSemverToVersionCode(release.versionName);
+      if (derivedCode !== undefined && release.versionCode === derivedCode) {
+        return false;
+      }
+      return release.versionCode > installed.versionCode;
+    }
+    return false;
+  }
+
+  return Boolean(release.versionCode && release.versionCode > installed.versionCode);
 }
 
 export function parseGitHubReleaseToAndroidMeta(
