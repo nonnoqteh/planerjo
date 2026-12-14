@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ShieldCheck,
   Search,
@@ -37,6 +37,7 @@ import {
   formatApkSizeMb,
   type AndroidReleaseMeta,
 } from '../../utils/androidUpdate';
+import { buildCsvContent } from '../../utils/csv';
 import { PlanerjoLogo } from '../common/PlanerjoLogo';
 import { DonutChart } from '../common/DonutChart';
 import { useTheme } from '../../hooks/useTheme';
@@ -188,11 +189,6 @@ export const AdminPanel: React.FC = () => {
   } | null>(null);
   const [backupBusy, setBackupBusy] = useState(false);
   const [androidRelease, setAndroidRelease] = useState<AndroidReleaseMeta | null>(null);
-  const [apkFile, setApkFile] = useState<File | null>(null);
-  const [apkVersionName, setApkVersionName] = useState('1.2');
-  const [apkVersionCode, setApkVersionCode] = useState('3');
-  const [apkReleaseNotes, setApkReleaseNotes] = useState('');
-  const [apkBusy, setApkBusy] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: 'success' | 'error';
     message: string;
@@ -246,7 +242,10 @@ export const AdminPanel: React.FC = () => {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [hasOpenModal, detailsTarget, editTarget, resetTarget, deleteTarget, editingSubAdmin]);
 
-  const fetchAllData = async (activeToken: string) => {
+  const activeTabRef = useRef(activeTab);
+  activeTabRef.current = activeTab;
+
+  const fetchAllData = useCallback(async (activeToken: string) => {
     setIsLoading(true);
     try {
       const headers = { Authorization: `Bearer ${activeToken}` };
@@ -272,7 +271,7 @@ export const AdminPanel: React.FC = () => {
       const can = (p: AdminPermission) =>
         currentAdmin.role === 'super_admin' || currentAdmin.permissions.includes(p);
 
-      if (activeTab === 'overview' && !can('view_stats')) {
+      if (activeTabRef.current === 'overview' && !can('view_stats')) {
         if (can('view_users')) setActiveTab('users');
         else if (can('manage_announcements')) setActiveTab('announcements');
         else if (can('view_logs')) setActiveTab('logs');
@@ -340,13 +339,13 @@ export const AdminPanel: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     if (token) {
       void fetchAllData(token);
     }
-  }, [token]);
+  }, [token, fetchAllData]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -666,11 +665,7 @@ export const AdminPanel: React.FC = () => {
       String(u.tasksCount),
       u.createdAt,
     ]);
-    const csvContent =
-      '\uFEFF' +
-      [headers, ...rows]
-        .map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
-        .join('\n');
+    const csvContent = buildCsvContent(headers, rows);
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -1936,7 +1931,7 @@ export const AdminPanel: React.FC = () => {
                             setBackupBusy(false);
                           }
                         }}
-                        className="rounded-xl border border-[#333333]/50 bg-[#f4f4f4] px-3 py-2 text-xs font-bold text-[#0B0B0B] transition hover:bg-[#D9D9D9] disabled:opacity-50 dark:border-[#6B6B6B] dark:bg-[#0B0B0B] dark:bg-[#FFFFFF]/10 dark:text-[#FFFFFF]"
+                        className="rounded-xl border border-[#333333]/50 bg-[#f4f4f4] px-3 py-2 text-xs font-bold text-[#0B0B0B] transition hover:bg-[#D9D9D9] disabled:opacity-50 dark:border-[#6B6B6B] dark:bg-white/10 dark:text-[#FFFFFF]"
                       >
                         جایگزینی کامل
                       </button>
@@ -1945,152 +1940,60 @@ export const AdminPanel: React.FC = () => {
                 )}
               </div>
 
-              {/* Android APK Release Upload & Management */}
+              {/* Android APK Release Status (GitHub Releases) */}
               <div className="space-y-3 rounded-2xl border border-[#D9D9D9] bg-[#f4f4f4] p-4 dark:border-[#333333] dark:bg-[#1A1A1A]/50">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Smartphone className="h-4.5 w-4.5 text-[#0B0B0B] dark:text-white" />
                     <div>
                       <p className="text-xs font-bold text-[#0B0B0B] dark:text-white">
-                        انتشار نسخه جدید اپلیکیشن اندروید (APK)
+                        انتشار نسخه جدید اپلیکیشن اندروید (GitHub Releases)
                       </p>
                       <p className="mt-0.5 text-[11px] text-[#6B6B6B] dark:text-[#D9D9D9]">
-                        نسخه منتشرشده بلافاصله برای دانلود و نصب مستقیم کاربران نمایش داده می‌شود.
+                        اپلیکیشن اندروید آخرین نسخه و فایل APK را به‌طور خودکار از GitHub Releases دریافت می‌کند.
                       </p>
                     </div>
                   </div>
-                  {androidRelease?.available && (
-                    <div className="flex items-center gap-2">
-                      <span className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-[#0B0B0B] dark:bg-[#262626] dark:text-white">
-                        نسخه فعلی سرور: v{androidRelease.versionName} (کد {androidRelease.versionCode}) •{' '}
-                        {formatApkSizeMb(androidRelease.fileSize)}
-                      </span>
-                      <button
-                        type="button"
-                        disabled={apkBusy}
-                        onClick={async () => {
-                          if (!token || !window.confirm('فایل APK فعلی از سرور حذف شود؟')) return;
-                          setApkBusy(true);
-                          try {
-                            const res = await fetch(resolveApiUrl('/api/admin/android-release'), {
-                              method: 'DELETE',
-                              headers: { Authorization: `Bearer ${token}` },
-                            });
-                            if (res.ok) {
-                              setAndroidRelease({ available: false });
-                              setFeedback({ type: 'success', message: 'نسخه اندروید از سرور حذف شد.' });
-                            }
-                          } finally {
-                            setApkBusy(false);
-                          }
-                        }}
-                        className="rounded-lg border border-[#333333]/30 px-2.5 py-1 text-[11px] font-bold text-[#333333] hover:bg-white dark:border-white/15 dark:text-[#D9D9D9] dark:hover:bg-[#262626]"
-                      >
-                        حذف
-                      </button>
-                    </div>
+                  {androidRelease?.available ? (
+                    <span className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-[#0B0B0B] dark:bg-[#262626] dark:text-white">
+                      آخرین نسخه: v{androidRelease.versionName} (کد {androidRelease.versionCode}) •{' '}
+                      {formatApkSizeMb(androidRelease.fileSize)}
+                    </span>
+                  ) : (
+                    <span className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-[#6B6B6B] dark:bg-[#262626] dark:text-[#D9D9D9]">
+                      هنوز ریلیزی در GitHub منتشر نشده است
+                    </span>
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                  <div>
-                    <label className="mb-1 block text-[11px] font-semibold text-[#6B6B6B]">
-                      نام نسخه (مثلاً 1.2)
-                    </label>
-                    <input
-                      type="text"
-                      dir="ltr"
-                      value={apkVersionName}
-                      onChange={(e) => setApkVersionName(e.target.value)}
-                      className="w-full rounded-xl border border-[#D9D9D9] bg-white px-3 py-2 text-xs text-[#0B0B0B] outline-none dark:border-[#333333] dark:bg-[#1A1A1A] dark:text-white"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-[11px] font-semibold text-[#6B6B6B]">
-                      کد نسخه عددی (VersionCode)
-                    </label>
-                    <input
-                      type="number"
-                      min={1}
-                      dir="ltr"
-                      value={apkVersionCode}
-                      onChange={(e) => setApkVersionCode(e.target.value)}
-                      className="w-full rounded-xl border border-[#D9D9D9] bg-white px-3 py-2 text-xs text-[#0B0B0B] outline-none dark:border-[#333333] dark:bg-[#1A1A1A] dark:text-white"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-[11px] font-semibold text-[#6B6B6B]">
-                      فایل نصبی (.apk)
-                    </label>
-                    <label className="flex w-full cursor-pointer items-center justify-center gap-1.5 truncate rounded-xl border border-[#D9D9D9] bg-white px-3 py-2 text-xs font-bold text-[#333333] hover:bg-[#f4f4f4] dark:border-[#333333] dark:bg-[#1A1A1A] dark:text-[#D9D9D9]">
-                      <Upload className="h-3.5 w-3.5 shrink-0" />
-                      <span className="truncate">{apkFile ? apkFile.name : 'انتخاب فایل APK'}</span>
-                      <input
-                        type="file"
-                        accept=".apk,application/vnd.android.package-archive"
-                        className="hidden"
-                        onChange={(e) => {
-                          const f = e.target.files?.[0] ?? null;
-                          setApkFile(f);
-                        }}
-                      />
-                    </label>
-                  </div>
-                </div>
+                {androidRelease?.releaseNotes && (
+                  <p className="rounded-xl border border-[#D9D9D9] bg-white px-3 py-2 text-[11px] leading-6 text-[#333333] dark:border-[#333333] dark:bg-[#1A1A1A] dark:text-[#D9D9D9]">
+                    {androidRelease.releaseNotes}
+                  </p>
+                )}
 
-                <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-[#6B6B6B]">
-                    توضیحات این نسخه (اختیاری)
-                  </label>
-                  <input
-                    type="text"
-                    value={apkReleaseNotes}
-                    onChange={(e) => setApkReleaseNotes(e.target.value)}
-                    placeholder="مثلاً: پشتیبانی از ورود گوگل و گیت‌هاب، رفع باگ‌های رابط موبایل"
-                    className="w-full rounded-xl border border-[#D9D9D9] bg-white px-3 py-2 text-xs text-[#0B0B0B] outline-none dark:border-[#333333] dark:bg-[#1A1A1A] dark:text-white"
-                  />
+                <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href="https://github.com/nonnoqteh/planerjo/releases"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-2xl bg-[#0B0B0B] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#1A1A1A] dark:bg-[#FFFFFF] dark:text-[#0B0B0B]"
+                  >
+                    <Smartphone className="h-4 w-4" />
+                    <span>مدیریت انتشارها در GitHub Releases</span>
+                  </a>
+                  {androidRelease?.available && androidRelease.downloadPath && (
+                    <a
+                      href={androidRelease.downloadPath}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-2xl border border-[#D9D9D9] bg-white px-4 py-2.5 text-xs font-bold text-[#0B0B0B] transition hover:bg-[#ebebeb] dark:border-[#333333] dark:bg-[#1A1A1A] dark:text-white dark:hover:bg-[#262626]"
+                    >
+                      <Download className="h-4 w-4" />
+                      <span>دانلود APK فعلی</span>
+                    </a>
+                  )}
                 </div>
-
-                <button
-                  type="button"
-                  disabled={apkBusy || !apkFile}
-                  onClick={async () => {
-                    if (!token || !apkFile) return;
-                    setApkBusy(true);
-                    try {
-                      const res = await fetch(resolveApiUrl('/api/admin/android-release'), {
-                        method: 'POST',
-                        headers: {
-                          Authorization: `Bearer ${token}`,
-                          'Content-Type': 'application/vnd.android.package-archive',
-                          'X-Version-Name': apkVersionName.trim(),
-                          'X-Version-Code': String(Number(apkVersionCode) || 1),
-                          'X-Release-Notes': encodeURIComponent(apkReleaseNotes.trim()),
-                        },
-                        body: apkFile,
-                      });
-                      const data = await res.json().catch(() => ({}));
-                      if (!res.ok) {
-                        setFeedback({ type: 'error', message: data?.error || 'خطا در آپلود APK.' });
-                        return;
-                      }
-                      if (data?.release) setAndroidRelease(data.release);
-                      setApkFile(null);
-                      setFeedback({
-                        type: 'success',
-                        message: `نسخه ${apkVersionName} اندروید با موفقیت روی سرور منتشر شد.`,
-                      });
-                    } catch {
-                      setFeedback({ type: 'error', message: 'خطا در ارسال فایل APK به سرور.' });
-                    } finally {
-                      setApkBusy(false);
-                    }
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-2xl bg-[#0B0B0B] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#1A1A1A] disabled:opacity-50 dark:bg-[#FFFFFF] dark:text-[#0B0B0B]"
-                >
-                  <Upload className="h-4 w-4" />
-                  <span>{apkBusy ? 'در حال آپلود APK...' : 'آپلود و انتشار نسخه جدید اندروید'}</span>
-                </button>
               </div>
             </section>
           )}
