@@ -1,6 +1,75 @@
 import { Capacitor } from '@capacitor/core';
-import { apiRequest, resolveApiUrl } from './api';
+import { resolveApiUrl } from './api';
 import releaseInfo from '../config/releaseInfo.json';
+
+const GITHUB_LATEST_RELEASE_URL =
+  'https://api.github.com/repos/nonnoqteh/planerjo/releases/latest';
+
+interface GitHubReleaseAsset {
+  name?: string;
+  size?: number;
+  browser_download_url?: string;
+  updated_at?: string;
+}
+
+interface GitHubReleasePayload {
+  tag_name?: string;
+  draft?: boolean;
+  prerelease?: boolean;
+  body?: string;
+  published_at?: string;
+  assets?: GitHubReleaseAsset[];
+}
+
+function parseSemverToVersionCode(versionName: string): number | undefined {
+  const match = versionName.match(/^(\d+)\.(\d+)(?:\.(\d+))?/);
+  if (!match) return undefined;
+  const major = Number(match[1]);
+  const minor = Number(match[2]);
+  const patch = Number(match[3] || 0);
+  return major * 10000 + minor * 100 + patch;
+}
+
+export function parseGitHubReleaseToAndroidMeta(
+  raw: GitHubReleasePayload | null | undefined
+): AndroidReleaseMeta {
+  if (!raw || raw.draft || raw.prerelease || !raw.tag_name) {
+    return { available: false };
+  }
+
+  const assets = Array.isArray(raw.assets) ? raw.assets : [];
+  const apkAsset = assets.find(
+    (a) =>
+      typeof a?.name === 'string' &&
+      a.name.toLowerCase().endsWith('.apk') &&
+      typeof a.browser_download_url === 'string' &&
+      a.browser_download_url.length > 0
+  );
+  if (!apkAsset) {
+    return { available: false };
+  }
+
+  const versionName = raw.tag_name.replace(/^v/i, '').trim();
+  const rawBody = String(raw.body || '');
+  const codeMatch = rawBody.match(/^\s*versionCode\s*:\s*(\d+)\s*$/im);
+  const versionCode = codeMatch
+    ? Number(codeMatch[1])
+    : parseSemverToVersionCode(versionName);
+  const releaseNotes = rawBody
+    .replace(/^\s*versionCode\s*:\s*\d+\s*\r?\n?/im, '')
+    .trim();
+
+  return {
+    available: true,
+    versionCode,
+    versionName,
+    releaseNotes: releaseNotes || undefined,
+    fileName: apkAsset.name,
+    fileSize: apkAsset.size,
+    updatedAt: apkAsset.updated_at || raw.published_at,
+    downloadPath: apkAsset.browser_download_url,
+  };
+}
 
 export interface AndroidReleaseMeta {
   available: boolean;
@@ -60,11 +129,18 @@ export function getInstalledAndroidInfo(): InstalledAndroidInfo | null {
 }
 
 export async function fetchLatestAndroidRelease(): Promise<AndroidReleaseMeta> {
-  const res = await apiRequest<AndroidReleaseMeta>('/api/app/android/latest');
-  if (!res.ok || !res.data) {
+  try {
+    const res = await fetch(GITHUB_LATEST_RELEASE_URL, {
+      headers: { Accept: 'application/vnd.github+json' },
+    });
+    if (!res.ok) {
+      return { available: false };
+    }
+    const json = (await res.json()) as GitHubReleasePayload;
+    return parseGitHubReleaseToAndroidMeta(json);
+  } catch {
     return { available: false };
   }
-  return res.data;
 }
 
 export function resolveAndroidDownloadUrl(downloadPath = '/api/app/android/download'): string {
