@@ -13,6 +13,7 @@
     "build:android": "tsc -b && vite build --mode android && npx cap sync android",
     "version:bump": "node scripts/bump-version.mjs",
     "release:android": "node scripts/publish-apk.mjs",
+    "ship:android": "node scripts/ship-android.mjs",
     "preview": "vite preview",
     "start": "node server/index.mjs",
     "sync": "powershell -ExecutionPolicy Bypass -File scripts/sync-github.ps1"
